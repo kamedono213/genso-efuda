@@ -4,7 +4,7 @@ const AT='<img class=ic src=images/atk.svg>',DF='<img class=ic src=images/def.sv
 addEventListener('pointerdown',()=>{if(!G||!busy||document.querySelector('.ov.on'))return;for(const f of[...waits])f();document.getAnimations().forEach(a=>{if(a.effect?.getComputedTiming().iterations!==Infinity)try{a.finish()}catch{}})},true);
 const ZK={火:['hi','#d8432a','ひ'],水:['mizu','#2f7fd6','みず'],地:['chi','#9a6a2c','ち'],風:['kaze','#2f9a5c','かぜ'],光:['hikari','#d9a514','ひかり'],闇:['yami','#7440a8','やみ']},zk=(c,f)=>c.a?`<b class=zk style="background:${ZK[c.a][1]}">${f?`<ruby>${c.a}<rt>${ZK[c.a][2]}</rt></ruby>`:c.a}</b>`:'',BACK='<img class=cb src=images/card-back.png draggable=false>';
 document.querySelectorAll('#title h1,#title button,#title .bx>div,#end').forEach(e=>e.innerHTML=furi(e.innerHTML));
-$('#tsp').innerHTML=['fushi','ryu','ma','kuma'].map(k=>`<i class=sp style="background-size:${NSP*100}% 100%;background-position:${BY[k].sp/(NSP-1)*100}% 0"></i>`).join('');
+$('#tsp').innerHTML=`<i class=sp style="background-size:${NSP*100}% 100%;background-position:${BY.kuma.sp/(NSP-1)*100}% 0"></i>`+Array.from({length:12},(_,k)=>`<u style="left:${(k*37)%100}%;animation-delay:${-k*.7}s;animation-duration:${3+k%4}s"></u>`).join('');
 let G=null,resolveTurn=null,busy=true,V=0;
 const spr=c=>`<i class=sp style="background-size:${NSP*100}% 100%;background-position:${c.sp/(NSP-1)*100}% 0"></i>`;
 const art=c=>`<div class="a ${c.t==='魔法'?'mg':c.t==='罠'?'tr':'mo'}"><div>${spr(c)}</div></div>`;
@@ -13,8 +13,10 @@ function mini(c,m){const e=document.createElement('div');e.className='k';e.style
  const mon=c.t==='モンスター';let v=mon?`${AT}${c.p}<br>${DF}${c.g}`:c.t,k='';
  if(m){const a=G.atk(m);v=m.pos==='atk'?`攻${a}`:`守${G.def(m)}`;k=m.pos==='atk'?(a>c.p?'up':a<c.p?'dn':''):(m.gup?'up':'')}
  e.innerHTML=art(c)+(m?'':(mon?`<span class="sc s${c.s}"><i>生贄</i>${c.s}</span>`+zk(c):''))+(m&&m.pos==='def'?'<span class=q>守備</span>':'')+(m&&G.eq(m).length?'<span class=g style="top:auto;bottom:20px">装備</span>':'')+(m&&m.poison?'<span class=g>毒</span>':'')+`<div class="v ${k}">${v}</div>`;return e}
+// 装備魔法の絵を体に重ねる。場所は [よこ%, たて%, 角度]。合わないモンスターだけ cards.js の e:[..] で直す。2枚目は反対側
+const gear=m=>G.eq(m).map((b,i)=>{const[x,y,q]=m.c.e||[32,32,18],o=i%2;return`<i class=gear style="left:${o?36-x:x}%;top:${y+(i>>1)*8}%;transform:rotate(${o?-q:q}deg)${o?' scaleX(-1)':''}">${spr(b.c)}</i>`}).join('');
 function unit(m){const c=m.c,e=document.createElement('div'),a=G.atk(m),d=G.def(m);e.className='u'+(m.pos==='def'?' df':'');
- e.innerHTML=`<div class=st><i class=el></i><div class=bd>${spr(c)}</div>${m.pos==='def'?'<b class=sh>'+DF+'</b>':''}</div>`+zk(c)+(m.poison?'<b class=tg style="background:#7a3fa0">毒</b>':'')+(G.eq(m).length?'<b class="tg r">装備</b>':'')+`<div class=n><span class="${m.pos==='atk'?'on':''} ${a>c.p?'up':a<c.p?'dn':''}">${AT}${a}</span><span class="${m.pos==='def'?'on':''} ${d>c.g?'up':''}">${DF}${d}</span></div>`;return e}
+ e.innerHTML=`<div class=st><i class=el></i><div class=bd>${spr(c)}${gear(m)}</div>${m.pos==='def'?'<b class=sh>'+DF+'</b>':''}</div>`+zk(c)+(m.poison?'<b class=tg style="background:#7a3fa0">毒</b>':'')+''+`<div class=n><span class="${m.pos==='atk'?'on':''} ${a>c.p?'up':a<c.p?'dn':''}">${AT}${a}</span><span class="${m.pos==='def'?'on':''} ${d>c.g?'up':''}">${DF}${d}</span></div>`;return e}
 // 押す・長押し・ドラッグ。デュエマの CardFace.tsx と BattleScreen.tsx のドラッグ部分を移した物
 const MOVE_THRESHOLD=14,LONG_PRESS_MS=420,TOUCH_VISUAL_NUDGE=12,DROP_HIT=[[0,0],[0,-26],[0,26],[-26,0],[26,0]];
 function hold(e,c,tap,drag){let t=0,on=false,long=false,moved=false,sx=0,sy=0,gx=0,gy=0;const off=()=>{clearTimeout(t);t=0};
@@ -45,8 +47,11 @@ function pop(x,y,t,k){if(!SPD)return;const e=document.createElement('b');e.class
 // たおれたモンスターが、かけらになってくずれる
 function crumble(r,html){if(!SPD)return;for(let k=0;k<6;k++){const f=document.createElement('div'),x=k%2,y=k>>1;f.className='bit';f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:inset(${y*25}% ${x?0:50}% ${75-y*25}% ${x?50:0}%)`;f.innerHTML=html;document.body.append(f);
  f.animate([{transform:'none',opacity:1},{transform:`translate(${(x?1:-1)*(14+y*7)}px,${46-y*12}px) rotate(${(x?1:-1)*(24-y*6)}deg)`,opacity:0}],{duration:520,delay:(2-y)*50,easing:'ease-in',fill:'both'});setTimeout(()=>f.remove(),700)}}
+// 装備した瞬間、札の絵が飛んできてくっつく
+function fly(c,r,e){if(!SPD)return;const f=document.createElement('div'),x=r.left+r.width*.6,y=r.top+r.height*.45,G2=e.querySelector('.gear:last-of-type');f.className='flyg';f.innerHTML=spr(c);document.body.append(f);if(G2)G2.style.opacity=0;SE.play('through');
+ f.animate([{transform:`translate(${innerWidth/2-48}px,${innerHeight*.42}px) scale(1.3)`},{transform:`translate(${x-48}px,${y-48}px) rotate(380deg) scale(.45)`}],{duration:380,easing:'ease-in',fill:'both'});setTimeout(()=>{f.remove();if(G2)G2.style.opacity='';SE.play('set');burst(x,y,'gold',80);burst(x,y,'light2',56)},380)}
 const SPELLFX={funka:'fire2',tenchi:'rock',tora:'claw',nami:'wind2',ryuki:'wind2',michi:'wind2',mayoi:'dark2',fune:'dark2',nedoko:'poison2'};let spell='';
-function motion(){const now=new Map();document.querySelectorAll('.row.m [data-u]').forEach(e=>{const u=+e.dataset.u,r=e.getBoundingClientRect(),m=find(u),a=G.atk(m),d=G.def(m);now.set(u,{r,h:e.innerHTML,c:e.className,m,a,d});const o=seen.get(u);
+function motion(){const now=new Map();document.querySelectorAll('.row.m [data-u]').forEach(e=>{const u=+e.dataset.u,r=e.getBoundingClientRect(),m=find(u),a=G.atk(m),d=G.def(m);const g=G.eq(m);now.set(u,{r,g:g.length,h:e.innerHTML,c:e.className,m,a,d});const o=seen.get(u);if(o&&g.length>o.g)fly(g[g.length-1].c,r,e);
   if(!o)e.classList.add('slam');else if(m.face&&a!==o.a&&o.m.face){pop(r.left+r.width/2,r.top+r.height*.3,(a>o.a?'+':'−')+Math.abs(a-o.a),a>o.a?'up':'dn');burst(r.left+r.width/2,r.top+r.height*.45,m.poison&&a<o.a?'poison2':a>o.a?'gold':'dark2',r.width*1.1)}});
  for(const[u,o]of seen)if(!now.has(u)){if(SPELLFX[spell])burst(o.r.left+o.r.width/2,o.r.top+o.r.height*.45,SPELLFX[spell],o.r.width*1.3);crumble(o.r,`<div class="${o.c.replace('slam','')}" style="height:100%">${o.h}</div>`)}
  seen=now;let d=false;G.P.forEach((p,i)=>{if(p.hand.length>handN[i])d=true;handN[i]=p.hand.length});if(d)SE.play('draw')}
@@ -67,7 +72,7 @@ function grid(title,opts,cancel,by){return new Promise(r=>{const b=$('#dlg .bx')
  if(cancel){const e=document.createElement('button');e.className='s';e.textContent='やめる';e.onclick=()=>done(-1);b.append(e)}$('#dlg').classList.add('on')})}
 function view(t,cs){const b=$('#dlg .bx');b.innerHTML=`<h2>${furi(t)}</h2>`;const g=document.createElement('div');g.className='list';cs.forEach(c=>{const e=mini(c);e.onclick=async()=>{await info(c);view(t,cs)};g.append(e)});b.append(g);const e=document.createElement('button');e.className='s';e.textContent='とじる';e.onclick=()=>$('#dlg').classList.remove('on');b.append(e);$('#dlg').classList.add('on')}
 const log=t=>{$('#log span').innerHTML=furi(t)};
-let LP=[START,START],last=null,first=true;
+let spellN=0,LP=[START,START],last=null,first=true;
 const fx=f=>SPD?f():Promise.resolve();
 // ライフの増減: 数字が大きくなり、シャッフルされて目的の数字で止まる(シュルルル→ピコン!)
 async function lifeRoll(i,n){const from=LP[i],to=G.P[i].lp,e=$('#life'),b=e.querySelector('b'),up=n>0,sec=.62;LP[i]=to;if(!SPD)return draw();
@@ -78,11 +83,11 @@ async function lifeRoll(i,n){const from=LP[i],to=G.P[i].lp,e=$('#life'),b=e.quer
 const ui={auto:false,draw:async()=>draw(),
  say:async t=>{SE.play(/破壊/.test(t)?'destroy':/セットした/.test(t)?'set':/毒/.test(t)?'poison':/裏側表示の/.test(t)?'flip':'tap');log(t);draw();await wait(/破壊/.test(t)?430:600)},
  hit:async(i,n)=>{log(`${nm(i)}のライフ ${n<0?'−':'+'}${Math.abs(n)}`);await lifeRoll(i,n);if(G.P[i].lp<=0&&last)await fx(()=>DM.finish(last))},
- show:async(c,t)=>{draw();last=c;spell=c.t==='モンスター'?'':c.id;const mon=c.t==='モンスター'&&/召喚/.test(t);SE.play(mon?(c.s?'big':'summon'):c.t==='罠'?'trap':'magic');await fx(()=>mon&&c.s?DM.summon(c):DM.spell(c,t))},
+ show:async(c,t)=>{draw();last=c;spell=c.t==='モンスター'?'':c.id;const mon=c.t==='モンスター'&&/召喚/.test(t);SE.play(mon?(c.s?'big':'summon'):c.t==='罠'?'trap':'magic');if(c.t==='魔法')spellN++;await fx(()=>mon&&c.s?DM.summon(c):DM.spell(c,t,spellN>1&&c.t==='魔法'?750:0))},
  fight:async(m,t,i)=>{last=m.c;spell='';log(t?`${m.c.name} → ${t.face?t.c.name:'裏側守備表示のモンスター'}`:`${m.c.name}の直接攻撃`);draw();const A=unitEl(m);if(!A||!SPD)return;const a=mid(A),b=mid(t&&unitEl(t)||lifeEl(i));SE.play('tap');A.animate([{transform:'none'},{transform:`translate(${(a.x-b.x)*.08}px,${(a.y-b.y)*.08}px) scale(1.08)`},{transform:'none'}],{duration:260});await wait(240)},
  clash:async(m,t,a,b)=>{if(!SPD)return;draw();const A=unitEl(m);if(!A)return;if(!t)return strike(A,lifeEl(1-G.ctrl(m).i),m.c.w,-a);const B=unitEl(t);if(!B)return;if(m.c.s||t.c.s)return bigClash(m,t,a,b);
   const sh=t.pos==='def';if(a>b)await strike(A,B,m.c.w,0);else if(a<b)await(sh?strike(A,B,m.c.w,0,true):strike(B,A,t.c.w,0));else if(sh)await strike(A,B,m.c.w,0,true);else await Promise.all([strike(A,B,m.c.w,0),strike(B,A,t.c.w,0)])},
- turn:async i=>{busy=true;spell='';log(`${nm(i)}のターン`);draw();if(first){first=false;SE.play('shuffle');await wait(500)}await fx(()=>DM.turn(i===V))},
+ turn:async i=>{busy=true;spell='';spellN=0;log(`${nm(i)}のターン`);draw();if(first){first=false;SE.play('shuffle');await wait(500)}await fx(()=>DM.turn(i===V))},
  pick:async(t,o,i)=>{if(aim&&Date.now()<aim.until){const k=o.findIndex(x=>x.u===aim.u);if(k>=0){aim=null;return k}}return grid(t,o)},
  yes:async(t,c,i)=>{SE.play('trap');return await dlg(`<h2>${furi(t)}</h2>`+big(c),[['発動する'],['発動しない','s']])===0},
  over:async w=>{busy=true;draw();SE.music('');SE.play(w===0?'win':'lose');const deck=G.P[0].lp>0&&G.P[1].lp>0&&!quit?'(デッキがなくなった)':'',r=await DM.result(w===0?'win':'lose',`${nm(0)} ${G.P[0].lp} ／ ${nm(1)} ${G.P[1].lp}${deck}`);G=null;if(r==='again')go();else{$('#title').classList.add('on');SE.music('bgm/acoustic35')}}};
@@ -99,7 +104,7 @@ async function strike(A,B,w,dmg,guard){const a=mid(A),b=mid(B),dx=b.x-a.x,dy=b.y
  await wait(330);B.classList.remove('hitfx');A.style.zIndex=''}
 // ---- 上級(生贄1・2)の戦いのカットイン。左=自分、右=相手。約1.2秒
 async function bigClash(m,t,a,b){const mine=G.ctrl(m).i===V,L=mine?m:t,R=mine?t:m,lv=mine?a:b,rv=mine?b:a,sh=t.pos==='def',lose=a>b?[t]:a<b?(sh?[]:[m]):sh?[]:[m,t],e=$('#clash');
- const side=(x,v,k)=>`<div class="cs ${k}" style="background-image:url(images/zokusei/bg-${ZK[x.c.a][0]}.png)"></div>`,mon=(x,k)=>`<div class="cm ${k}"><div>${spr(x.c)}</div>${x===t&&sh?DF:''}</div>`;
+ const side=(x,v,k)=>`<div class="cs ${k}" style="background-image:url(images/zokusei/bg-${ZK[x.c.a][0]}.png)"></div>`,mon=(x,k)=>`<div class="cm ${k}"><div>${spr(x.c)}${gear(x)}</div>${x===t&&sh?DF:''}</div>`;
  e.innerHTML=`<div class=band><div class=in>${side(L,lv,'l')}${side(R,rv,'r')}<i class=zz></i></div></div>${mon(L,'l')}${mon(R,'r')}<div class="cv l">${x(L)}${lv}</div><div class="cv r">${x(R)}${rv}</div>`;function x(q){return q===t&&sh?DF:AT}
  e.className='on';const A=e.querySelector(m===L?'.cm.l':'.cm.r'),B=e.querySelector(t===L?'.cm.l':'.cm.r'),d=m===L?1:-1,W=e.offsetWidth,an=(q,k,o)=>q.animate(k,{fill:'both',...o});
  SE.play('through');an(e.querySelector('.band'),[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:130,easing:'ease-out'});
@@ -118,7 +123,7 @@ const HINT='カードを場へドラッグ(タップでもOK)';
 let fail=null;
 async function act(f){if(busy)return;busy=true;draw();try{await f()}catch(e){fail=e;resolveTurn();return}busy=false;log(HINT);draw()}
 async function human(g,p){busy=false;log(HINT);draw();await new Promise(r=>resolveTurn=r);busy=true;draw();if(fail){const e=fail;fail=null;throw e}}
-const whyHand=(p,c)=>c.t==='モンスター'?(p.summoned?'召喚は1ターンに1回です':G.need(p,c)>G.mons(p).length?`生贄が足りません(あと${G.need(p,c)-G.mons(p).length}体)`:'モンスターゾーンがいっぱいです'):c.t==='罠'?'魔法・罠ゾーンがいっぱいです':p.magic>=MAGIC_MAX?`魔法は1ターンに${MAGIC_MAX}枚までです`:p.back.includes(null)||c.k==='通常'?'今は使える相手やカードがありません':'魔法・罠ゾーンがいっぱいです';
+const whyHand=(p,c)=>c.t==='モンスター'?(p.summoned?'召喚は1ターンに1回です':G.need(p,c)>G.mons(p).length?`生贄が足りません(あと${G.need(p,c)-G.mons(p).length}体)`:'モンスターゾーンがいっぱいです'):c.t==='罠'?'魔法・罠ゾーンがいっぱいです':p.back.includes(null)||c.k==='通常'?'今は使える相手やカードがありません':'魔法・罠ゾーンがいっぱいです';
 const canHand=(p,h)=>G.canSummon(p,h)||G.canMagic(p,h.c)||G.canSet(p,h);
 const SUM=(p,c)=>[[c.s?`${AT} 攻撃表示で生贄召喚(生贄${G.need(p,c)}体)`:''+AT+' 攻撃表示で召喚'],[''+DF+' 裏側守備表示でセット','s']];
 // 生贄を選んで召喚する。pre=先に決まっている生贄(カードを重ねたモンスター)
@@ -166,7 +171,20 @@ $('#set').onclick=async()=>{const p=dlg(`<h2>せってい</h2><label class=vol>$
  if(await p===1&&G&&!busy&&await dlg(`<h2>${furi('対戦をやめますか?(負けになります)')}</h2>`,[['つづける'],['やめる','s']])===1){quit=true;G.winner=1;fail=new Over();resolveTurn()}};
 // 対戦を始める。opt.cards=使うカード(枚数 n つき)、opt.ai=CPUの考え方。終わると 'win' か 'lose' を返す(CPU選択・大会・報酬はここにつなぐ)
 const go=(opt={})=>{V=0;requestAnimationFrame(layMat);LP=[START,START];seen=new Map();handN=[0,0];first=true;quit=false;last=null;aim=null;SE.music(['bgm/cyber44','bgm/fantasy12','bgm/8bit25'][Math.floor(Math.random()*3)]);$('#title').classList.remove('on');G=new Game(opt.cards||CARDS,ui,opt.ai||AI);window.G=G;return G.run(human).then(w=>w===0?'win':'lose')};
-$('#start').onclick=()=>go();$('#set2').onclick=()=>$('#set').onclick();addEventListener('pointerdown',()=>{if(!G)SE.music('bgm/acoustic35')},{once:true});
+$('#start').onclick=()=>{SE.play('roar');go()};$('#tsp').onclick=()=>SE.play('roar');$('#set2').onclick=()=>$('#set').onclick();addEventListener('pointerdown',()=>{if(!G)SE.music('bgm/acoustic35')},{once:true});
 $('#deck').onclick=()=>view('デッキ(40枚)',CARDS.flatMap(c=>Array(c.n).fill(c)));
-$('#how').onclick=()=>dlg(furi(`<h2>あそび方</h2><div class=big><p>おたがいライフ${START}。相手のライフを0にするか、相手がデッキからドローできなくなったら勝ちです。</p><p><b>召喚</b>：1ターンに1回。「生贄1体・2体」のカードは、自分のモンスターを墓地へ送って召喚します。<b>生贄1体につきライフが${OFFER}回復</b>します。</p><p><b>カードを見る</b>：場のモンスターや手札を長押しすると、カードの説明が出ます。</p><p><b>表示形式</b>：攻撃表示は攻撃力、守備表示は守備力で戦います。攻撃表示どうしなら攻撃力の低い方が破壊され、差のぶんライフが減ります。守備表示なら、破壊されてもライフは減りません。</p><p><b>リバース</b>：裏側守備表示のモンスターが表になった時に働く効果です。</p><p><b>魔法</b>：<b>1ターンに${MAGIC_MAX}枚まで</b>。</p><p><b>罠</b>：先にセットしておき、次のターンから使えます。使える時に聞かれます。</p><p><b>魔法の種類</b>：<b>通常</b>は使ったら墓地へ。<b>装備</b>はモンスターに付けて残ります。<b>永続</b>は場に残ります。<b>速攻</b>は、セットしておけば相手に攻撃された時にも使えます。</p><p><b>罠の種類</b>：<b>通常</b>は1回きり。<b>永続</b>は場に残ります。<b>カウンター</b>は相手の魔法や罠を消し、カウンター罠でしか返せません。</p><p>最初のターンは攻撃できません。</p><p><b>ドラッグ</b>：手札を場へ引っぱると召喚・発動。自分のモンスターを相手へ引っぱると攻撃します。</p><p>モンスターの絵：Mokemo Factory<br>魔法・罠の絵：Dungeon Crawl Stone Soup (CC0)<br>BGM：魔王魂 https://maou.audio/</p></div>`),[['とじる','s']]);
-$('#upd').onclick=async()=>{try{const r=await navigator.serviceWorker?.getRegistrations();for(const x of r||[])await x.unregister();for(const k of await caches?.keys()||[])await caches.delete(k)}catch{}location.replace(location.pathname+'?v='+Date.now())};
+$('#how').onclick=()=>dlg(`<div class=mn>${spr(BY.kuma)}<h2>${furi('溶岩トカゲが教えるあそび方')}</h2></div>`+furi(`<div class=big><p>おたがいライフ${START}。相手のライフを0にするか、相手がデッキからドローできなくなったら勝ちです。</p><p><b>召喚</b>：1ターンに1回。「生贄1体・2体」のカードは、自分のモンスターを墓地へ送って召喚します。<b>生贄1体ならライフが300、2体なら800回復</b>します。</p><p><b>カードを見る</b>：場のモンスターや手札を長押しすると、カードの説明が出ます。</p><p><b>表示形式</b>：攻撃表示は攻撃力、守備表示は守備力で戦います。攻撃表示どうしなら攻撃力の低い方が破壊され、差のぶんライフが減ります。守備表示なら、破壊されてもライフは減りません。</p><p><b>リバース</b>：裏側守備表示のモンスターが表になった時に働く効果です。</p><p><b>魔法</b>：自分のターンに何枚でも使えます。</p><p><b>罠</b>：先にセットしておき、次のターンから使えます。使える時に聞かれます。</p><p><b>魔法の種類</b>：<b>通常</b>は使ったら墓地へ。<b>装備</b>はモンスターに付けて残ります。<b>永続</b>は場に残ります。<b>速攻</b>は、セットしておけば相手に攻撃された時にも使えます。</p><p><b>罠の種類</b>：<b>通常</b>は1回きり。<b>永続</b>は場に残ります。<b>カウンター</b>は相手の魔法や罠を消し、カウンター罠でしか返せません。</p><p>最初のターンは攻撃できません。手札はターンの終わりに6枚までです。</p><p><b>ドラッグ</b>：手札を場へ引っぱると召喚・発動。自分のモンスターを相手へ引っぱると攻撃します。</p><p>モンスターの絵：Mokemo Factory<br>魔法・罠の絵：Dungeon Crawl Stone Soup (CC0)<br>BGM：魔王魂 https://maou.audio/</p></div>`),[['とじる','s']]);
+// ---- アプリとして入れる・新しい版
+const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let inst=null;
+$('#inst').hidden=APP;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});addEventListener('appinstalled',()=>{$('#inst').hidden=true});
+$('#inst').onclick=async()=>{if(inst){const e=inst;inst=null;await e.prompt();return}
+ const p=IOS?'<p>1. Safariでこのページを開く</p><p>2. 下の <b>共有ボタン</b>(四角から矢印が上に出ている印)をおす</p><p>3. <b>ホーム画面に追加</b> をえらんで、追加をおす</p>':'<p>1. Chromeでこのページを開く</p><p>2. 右上の <b>︙</b> をおす</p><p>3. <b>ホーム画面に追加</b>(または <b>アプリをインストール</b>)をおす</p>';dlg(furi(`<h2>アプリとして入れる</h2><div class=big>${p}</div>`),[['とじる']])};
+const myV=document.querySelector('script[src^="ui.js"]').src.split('v=')[1];
+async function newest(){const t=await(await fetch('./?n='+Date.now(),{cache:'no-store'})).text();return t.match(/ui\.js\?v=(\d+)/)?.[1]}
+const reload=()=>location.replace(location.pathname+'?v='+Date.now());
+$('#upd').onclick=async()=>{const w=$('#wait');w.classList.add('on');let v;try{v=await newest()}catch{}if(!v){w.classList.remove('on');return dlg(`<h2>${furi('インターネットにつながらないので、こうしんできません')}</h2>`,[['とじる']])}
+ try{for(const x of await navigator.serviceWorker?.getRegistrations()||[])await x.unregister();for(const k of await caches.keys())if(k.startsWith('genso-efuda-'))await caches.delete(k)}catch{}reload()};
+// タイトルにいる時に新しい版が出ていたら、自動で新しくする(対戦中はしない)
+async function look(){if(G||!$('#title').classList.contains('on')||document.querySelector('#dlg.on'))return;try{const v=await newest();if(v&&v!==myV&&!G&&sessionStorage.getItem('ge_up')!==v){sessionStorage.setItem('ge_up',v);reload()}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});look();
+if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',async()=>{try{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});const r=await navigator.serviceWorker.ready;setTimeout(()=>r.active.postMessage([...new Set([...performance.getEntriesByType('resource').map(e=>new URL(e.name)).filter(u=>u.origin===location.origin&&!u.pathname.includes('/bgm/')&&!u.pathname.endsWith('/sw.js')&&u.pathname!==location.pathname).map(u=>u.pathname),...['card-back.png','mat-hi-kuma.png','atk.svg','def.svg','summon.png','legend.png','finish.png','your_turn.png','enemy_turn.png','win.png','lose.png'].map(n=>new URL('images/'+n,location.href).pathname),...Object.values(ZK).map(z=>new URL(`images/zokusei/bg-${z[0]}.png`,location.href).pathname),...['fire','fire2','zap','zap2','poison','poison2','dark','dark2','wind','wind2','light','light2','dust','rock','gold','bubble','bubble2','spike'].map(n=>new URL(`images/fx/${n}.png`,location.href).pathname),...['claw','bite','hit'].map(n=>new URL(`images/fx/${n}.svg`,location.href).pathname)])]),1500)}catch{}});
