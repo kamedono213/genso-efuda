@@ -1,5 +1,8 @@
 const $=q=>document.querySelector(q),KC={モンスター:'#c9a35a',魔法:'#5fb3a1',罠:'#b5637f'};
-const AT='<img class=ic src=images/atk.svg>',DF='<img class=ic src=images/def.svg>',SPD=new URLSearchParams(location.search).has('fast')?0:1,wait=ms=>new Promise(r=>setTimeout(r,ms*SPD));
+const AT='<img class=ic src=images/atk.svg>',DF='<img class=ic src=images/def.svg>',SPD=new URLSearchParams(location.search).has('fast')?0:1,waits=new Set(),wait=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);waits.delete(f);r()},t=setTimeout(f,ms*SPD);waits.add(f)});
+// 相手の番や演出の間に画面をさわると早送り
+addEventListener('pointerdown',()=>{if(!G||!busy||document.querySelector('.ov.on'))return;for(const f of[...waits])f();document.getAnimations().forEach(a=>{if(a.effect?.getComputedTiming().iterations!==Infinity)try{a.finish()}catch{}})},true);
+const ZK={火:['hi','#d8432a','ひ'],水:['mizu','#2f7fd6','みず'],地:['chi','#9a6a2c','ち'],風:['kaze','#2f9a5c','かぜ'],光:['hikari','#d9a514','ひかり'],闇:['yami','#7440a8','やみ']},zk=(c,f)=>c.a?`<b class=zk style="background:${ZK[c.a][1]}">${f?`<ruby>${c.a}<rt>${ZK[c.a][2]}</rt></ruby>`:c.a}</b>`:'',BACK='<img class=cb src=images/card-back.png draggable=false>';
 document.querySelectorAll('#title h1,#title button,#title .bx>div,#end').forEach(e=>e.innerHTML=furi(e.innerHTML));
 $('#tsp').innerHTML=['fushi','ryu','ma','kuma'].map(k=>`<i class=sp style="background-size:${NSP*100}% 100%;background-position:${BY[k].sp/(NSP-1)*100}% 0"></i>`).join('');
 let G=null,resolveTurn=null,busy=true,V=0;
@@ -9,9 +12,9 @@ const sac=c=>c.t==='モンスター'?`生贄 ${c.s}`:(c.k==='通常'?'':c.k)+c.t
 function mini(c,m){const e=document.createElement('div');e.className='k';e.style.setProperty('--k',KC[c.t]);
  const mon=c.t==='モンスター';let v=mon?`${AT}${c.p}<br>${DF}${c.g}`:c.t,k='';
  if(m){const a=G.atk(m);v=m.pos==='atk'?`攻${a}`:`守${G.def(m)}`;k=m.pos==='atk'?(a>c.p?'up':a<c.p?'dn':''):(m.gup?'up':'')}
- e.innerHTML=art(c)+(m?'':(mon?`<span class="sc s${c.s}"><i>生贄</i>${c.s}</span>`:''))+(m&&m.pos==='def'?'<span class=q>守備</span>':'')+(m&&G.eq(m).length?'<span class=g style="top:auto;bottom:20px">装備</span>':'')+(m&&m.poison?'<span class=g>毒</span>':'')+`<div class="v ${k}">${v}</div>`;return e}
+ e.innerHTML=art(c)+(m?'':(mon?`<span class="sc s${c.s}"><i>生贄</i>${c.s}</span>`+zk(c):''))+(m&&m.pos==='def'?'<span class=q>守備</span>':'')+(m&&G.eq(m).length?'<span class=g style="top:auto;bottom:20px">装備</span>':'')+(m&&m.poison?'<span class=g>毒</span>':'')+`<div class="v ${k}">${v}</div>`;return e}
 function unit(m){const c=m.c,e=document.createElement('div'),a=G.atk(m),d=G.def(m);e.className='u'+(m.pos==='def'?' df':'');
- e.innerHTML=spr(c)+(m.pos==='def'?'<b class=sh>'+DF+'</b>':'')+(m.poison?'<b class=tg style="background:#7a3fa0">毒</b>':'')+(G.eq(m).length?'<b class="tg r">装備</b>':'')+`<div class=n><span class="${m.pos==='atk'?'on':''} ${a>c.p?'up':a<c.p?'dn':''}">${AT}${a}</span><span class="${m.pos==='def'?'on':''} ${d>c.g?'up':''}">${DF}${d}</span></div>`;return e}
+ e.innerHTML=`<div class=st><i class=el></i><div class=bd>${spr(c)}</div>${m.pos==='def'?'<b class=sh>'+DF+'</b>':''}</div>`+zk(c)+(m.poison?'<b class=tg style="background:#7a3fa0">毒</b>':'')+(G.eq(m).length?'<b class="tg r">装備</b>':'')+`<div class=n><span class="${m.pos==='atk'?'on':''} ${a>c.p?'up':a<c.p?'dn':''}">${AT}${a}</span><span class="${m.pos==='def'?'on':''} ${d>c.g?'up':''}">${DF}${d}</span></div>`;return e}
 // 押す・長押し・ドラッグ。デュエマの CardFace.tsx と BattleScreen.tsx のドラッグ部分を移した物
 const MOVE_THRESHOLD=14,LONG_PRESS_MS=420,TOUCH_VISUAL_NUDGE=12,DROP_HIT=[[0,0],[0,-26],[0,26],[-26,0],[26,0]];
 function hold(e,c,tap,drag){let t=0,on=false,long=false,moved=false,sx=0,sy=0,gx=0,gy=0;const off=()=>{clearTimeout(t);t=0};
@@ -30,20 +33,29 @@ let toastT=0;function toast(t){const e=$('#toast');e.innerHTML=furi(t);e.classLi
 const no=t=>{SE.play('end');toast(t)};
 const find=u=>G.P.flatMap(p=>G.mons(p)).find(m=>m.u===u);
 let aim=null; // 落とした先のモンスター。すぐ後の「選ぶ」で自動で選ぶ(デュエマの dropTargetRef)
-function back(t){const e=document.createElement('div');e.className='k bk';e.textContent=t;return e}
-const big=c=>`<div class=big style="--k:${KC[c.t]}">${art(c).replace('</div></div>','</div>'+(c.t==='モンスター'?`<span class="sc s${c.s}"><i>生贄</i>${c.s}</span>`:'')+'</div>')}<h3>${furi(c.name)}</h3><div class=i>${c.t==='モンスター'?furi(`${sac(c)}　攻撃力 ${c.p}　守備力 ${c.g}`):furi(sac(c))}</div>${c.tx?`<p>${furi(c.tx)}</p>`:''}</div>`;
+// 裏向きのカード。side=横向き(裏側守備表示のモンスター)、c=自分のカードなら小さい絵の印をつける
+function back(side,c){const e=document.createElement('div');e.className='bk'+(side?' side':'');e.innerHTML=`<div class=st>${BACK}</div>`+(c?`<span class=pk>${spr(c)}</span>`:'');return e}
+// 表向きで場に残っている魔法・罠
+function stay(c){const e=document.createElement('div');e.className='stay';e.style.setProperty('--k',KC[c.t]);e.innerHTML=spr(c)+`<small>${furi(c.k)}</small>`;return e}
+const big=c=>`<div class=big style="--k:${KC[c.t]}${c.a?`;--bg:url(images/zokusei/bg-${ZK[c.a][0]}.png)`:''}">${art(c).replace('</div></div>','</div>'+(c.t==='モンスター'?`<span class="sc s${c.s}"><i>生贄</i>${c.s}</span>`:'')+'</div>')}<h3>${furi(c.name)}</h3><div class=i>${c.t==='モンスター'?zk(c,1)+furi(` ${sac(c)}　攻撃力 ${c.p}　守備力 ${c.g}`):furi(sac(c))}</div>${c.tx?`<p>${furi(c.tx)}</p>`:''}</div>`;
 const nm=i=>i===0?'あなた':'相手';
 let seen=new Map(),handN=[0,0];
-// 前の絵とくらべて、出た・消えた・引いた時の動きと音(デュエマの slam / poof / 引く動き)
-function motion(){const now=new Map();document.querySelectorAll('.row.m [data-u]').forEach(e=>{const u=e.dataset.u,r=e.getBoundingClientRect();now.set(u,{r,h:e.outerHTML});if(!seen.has(u))e.classList.add('slam')});
- for(const[u,o]of seen)if(!now.has(u)){const f=document.createElement('div');f.className='poof';f.style.cssText=`left:${o.r.left}px;top:${o.r.top}px;width:${o.r.width}px;height:${o.r.height}px`;f.innerHTML=o.h;document.body.append(f);setTimeout(()=>f.remove(),600)}
+// 前の絵とくらべて、出た・消えた・引いた・力が変わった時の動きと音
+function pop(x,y,t,k){if(!SPD)return;const e=document.createElement('b');e.className='pop '+k;e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';document.body.append(e);setTimeout(()=>e.remove(),900)}
+// たおれたモンスターが、かけらになってくずれる
+function crumble(r,html){if(!SPD)return;for(let k=0;k<6;k++){const f=document.createElement('div'),x=k%2,y=k>>1;f.className='bit';f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:inset(${y*25}% ${x?0:50}% ${75-y*25}% ${x?50:0}%)`;f.innerHTML=html;document.body.append(f);
+ f.animate([{transform:'none',opacity:1},{transform:`translate(${(x?1:-1)*(14+y*7)}px,${46-y*12}px) rotate(${(x?1:-1)*(24-y*6)}deg)`,opacity:0}],{duration:520,delay:(2-y)*50,easing:'ease-in',fill:'both'});setTimeout(()=>f.remove(),700)}}
+const SPELLFX={funka:'fire2',tenchi:'rock',tora:'claw',nami:'wind2',ryuki:'wind2',michi:'wind2',mayoi:'dark2',fune:'dark2',nedoko:'poison2'};let spell='';
+function motion(){const now=new Map();document.querySelectorAll('.row.m [data-u]').forEach(e=>{const u=+e.dataset.u,r=e.getBoundingClientRect(),m=find(u),a=G.atk(m),d=G.def(m);now.set(u,{r,h:e.innerHTML,c:e.className,m,a,d});const o=seen.get(u);
+  if(!o)e.classList.add('slam');else if(m.face&&a!==o.a&&o.m.face){pop(r.left+r.width/2,r.top+r.height*.3,(a>o.a?'+':'−')+Math.abs(a-o.a),a>o.a?'up':'dn');burst(r.left+r.width/2,r.top+r.height*.45,m.poison&&a<o.a?'poison2':a>o.a?'gold':'dark2',r.width*1.1)}});
+ for(const[u,o]of seen)if(!now.has(u)){if(SPELLFX[spell])burst(o.r.left+o.r.width/2,o.r.top+o.r.height*.45,SPELLFX[spell],o.r.width*1.3);crumble(o.r,`<div class="${o.c.replace('slam','')}" style="height:100%">${o.h}</div>`)}
  seen=now;let d=false;G.P.forEach((p,i)=>{if(p.hand.length>handN[i])d=true;handN[i]=p.hand.length});if(d)SE.play('draw')}
 function draw(){if(!G)return;for(const p of G.P){const i=p.i===V?0:1;
- $('#b'+i).innerHTML=`<span>${nm(p.i)}</span><span class=lp>ライフ <b>${LP[p.i]}</b></span><span class=r>${i?`手札 ${p.hand.length}　`:''}デッキ ${p.deck.length}　墓地 ${p.grave.length}</span>`;
+ $('#b'+i).innerHTML=`<span>${nm(p.i)}</span><span class=lp>ライフ <b>${LP[p.i]}</b></span><span class=r>${i?`<span class=hb>${BACK.repeat(Math.min(7,p.hand.length))}</span>手札 ${p.hand.length}　`:''}${BACK}${p.deck.length}　墓地 ${p.grave.length}</span>`;
  $('#b'+i).onclick=()=>p.grave.length&&view(`${nm(p.i)}の墓地`,p.grave.map(g=>g.c));
  const R=$('#m'+i),B=$('#r'+i);R.innerHTML=B.innerHTML='';
- p.mon.forEach(m=>{const s=document.createElement('div');s.className='slot';if(m){const e=m.face?unit(m):back(i?'セット':'セット');e.dataset.u=m.u;if(!i&&!busy&&G.canAttack(p,m))e.classList.add('go');if(m.face||!i)hold(e,m.c,()=>tapMon(p,m),i?null:dragMon(p,m,e));s.append(e)}R.append(s)});
- p.back.forEach(b=>{const s=document.createElement('div');s.className='slot';if(b){const e=back(b.face||!i?b.c.name:'セットカード');if(b.face){e.style.background='#23262e';e.style.borderColor=KC[b.c.t]}if(!i&&!busy&&G.canBack(p,b))e.classList.add('go');if(b.face||!i)hold(e,b.c,()=>tapBack(p,b));else e.onclick=()=>toast('相手のセットカードです');s.append(e)}B.append(s)})}
+ p.mon.forEach(m=>{const s=document.createElement('div');s.className='slot';if(m){const e=m.face?unit(m):back(true,i?null:m.c);e.dataset.u=m.u;if(!i&&!busy&&G.canAttack(p,m))e.classList.add('go');if(m.face||!i)hold(e,m.c,()=>tapMon(p,m),i?null:dragMon(p,m,e));s.append(e)}R.append(s)});
+ p.back.forEach(b=>{const s=document.createElement('div');s.className='slot';if(b){const e=b.face?stay(b.c):back(false,i?null:b.c);if(!i&&!busy&&G.canBack(p,b))e.classList.add('go');if(b.face||!i)hold(e,b.c,()=>tapBack(p,b));else e.onclick=()=>toast('相手のセットカードです');s.append(e)}B.append(s)})}
  const H=$('#hand');H.innerHTML='';const me=G.P[V];for(const h of me.hand){const e=mini(h.c);if(!busy&&(G.canSummon(me,h)||G.canMagic(me,h.c)||G.canSet(me,h)))e.classList.add('go');hold(e,h.c,()=>tapHand(h),dragHand(me,h,e));H.append(e)}
  $('#end').style.visibility=busy?'hidden':'visible';$('#end').classList.toggle('go',!busy&&!document.querySelector('#app .go'));motion()}
 // 下から選ぶ小さい窓。戻り値は押したボタンの番号
@@ -51,28 +63,55 @@ const hush=()=>$('#toast').classList.remove('on');
 function dlg(html,btns){hush();return new Promise(r=>{const b=$('#dlg .bx');b.className='bx';b.innerHTML=html;b.scrollTop=0;const w=document.createElement('div');w.className='bt';btns.forEach(([t,c],i)=>{const e=document.createElement('button');e.innerHTML=furi(t);if(c)e.className=c;e.onclick=()=>{$('#dlg').classList.remove('on');r(i)};w.append(e)});b.append(w);$('#dlg').classList.add('on')})}
 const info=c=>dlg(big(c),[['とじる','s']]);
 function grid(title,opts,cancel,by){return new Promise(r=>{const b=$('#dlg .bx');b.className='bx';b.innerHTML=`<h2>${furi(title)}</h2>`;const g=document.createElement('div');g.className='op';const done=i=>{$('#dlg').classList.remove('on');r(i)};
- opts.forEach((o,i)=>{let e;if(o.no){e=document.createElement('button');e.className='t';e.innerHTML=furi(o.no)}else e=o.face===false&&G.ctrl(o)?.i!==V?back('セット'):mini(o.c,o.pos&&o.owner!==undefined?o:null);e.dataset.o=i;if(by){const f=forecast(by,o),w=document.createElement('div');w.className='cell';w.append(e);w.insertAdjacentHTML('beforeend',`<b class="fc ${f.k}">${furi(f.t)}</b>`);w.onclick=()=>done(i);g.append(w);return}e.onclick=()=>done(i);g.append(e)});b.append(g);
+ opts.forEach((o,i)=>{let e;if(o.no){e=document.createElement('button');e.className='t';e.innerHTML=furi(o.no)}else e=o.face===false&&G.ctrl(o)?.i!==V?back(true):mini(o.c,o.pos&&o.owner!==undefined?o:null);e.dataset.o=i;if(by){const f=forecast(by,o),w=document.createElement('div');w.className='cell';w.append(e);w.insertAdjacentHTML('beforeend',`<b class="fc ${f.k}">${furi(f.t)}</b>`);w.onclick=()=>done(i);g.append(w);return}e.onclick=()=>done(i);g.append(e)});b.append(g);
  if(cancel){const e=document.createElement('button');e.className='s';e.textContent='やめる';e.onclick=()=>done(-1);b.append(e)}$('#dlg').classList.add('on')})}
 function view(t,cs){const b=$('#dlg .bx');b.innerHTML=`<h2>${furi(t)}</h2>`;const g=document.createElement('div');g.className='list';cs.forEach(c=>{const e=mini(c);e.onclick=async()=>{await info(c);view(t,cs)};g.append(e)});b.append(g);const e=document.createElement('button');e.className='s';e.textContent='とじる';e.onclick=()=>$('#dlg').classList.remove('on');b.append(e);$('#dlg').classList.add('on')}
 const log=t=>{$('#log span').innerHTML=furi(t)};
 let LP=[START,START],last=null,first=true;
 const fx=f=>SPD?f():Promise.resolve();
 // ライフの増減: 数字が大きくなり、シャッフルされて目的の数字で止まる(シュルルル→ピコン!)
-async function lifeRoll(i,n){const from=LP[i],to=G.P[i].lp,e=$('#life'),b=e.querySelector('b'),up=n>0,sec=.75;LP[i]=to;if(!SPD)return draw();
- e.className='on '+(up?'p':'m')+(i===V?' me':'');e.querySelector('span').innerHTML=furi(`${nm(i)}のライフ ${up?'+':'−'}${Math.abs(to-from)}`);b.textContent=from;b.className='';SE.play(up?'mine':'damage');await wait(260);
+async function lifeRoll(i,n){const from=LP[i],to=G.P[i].lp,e=$('#life'),b=e.querySelector('b'),up=n>0,sec=.62;LP[i]=to;if(!SPD)return draw();
+ e.className='on '+(up?'p':'m')+(i===V?' me':'');e.querySelector('span').innerHTML=furi(`${nm(i)}のライフ ${up?'+':'−'}${Math.abs(to-from)}`);b.textContent=from;b.className='';SE.play(up?'mine':'damage');await wait(170);
  SE.roll(sec,up);const t0=performance.now(),len=Math.max(4,String(to).length);b.className='roll';
  await new Promise(r=>{const f=()=>{const k=(performance.now()-t0)/1000/sec;if(k>=1)return r();const v=String(Math.round(from+(to-from)*k)).padStart(len,'0');b.textContent=[...v].map((d,j)=>j===0&&k>.35?d:Math.floor(Math.random()*10)).join('');setTimeout(f,34)};f()});
- b.textContent=to;b.className='stop';draw();await wait(620);e.className=''}
+ b.textContent=to;b.className='stop';draw();await wait(400);e.className=''}
 const ui={auto:false,draw:async()=>draw(),
- say:async t=>{SE.play(/破壊/.test(t)?'destroy':/セットした/.test(t)?'set':/毒/.test(t)?'poison':/裏側表示の/.test(t)?'flip':'tap');log(t);draw();await wait(650)},
+ say:async t=>{SE.play(/破壊/.test(t)?'destroy':/セットした/.test(t)?'set':/毒/.test(t)?'poison':/裏側表示の/.test(t)?'flip':'tap');log(t);draw();await wait(/破壊/.test(t)?430:600)},
  hit:async(i,n)=>{log(`${nm(i)}のライフ ${n<0?'−':'+'}${Math.abs(n)}`);await lifeRoll(i,n);if(G.P[i].lp<=0&&last)await fx(()=>DM.finish(last))},
- show:async(c,t)=>{draw();last=c;const mon=c.t==='モンスター'&&/召喚/.test(t);SE.play(mon?(c.s?'big':'summon'):c.t==='罠'?'trap':'magic');await fx(()=>mon&&c.s?DM.summon(c):DM.spell(c,t))},
- fight:async(m,t,i)=>{last=m.c;log(t?`${m.c.name} → ${t.face?t.c.name:'裏側守備表示のモンスター'}`:`${m.c.name}の直接攻撃`);draw();const A=document.querySelector(`[data-u="${m.u}"]`),B=t?document.querySelector(`[data-u="${t.u}"]`):$('#b'+(i===V?0:1));if(!A||!B||!SPD)return;
-  const a=mid(A),b=mid(B);SE.play('attack');A.style.zIndex=9;const an=A.animate([{transform:'none'},{transform:`translate(${(a.x-b.x)*.12}px,${(a.y-b.y)*.12}px)`,offset:.35},{transform:`translate(${(b.x-a.x)*.85}px,${(b.y-a.y)*.85}px) scale(1.15)`,offset:.65},{transform:'none'}],{duration:620,easing:'ease-in'});await wait(400);SE.play(t?'smash':'direct');B.classList.add('hitfx');await wait(300);an.cancel();A.style.zIndex='';B.classList.remove('hitfx')},
- turn:async i=>{busy=true;log(`${nm(i)}のターン`);draw();if(first){first=false;SE.play('shuffle');await wait(500)}await fx(()=>DM.turn(i===V))},
+ show:async(c,t)=>{draw();last=c;spell=c.t==='モンスター'?'':c.id;const mon=c.t==='モンスター'&&/召喚/.test(t);SE.play(mon?(c.s?'big':'summon'):c.t==='罠'?'trap':'magic');await fx(()=>mon&&c.s?DM.summon(c):DM.spell(c,t))},
+ fight:async(m,t,i)=>{last=m.c;spell='';log(t?`${m.c.name} → ${t.face?t.c.name:'裏側守備表示のモンスター'}`:`${m.c.name}の直接攻撃`);draw();const A=unitEl(m);if(!A||!SPD)return;const a=mid(A),b=mid(t&&unitEl(t)||lifeEl(i));SE.play('tap');A.animate([{transform:'none'},{transform:`translate(${(a.x-b.x)*.08}px,${(a.y-b.y)*.08}px) scale(1.08)`},{transform:'none'}],{duration:260});await wait(240)},
+ clash:async(m,t,a,b)=>{if(!SPD)return;draw();const A=unitEl(m);if(!A)return;if(!t)return strike(A,lifeEl(1-G.ctrl(m).i),m.c.w,-a);const B=unitEl(t);if(!B)return;if(m.c.s||t.c.s)return bigClash(m,t,a,b);
+  const sh=t.pos==='def';if(a>b)await strike(A,B,m.c.w,0);else if(a<b)await(sh?strike(A,B,m.c.w,0,true):strike(B,A,t.c.w,0));else if(sh)await strike(A,B,m.c.w,0,true);else await Promise.all([strike(A,B,m.c.w,0),strike(B,A,t.c.w,0)])},
+ turn:async i=>{busy=true;spell='';log(`${nm(i)}のターン`);draw();if(first){first=false;SE.play('shuffle');await wait(500)}await fx(()=>DM.turn(i===V))},
  pick:async(t,o,i)=>{if(aim&&Date.now()<aim.until){const k=o.findIndex(x=>x.u===aim.u);if(k>=0){aim=null;return k}}return grid(t,o)},
  yes:async(t,c,i)=>{SE.play('trap');return await dlg(`<h2>${furi(t)}</h2>`+big(c),[['発動する'],['発動しない','s']])===0},
  over:async w=>{busy=true;draw();SE.music('');SE.play(w===0?'win':'lose');const deck=G.P[0].lp>0&&G.P[1].lp>0&&!quit?'(デッキがなくなった)':'',r=await DM.result(w===0?'win':'lose',`${nm(0)} ${G.P[0].lp} ／ ${nm(1)} ${G.P[1].lp}${deck}`);G=null;if(r==='again')go();else{$('#title').classList.add('on');SE.music('bgm/acoustic35')}}};
+const unitEl=m=>document.querySelector(`.row [data-u="${m.u}"]`),lifeEl=i=>$('#b'+(i===V?0:1)+' .lp');
+// ---- 場の上の戦い。技(cards.js の w)が飛んで当たる。動かすのは transform と opacity だけ
+const MELEE={claw:'claw.svg',bite:'bite.svg',tackle:'hit.svg'};
+const fxImg=(n,w)=>{const e=document.createElement('img');e.src='images/fx/'+(n.includes('.')?n:['claw','bite','hit'].includes(n)?n+'.svg':n+'.png');e.className='fx';e.style.width=w+'px';e.style.marginLeft=e.style.marginTop=-w/2+'px';document.body.append(e);return e};
+function burst(x,y,n,w){if(!SPD)return;const e=fxImg(n,w),p=`translate(${x}px,${y}px)`;e.animate([{transform:p+' scale(.3)',opacity:1},{transform:p+' scale(1)',opacity:1,offset:.4},{transform:p+' scale(1.25)',opacity:0}],{duration:420,fill:'both'});setTimeout(()=>e.remove(),440)}
+async function strike(A,B,w,dmg,guard){const a=mid(A),b=mid(B),dx=b.x-a.x,dy=b.y-a.y,near=MELEE[w],ang=Math.atan2(dy,dx),S=Math.max(64,Math.min(A.offsetWidth,110));SE.play('attack');A.style.zIndex=9;
+ A.animate(near?[{transform:'none'},{transform:`translate(${dx*.75}px,${dy*.75}px) scale(1.12)`,offset:.45},{transform:`translate(${dx*.7}px,${dy*.7}px) scale(1.12)`,offset:.65},{transform:'none'}]:[{transform:'none'},{transform:`translate(${dx*.16}px,${dy*.16}px) scale(1.1)`,offset:.3},{transform:'none'}],{duration:near?560:420,easing:'ease-out'});
+ if(near)await wait(240);else{await wait(100);for(let k=0;k<3;k++){const e=fxImg(w,w==='zap'?S*.8:S*.55),off=(k-1)*9;e.animate([{transform:`translate(${a.x}px,${a.y}px) rotate(${ang}rad) scale(.5)`,opacity:1},{transform:`translate(${b.x+off}px,${b.y+off}px) rotate(${ang}rad) scale(1.15)`,opacity:1}],{duration:230,delay:k*55,easing:'ease-in',fill:'both'});setTimeout(()=>e.remove(),240+k*55)}await wait(250)}
+ if(guard){SE.play('set');burst(b.x,b.y,'../def.svg',S*1.1);const e=fxImg(near?'hit':w,S*.5);e.animate([{transform:`translate(${b.x}px,${b.y}px)`,opacity:1},{transform:`translate(${b.x+(dx<0?-70:70)}px,${b.y-dy*.45}px) rotate(400deg)`,opacity:0}],{duration:340,fill:'both'});setTimeout(()=>e.remove(),360)}
+ else{SE.play(dmg?'direct':'smash');burst(b.x,b.y,near?near:({spike:'hit',zap:'zap2'})[w]||w+'2',S*1.35);B.classList.add('hitfx');if(dmg)pop(b.x+40,b.y+(b.y<200?34:-34),'−'+-dmg,'dn')}
+ await wait(330);B.classList.remove('hitfx');A.style.zIndex=''}
+// ---- 上級(生贄1・2)の戦いのカットイン。左=自分、右=相手。約1.2秒
+async function bigClash(m,t,a,b){const mine=G.ctrl(m).i===V,L=mine?m:t,R=mine?t:m,lv=mine?a:b,rv=mine?b:a,sh=t.pos==='def',lose=a>b?[t]:a<b?(sh?[]:[m]):sh?[]:[m,t],e=$('#clash');
+ const side=(x,v,k)=>`<div class="cs ${k}" style="background-image:url(images/zokusei/bg-${ZK[x.c.a][0]}.png)"></div>`,mon=(x,k)=>`<div class="cm ${k}"><div>${spr(x.c)}</div>${x===t&&sh?DF:''}</div>`;
+ e.innerHTML=`<div class=band><div class=in>${side(L,lv,'l')}${side(R,rv,'r')}<i class=zz></i></div></div>${mon(L,'l')}${mon(R,'r')}<div class="cv l">${x(L)}${lv}</div><div class="cv r">${x(R)}${rv}</div>`;function x(q){return q===t&&sh?DF:AT}
+ e.className='on';const A=e.querySelector(m===L?'.cm.l':'.cm.r'),B=e.querySelector(t===L?'.cm.l':'.cm.r'),d=m===L?1:-1,W=e.offsetWidth,an=(q,k,o)=>q.animate(k,{fill:'both',...o});
+ SE.play('through');an(e.querySelector('.band'),[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:130,easing:'ease-out'});
+ an(A,[{transform:`translateX(${-d*W*.5}px)`},{transform:'none',offset:.45},{transform:`translateX(${-d*18}px)`,offset:.65},{transform:`translateX(${d*W*.2}px)`}],{duration:430,easing:'ease-in'});an(B,[{transform:`translateX(${d*W*.5}px)`},{transform:'none',offset:.5},{transform:'none'}],{duration:430});
+ await wait(420);const r=e.getBoundingClientRect(),cx=r.left+W/2,cy=r.top+r.height/2;SE.play(lose.length?'smash':'set');burst(cx,cy,'hit',W*.42);const q=lose[0]||m,Q=q===L?.27:.73;burst(r.left+W*Q,cy,MELEE[(q===t?m:t).c.w]||(q===t?m:t).c.w.replace('spike','hit').replace(/^(?!hit).*/,'$&2'),W*.34);
+ e.animate([{transform:'none'},{transform:'translate(7px,-5px)'},{transform:'translate(-7px,5px)'},{transform:'translate(4px,3px)'},{transform:'none'}],{duration:220});
+ for(const z of lose){const Z=z===m?A:B,o=z===m?-d:d;Z.classList.add('white');setTimeout(()=>Z.classList.remove('white'),110);an(Z,[{transform:'none',opacity:1},{transform:`translate(${o*30}px,-16px) rotate(${o*10}deg)`,opacity:1,offset:.3},{transform:`translate(${o*90}px,120px) rotate(${o*50}deg)`,opacity:0}],{duration:520,easing:'ease-in'});e.querySelector(z===L?'.cv.l':'.cv.r').classList.add('off')}
+ for(const z of [m,t])if(!lose.includes(z))an(z===m?A:B,[{transform:z===m?`translateX(${d*W*.2}px)`:'none'},{transform:z===m&&!lose.length?`translateX(${-d*50}px)`:'none'}],{duration:200});
+ await wait(600);e.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'});await wait(110);e.className='';e.getAnimations().forEach(z=>z.cancel());e.innerHTML=''}
+// プレイマット: まん中の線を、両者の間(メッセージの帯)に合わせる
+function layMat(){const c=mid($('#log')).y,t=$('#r1').getBoundingClientRect().top,b=$('#r0').getBoundingClientRect().bottom,h=Math.max(c-t,b-c)*2+16,e=$('#mat');e.style.height=h+'px';e.style.top=c-h/2+'px'}
+addEventListener('resize',layMat);
 const mid=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 let quit=false;
 const HINT='カードを場へドラッグ(タップでもOK)';
@@ -125,7 +164,8 @@ $('#end').onclick=()=>{if(!busy){SE.play('end');resolveTurn()}};
 $('#set').onclick=async()=>{const p=dlg(`<h2>せってい</h2><label class=vol>${furi('BGM')}<input type=range min=0 max=100 value="${SE.vol.bgm*100}" data-v=bgm></label><label class=vol>${furi('効果音')}<input type=range min=0 max=100 value="${SE.vol.se*100}" data-v=se></label>`,G&&!busy?[['とじる'],['対戦をやめる','s']]:[['とじる']]);
  document.querySelectorAll('[data-v]').forEach(e=>{e.oninput=()=>SE.setVol(e.dataset.v,e.value/100);e.onchange=()=>e.dataset.v==='se'&&SE.play('summon')});
  if(await p===1&&G&&!busy&&await dlg(`<h2>${furi('対戦をやめますか?(負けになります)')}</h2>`,[['つづける'],['やめる','s']])===1){quit=true;G.winner=1;fail=new Over();resolveTurn()}};
-const go=()=>{V=0;LP=[START,START];seen=new Map();handN=[0,0];first=true;quit=false;last=null;aim=null;SE.music(['bgm/cyber44','bgm/fantasy12','bgm/8bit25'][Math.floor(Math.random()*3)]);$('#title').classList.remove('on');G=new Game(CARDS,ui,AI);window.G=G;G.run(human)};
+// 対戦を始める。opt.cards=使うカード(枚数 n つき)、opt.ai=CPUの考え方。終わると 'win' か 'lose' を返す(CPU選択・大会・報酬はここにつなぐ)
+const go=(opt={})=>{V=0;requestAnimationFrame(layMat);LP=[START,START];seen=new Map();handN=[0,0];first=true;quit=false;last=null;aim=null;SE.music(['bgm/cyber44','bgm/fantasy12','bgm/8bit25'][Math.floor(Math.random()*3)]);$('#title').classList.remove('on');G=new Game(opt.cards||CARDS,ui,opt.ai||AI);window.G=G;return G.run(human).then(w=>w===0?'win':'lose')};
 $('#start').onclick=()=>go();$('#set2').onclick=()=>$('#set').onclick();addEventListener('pointerdown',()=>{if(!G)SE.music('bgm/acoustic35')},{once:true});
 $('#deck').onclick=()=>view('デッキ(40枚)',CARDS.flatMap(c=>Array(c.n).fill(c)));
 $('#how').onclick=()=>dlg(furi(`<h2>あそび方</h2><div class=big><p>おたがいライフ${START}。相手のライフを0にするか、相手がデッキからドローできなくなったら勝ちです。</p><p><b>召喚</b>：1ターンに1回。「生贄1体・2体」のカードは、自分のモンスターを墓地へ送って召喚します。<b>生贄1体につきライフが${OFFER}回復</b>します。</p><p><b>カードを見る</b>：場のモンスターや手札を長押しすると、カードの説明が出ます。</p><p><b>表示形式</b>：攻撃表示は攻撃力、守備表示は守備力で戦います。攻撃表示どうしなら攻撃力の低い方が破壊され、差のぶんライフが減ります。守備表示なら、破壊されてもライフは減りません。</p><p><b>リバース</b>：裏側守備表示のモンスターが表になった時に働く効果です。</p><p><b>魔法</b>：<b>1ターンに${MAGIC_MAX}枚まで</b>。</p><p><b>罠</b>：先にセットしておき、次のターンから使えます。使える時に聞かれます。</p><p><b>魔法の種類</b>：<b>通常</b>は使ったら墓地へ。<b>装備</b>はモンスターに付けて残ります。<b>永続</b>は場に残ります。<b>速攻</b>は、セットしておけば相手に攻撃された時にも使えます。</p><p><b>罠の種類</b>：<b>通常</b>は1回きり。<b>永続</b>は場に残ります。<b>カウンター</b>は相手の魔法や罠を消し、カウンター罠でしか返せません。</p><p>最初のターンは攻撃できません。</p><p><b>ドラッグ</b>：手札を場へ引っぱると召喚・発動。自分のモンスターを相手へ引っぱると攻撃します。</p><p>モンスターの絵：Mokemo Factory<br>魔法・罠の絵：Dungeon Crawl Stone Soup (CC0)<br>BGM：魔王魂 https://maou.audio/</p></div>`),[['とじる','s']]);

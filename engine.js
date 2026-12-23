@@ -110,14 +110,14 @@ class Game{
   let snake=false;if(await this.trap(f,'nedoko',`${m.c.name}が攻撃してきました。罠カードを発動しますか?`)){m.half=true;snake=true}
   try{
    let a=this.atk(m)+(m.c.id==='shishi'?(m.half?150:300):0)+(m.half?this.vs(m,t)/2:this.vs(m,t));
-   if(!t){await this.damage(f,a);if(m.c.id==='karyudo'&&a>0)await this.discard(f);return}
+   if(!t){await this.ui.clash?.(m,null,a,0);await this.damage(f,a);if(m.c.id==='karyudo'&&a>0)await this.discard(f);return}
    if(!t.face){t.face=true;await this.ui.draw();await this.say(`裏側表示のモンスターは${t.c.name}`);await this.onFlip(t)}
    const both=async()=>{for(const[x,y]of[[m,t],[t,m]])if(x.c.id==='umi'&&this.ctrl(x)&&this.ctrl(y)){y.lock=this.turn+(this.ctrl(y).i===this.active?2:1);await this.say(`${y.c.name}は次のターン動けない`)}};
-   if(t.pos==='atk'){const b=this.atk(t)+this.vs(t,m);
+   if(t.pos==='atk'){const b=this.atk(t)+this.vs(t,m);await this.ui.clash?.(m,t,a,b);
     if(a>b){await this.lose(t,m);await this.damage(f,a-b)}
     else if(a<b){await this.lose(m,t);await this.damage(p,b-a)}
     else{await this.destroy(m);await this.destroy(t)}
-   }else{const b=this.def(t);
+   }else{const b=this.def(t);await this.ui.clash?.(m,t,a,b);
     if(a>b){await this.lose(t,m);if(m.c.id==='kyojin')await this.damage(f,a-b)}
     else if(a<b)await this.damage(p,b-a)}
    await both();
