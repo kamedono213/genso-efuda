@@ -30,8 +30,24 @@ button{font:inherit;font-size:17px;line-height:1.5;color:#15171c;background:#d9b
 #show{z-index:6}#dlg{z-index:7}#show{pointer-events:none;background:#0008}#show .bx{max-width:300px}
 #title{background:linear-gradient(#26305a,#15171c)}#title .bx{background:none;text-align:center}#title h1{font:700 44px "Hiragino Mincho ProN","Yu Mincho",serif;margin:0}
 .list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.list .k{height:112px}
-</style>
-<div id=app><div class=bar id=b1></div><div class="row b" id=r1></div><div class="row m" id=m1></div><div id=log><span></span><button id=end>ターン終了</button></div><div class="row m" id=m0></div><div class="row b" id=r0></div><div class=bar id=b0></div><div id=hand></div></div>
-<div class=ov id=show><div class="bx big"></div></div><div class=ov id=dlg><div class=bx></div></div>
-<div class="ov on" id=title><div class=bx><div id=tsp></div><h1>幻想絵札</h1><div>ドット絵モンスターの対戦カード</div><button id=start>CPUと対戦</button><button class=s id=how>あそび方</button><button class=s id=deck>デッキを見る</button><button class=s id=upd>🔄 最新にこうしん</button></div></div>
-<script src=furi.js?v=6></script><script src=cards.js?v=6></script><script src=engine.js?v=6></script><script src=ui.js?v=6></script></html>
+/* ---- ドラッグ・矢印・ライフ・動き */
+#hand .k,.row [data-u]{touch-action:none}
+.row.drop{box-shadow:0 0 0 3px #ffd76a,0 0 22px #ffd76a99;border-radius:10px}.u.drop,.k.drop{outline:3px solid #ff7466;outline-offset:-2px;border-radius:8px}.over{outline:4px solid #fff!important;filter:brightness(1.35)}#b1.drop{box-shadow:0 0 0 3px #ff7466;border-radius:8px}
+.drag-ghost{position:fixed;pointer-events:none;z-index:15;filter:drop-shadow(0 8px 16px #000b);display:flex;transform:scale(1.12)}
+#arrow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:14;display:none}#arrow.on{display:block}#arrow path{fill:#fff;stroke:#fff;stroke-width:9;stroke-linejoin:round;filter:drop-shadow(0 0 5px #000)}#arrow.win path{fill:#ffd23a;stroke:#ffd23a}#arrow.lose path{fill:#6db4ff;stroke:#6db4ff}
+.fc{font:800 17px/1.7 sans-serif;border-radius:9px;padding:2px 9px;color:#fff;background:#4a5060;white-space:nowrap}.fc.win{background:#c43a1c}.fc.lose{background:#1f5fae}#fc{position:fixed;z-index:16;display:none;transform:translateX(-50%);pointer-events:none;font-size:20px;border:2px solid #fff}#fc.on{display:block}
+.op .cell{grid-column:span 2;display:flex;flex-direction:column;align-items:center;gap:4px}.op .cell .k{width:84px;flex:none}
+#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;background:#8f2430;border:2px solid #fff;border-radius:12px;padding:8px 16px;font-size:18px;font-weight:700;line-height:1.9;width:max-content;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+#life{position:fixed;inset:0;z-index:18;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:#0007;padding-bottom:26dvh}#life.me{padding:26dvh 0 0}#life.on{display:flex}#life span{font-size:20px;font-weight:800;line-height:1.9}#life b{font:900 92px/1.05 "Arial Black",Impact,sans-serif;font-variant-numeric:tabular-nums;color:#fff;-webkit-text-stroke:3px #15171c;paint-order:stroke;text-shadow:0 5px 0 #0009;animation:grow .26s ease-out}#life.m b{color:#ff6a5c}#life.p b{color:#6fe39a}#life b.roll{animation:shk .08s infinite}#life b.stop{animation:stp .3s}
+@keyframes grow{from{transform:scale(.25)}}@keyframes shk{50%{transform:translate(2px,-3px)}}@keyframes stp{40%{transform:scale(1.28)}}
+.slam{animation:slam .32s ease-out}@keyframes slam{from{transform:translateY(-34px) scale(1.4);opacity:0}}.poof{position:fixed;display:flex;pointer-events:none;z-index:12;animation:poof .6s forwards}@keyframes poof{25%{filter:brightness(3)}to{opacity:0;transform:scale(1.5) rotate(8deg);filter:brightness(3)}}.hitfx{animation:hitfx .28s}@keyframes hitfx{0%,60%{transform:translateX(-7px);filter:brightness(2.4)}30%,90%{transform:translateX(7px)}}
+.u .sh{position:absolute;inset:0 0 30px;display:grid;place-items:center;font-size:42px;z-index:1;opacity:.82;pointer-events:none}.u.df{background:#2b5fa84d;border-radius:8px}.u .n{line-height:17px}.u .n .on{font-size:19px;line-height:22px}
+#end.go{animation:pul 1s infinite}@keyframes pul{50%{box-shadow:0 0 0 4px #ffd76a}}#log #set{padding:2px 9px}
+.vol{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700}.vol input{flex:1;height:44px;accent-color:#d9b46a}.bt button{min-height:54px;font-size:18px}
+.ic{width:1em;height:1em;vertical-align:-.12em}.u .sh .ic{width:44px;height:44px}.big .i{font-size:16px!important}
+.k.bk{font-size:13px;font-weight:700;line-height:1.25;text-align:center;padding:2px}
+</style><link rel=stylesheet href=parts.css?v=8>
+<div id=app><div class=bar id=b1></div><div class="row b" id=r1></div><div class="row m" id=m1></div><div id=log><span></span><button id=end>ターン終了</button><button id=set class=s >設定</button></div><div class="row m" id=m0></div><div class="row b" id=r0></div><div class=bar id=b0></div><div id=hand></div></div>
+<div id=life><span></span><b></b></div><svg id=arrow><path /></svg><div id=fc></div><div id=toast></div><div class=ov id=dlg><div class=bx></div></div>
+<div class="ov on" id=title><div class=bx><div id=tsp></div><h1>幻想絵札</h1><div>ドット絵モンスターの対戦カード</div><button id=start>CPUと対戦</button><button class=s id=how>あそび方</button><button class=s id=deck>デッキを見る</button><button class=s id=set2>音の設定</button><button class=s id=upd>🔄 最新にこうしん</button></div></div>
+<script src=furi.js?v=8></script><script src=cards.js?v=8></script><script src=engine.js?v=8></script><script src=se.js?v=8></script><script src=parts.js?v=8></script><script src=ui.js?v=8></script></html>
