@@ -51,6 +51,6 @@ async function tapMon(p,m){if(p.i)return m.face&&info(m.c);if(busy)return info(m
  const ts=G.targets(p);let t=null;if(ts.length){const k=await grid('攻撃する相手を選ぶ',ts,true);if(k<0)return;t=ts[k]}act(()=>G.attack(p,m,t))}
 $('#end').onclick=()=>{if(!busy)resolveTurn()};
 $('#start').onclick=()=>{$('#title').classList.remove('on');G=new Game(CARDS,ui,AI);window.G=G;G.run(human)};
-$('#deck').onclick=()=>view('デッキ(34種・40枚)',CARDS.filter(c=>c.n));
+$('#deck').onclick=()=>view('デッキ(40枚)',CARDS.flatMap(c=>Array(c.n).fill(c)));
 $('#how').onclick=()=>dlg(`<h2>あそび方</h2><div class=big><p>おたがいライフ${START}。相手のライフを0にするか、相手が山札を引けなくなったら勝ちです。</p><p><b>呼び出し</b>：1ターンに1回。「生贄1体・2体」のカードは、自分のモンスターを墓地へ送って呼びます。<b>生贄1体につきライフが${OFFER}回復</b>します。</p><p><b>姿勢</b>：「力」で攻撃、「守り」で守ります。攻撃どうしなら弱い方が倒れ、差のぶんライフが減ります。守りの姿勢なら、倒されてもライフは減りません。</p><p><b>魔法</b>：<b>1ターンに${MAGIC_MAX}枚まで</b>。</p><p><b>罠</b>：先に伏せておき、次のターンから使えます。使える時に聞かれます。</p><p><b>魔法の種類</b>：<b>通常</b>は使ったら墓地へ。<b>装備</b>はモンスターに付けて残ります。<b>永続</b>は場に残ります。<b>速攻</b>は、伏せておけば相手に攻撃された時にも使えます。</p><p><b>罠の種類</b>：<b>通常</b>は1回きり。<b>永続</b>は場に残ります。<b>カウンター</b>は相手の魔法や罠を消し、カウンター罠でしか返せません。</p><p>最初のターンは攻撃できません。</p></div>`,[['とじる','s']]);
 $('#upd').onclick=async()=>{try{const r=await navigator.serviceWorker?.getRegistrations();for(const x of r||[])await x.unregister();for(const k of await caches?.keys()||[])await caches.delete(k)}catch{}location.replace(location.pathname+'?v='+Date.now())};

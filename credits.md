@@ -34,4 +34,7 @@
 - 森の隠れ道: Ivan Shishkin / Public domain / https://commons.wikimedia.org/wiki/File:Iwan_Szyszkin_-_Forest_-_M.Ob.2187_-_National_Museum_in_Warsaw.jpg
 - 古城の見張り: Lessing, Carl Friedrich Karl Friedrich Lessing / PDM-owner / https://commons.wikimedia.org/wiki/File:Landscape_(SM_870).png
 - 聖堂の誓い: Edmund Blair Leighton / Public domain / https://commons.wikimedia.org/wiki/File:Edmund_Blair_Leighton_-_The_Dedication_(1908).jpg
+- 旅の荷ほどき: Creator:Pauline Wissant / Public domain / https://commons.wikimedia.org/wiki/File:Still_life_with_an_artist%27s_palette,_Ovid%27s_Metamorphoses,_pieces_of_armour_and_a_sword).jpg
+- 魔女の古い書: John William Waterhouse / Public domain / https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_Sketch_of_Circe,_1911-1914.jpg
+- 落石の谷: Lessing, Carl Friedrich Karl Friedrich Lessing / PDM-owner / https://commons.wikimedia.org/wiki/File:Rocky_Landscape-_Gorge_with_Ruins_(SM_sg528).png
 - 蛇の首: Gustave Moreau / Public domain / https://commons.wikimedia.org/wiki/File:Hercules_and_the_Hydra_Lernaean_by_Gustave_Moreau.jpg
