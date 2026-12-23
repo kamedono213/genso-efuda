@@ -37,4 +37,14 @@
 - 旅の荷ほどき: Creator:Pauline Wissant / Public domain / https://commons.wikimedia.org/wiki/File:Still_life_with_an_artist%27s_palette,_Ovid%27s_Metamorphoses,_pieces_of_armour_and_a_sword).jpg
 - 魔女の古い書: John William Waterhouse / Public domain / https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_Sketch_of_Circe,_1911-1914.jpg
 - 落石の谷: Lessing, Carl Friedrich Karl Friedrich Lessing / PDM-owner / https://commons.wikimedia.org/wiki/File:Rocky_Landscape-_Gorge_with_Ruins_(SM_sg528).png
+- 夜空の狩人たち: Peter Nicolai Arbo / Public domain / https://commons.wikimedia.org/wiki/File:La_caza_salvaje_de_Od%C3%ADn,_por_Peter_Nicolai_Arbo.jpg
+- 花園の魔人: Mikhail Vrubel / Public domain / https://commons.wikimedia.org/wiki/File:Vrubel_Demon.jpg
+- 秘密の手紙: Edmund Blair Leighton / Public domain / https://commons.wikimedia.org/wiki/File:Leighton-Duty-1883.jpg
+- 火の雨: Joseph Wright of Derby / Public domain / https://commons.wikimedia.org/wiki/File:Joseph_Wright_of_Derby_-_Vesuvius_in_Eruption,_with_a_View_over_the_Islands_in_the_Bay_of_Naples_-_Google_Art_Project.jpg
+- 百鬼夜行: Print artist: Utagawa Kuniyoshi (歌川国芳) / Public domain / https://commons.wikimedia.org/wiki/File:Minamoto_no_Yorimitsu-ko_no_yakata_ni_tsuchigumo_yokai_o_nasu_zu_%E6%BA%90%E9%A0%BC%E5%85%89%E5%85%AC%E9%A4%A8%E5%9C%9F%E8%9C%98%E4%BD%9C%E5%A6%96%E6%80%AA%E5%9C%96_(The_Earth_Spider_Conjures_up_Demons_at_the_Mansion_of_Minamoto_no_Raiko)_(BM_2008,3037.20906).jpg
+- 猟犬の鼻: Matthias Ranftl / Public domain / https://commons.wikimedia.org/wiki/File:Ranftl-Interior_with_greyhounds.jpg
+- 夜道の迷い人: Vasnetsov / Public domain / https://commons.wikimedia.org/wiki/File:Knight_at_the_crossroads,_study_by_Vasnetsov.jpg
+- まちぶせの竜騎士: Gustave Moreau / Public domain / https://commons.wikimedia.org/wiki/File:Moreau_Peri_1865.jpg
+- ふすまの虎: Kishi Ganku / CC0 / https://commons.wikimedia.org/wiki/File:%27Mother_Tiger_and_Cub%27_by_Kishi_Ganku,_19th_century,_Honolulu_Museum_of_Art,_2012-30-02.JPG
+- 小鬼: Print artist: Utagawa Kuniyoshi (歌川国芳) / Public domain / https://commons.wikimedia.org/wiki/File:Minamoto_no_Yorimitsu-ko_no_yakata_ni_tsuchigumo_yokai_o_nasu_zu_%E6%BA%90%E9%A0%BC%E5%85%89%E5%85%AC%E9%A4%A8%E5%9C%9F%E8%9C%98%E4%BD%9C%E5%A6%96%E6%80%AA%E5%9C%96_(The_Earth_Spider_Conjures_up_Demons_at_the_Mansion_of_Minamoto_no_Raiko)_(BM_2008,3037.20906).jpg
 - 蛇の首: Gustave Moreau / Public domain / https://commons.wikimedia.org/wiki/File:Hercules_and_the_Hydra_Lernaean_by_Gustave_Moreau.jpg

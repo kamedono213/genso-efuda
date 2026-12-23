@@ -37,12 +37,12 @@ let fail=null;
 async function act(f){if(busy)return;busy=true;draw();try{await f()}catch(e){fail=e;resolveTurn();return}busy=false;log('カードをタップ');draw()}
 async function human(g,p){busy=false;log('カードをタップ');draw();await new Promise(r=>resolveTurn=r);busy=true;draw();if(fail){const e=fail;fail=null;throw e}}
 async function tapHand(h){const p=G.P[0],c=h.c;if(busy)return info(c);const b=[],f=[];
- if(G.canSummon(p,h)){b.push([c.s?`生贄${c.s}体で呼び出す`:'呼び出す']);f.push(true);b.push(['伏せて守る','s']);f.push(false)}
+ if(G.canSummon(p,h)){b.push([c.s?`生贄${G.need(p,c)}体で呼び出す`:'呼び出す']);f.push(true);b.push(['伏せて守る','s']);f.push(false)}
  if(G.canMagic(p,c)){b.push(['使う']);f.push('m')}if(G.canSet(p,h)){b.push(['伏せる']);f.push('s')}
- b.push(['とじる','s']);let why='';if(b.length===1)why=c.t==='モンスター'?(p.summoned?'呼び出しは1ターンに1回です':c.s>G.mons(p).length?'生贄が足りません':'場がいっぱいです'):c.t==='魔法'?(p.magic>=MAGIC_MAX?`魔法は1ターンに${MAGIC_MAX}枚までです`:'今は使えません'):'伏せる場所がありません';
+ b.push(['とじる','s']);let why='';if(b.length===1)why=c.t==='モンスター'?(p.summoned?'呼び出しは1ターンに1回です':G.need(p,c)>G.mons(p).length?'生贄が足りません':'場がいっぱいです'):c.t==='魔法'?(p.magic>=MAGIC_MAX?`魔法は1ターンに${MAGIC_MAX}枚までです`:'今は使えません'):'伏せる場所がありません';
  const i=await dlg(big(c)+(why?`<p style="margin:0;color:#ff9d90">${why}</p>`:''),b);if(i>=f.length)return;
  if(f[i]==='m')return act(()=>G.magic(p,h));if(f[i]==='s')return act(()=>G.set(p,h));
- const of=[];while(of.length<c.s){const o=G.mons(p).filter(m=>!of.includes(m)),k=await grid(`生贄を選ぶ(${of.length+1}体目)`,o,true);if(k<0)return;of.push(o[k])}
+ const of=[];while(of.length<G.need(p,c)){const o=G.mons(p).filter(m=>!of.includes(m)),k=await grid(`生贄を選ぶ(${of.length+1}体目)`,o,true);if(k<0)return;of.push(o[k])}
  act(()=>G.summon(p,h,f[i],of))}
 async function tapBack(p,b){if(p.i&&!b.face)return;if(busy||p.i||!G.canBack(p,b))return info(b.c);if(await dlg(big(b.c),[['使う'],['とじる','s']])===0)act(()=>G.magic(p,b))}
 async function tapMon(p,m){if(p.i)return m.face&&info(m.c);if(busy)return info(m.c);const b=[],f=[];
@@ -52,5 +52,5 @@ async function tapMon(p,m){if(p.i)return m.face&&info(m.c);if(busy)return info(m
 $('#end').onclick=()=>{if(!busy)resolveTurn()};
 $('#start').onclick=()=>{$('#title').classList.remove('on');G=new Game(CARDS,ui,AI);window.G=G;G.run(human)};
 $('#deck').onclick=()=>view('デッキ(40枚)',CARDS.flatMap(c=>Array(c.n).fill(c)));
-$('#how').onclick=()=>dlg(`<h2>あそび方</h2><div class=big><p>おたがいライフ${START}。相手のライフを0にするか、相手が山札を引けなくなったら勝ちです。</p><p><b>呼び出し</b>：1ターンに1回。「生贄1体・2体」のカードは、自分のモンスターを墓地へ送って呼びます。<b>生贄1体につきライフが${OFFER}回復</b>します。</p><p><b>姿勢</b>：「力」で攻撃、「守り」で守ります。攻撃どうしなら弱い方が倒れ、差のぶんライフが減ります。守りの姿勢なら、倒されてもライフは減りません。</p><p><b>魔法</b>：<b>1ターンに${MAGIC_MAX}枚まで</b>。</p><p><b>罠</b>：先に伏せておき、次のターンから使えます。使える時に聞かれます。</p><p><b>魔法の種類</b>：<b>通常</b>は使ったら墓地へ。<b>装備</b>はモンスターに付けて残ります。<b>永続</b>は場に残ります。<b>速攻</b>は、伏せておけば相手に攻撃された時にも使えます。</p><p><b>罠の種類</b>：<b>通常</b>は1回きり。<b>永続</b>は場に残ります。<b>カウンター</b>は相手の魔法や罠を消し、カウンター罠でしか返せません。</p><p>最初のターンは攻撃できません。</p></div>`,[['とじる','s']]);
+$('#how').onclick=()=>dlg(`<h2>あそび方</h2><div class=big><p>おたがいライフ${START}。相手のライフを0にするか、相手が山札を引けなくなったら勝ちです。</p><p><b>呼び出し</b>：1ターンに1回。「生贄1体・2体」のカードは、自分のモンスターを墓地へ送って呼びます。<b>生贄1体につきライフが${OFFER}回復</b>します。</p><p><b>姿勢</b>：「力」で攻撃、「守り」で守ります。攻撃どうしなら弱い方が倒れ、差のぶんライフが減ります。守りの姿勢なら、倒されてもライフは減りません。</p><p><b>めくり</b>：伏せたモンスターが表になった時に働く効果です。</p><p><b>魔法</b>：<b>1ターンに${MAGIC_MAX}枚まで</b>。</p><p><b>罠</b>：先に伏せておき、次のターンから使えます。使える時に聞かれます。</p><p><b>魔法の種類</b>：<b>通常</b>は使ったら墓地へ。<b>装備</b>はモンスターに付けて残ります。<b>永続</b>は場に残ります。<b>速攻</b>は、伏せておけば相手に攻撃された時にも使えます。</p><p><b>罠の種類</b>：<b>通常</b>は1回きり。<b>永続</b>は場に残ります。<b>カウンター</b>は相手の魔法や罠を消し、カウンター罠でしか返せません。</p><p>最初のターンは攻撃できません。</p></div>`,[['とじる','s']]);
 $('#upd').onclick=async()=>{try{const r=await navigator.serviceWorker?.getRegistrations();for(const x of r||[])await x.unregister();for(const k of await caches?.keys()||[])await caches.delete(k)}catch{}location.replace(location.pathname+'?v='+Date.now())};
