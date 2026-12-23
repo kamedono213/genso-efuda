@@ -1,0 +1,56 @@
+const $=q=>document.querySelector(q),KC={モンスター:'#c9a35a',魔法:'#5fb3a1',罠:'#b5637f'};
+const SPD=new URLSearchParams(location.search).has('fast')?0:1,wait=ms=>new Promise(r=>setTimeout(r,ms*SPD));
+let G=null,resolveTurn=null,busy=true;
+const art=c=>`<div class=a><div style="background-image:url(art/${c.art}.jpg);background-position:${c.pos};transform:scale(${c.z});transform-origin:${c.pos}"></div></div>`;
+const sac=c=>c.t==='モンスター'?`生贄 ${c.s}`:(c.k==='通常'?'':c.k)+c.t;
+function mini(c,m){const e=document.createElement('div');e.className='k';e.style.setProperty('--k',KC[c.t]);
+ const mon=c.t==='モンスター';let v=mon?`${c.p}/${c.g}`:sac(c),k='';
+ if(m){const a=G.atk(m);v=m.pos==='atk'?`力${a}`:`守${G.def(m)}`;k=m.pos==='atk'?(a>c.p?'up':a<c.p?'dn':''):(m.gup?'up':'')}
+ e.innerHTML=art(c)+(m?'':(mon?`<span class="sc s${c.s}"><i>生贄</i>${c.s}</span>`:''))+(m&&m.pos==='def'?'<span class=q>守り</span>':'')+(m&&G.eq(m).length?'<span class=g style="top:auto;bottom:20px">装備</span>':'')+(m&&m.poison?'<span class=g>毒</span>':'')+`<div class="v ${k}">${v}</div>`;return e}
+function back(t){const e=document.createElement('div');e.className='k bk';e.textContent=t;return e}
+const big=c=>`<div class=big style="--k:${KC[c.t]}">${art(c).replace('</div></div>','</div>'+(c.t==='モンスター'?`<span class="sc s${c.s}"><i>生贄</i>${c.s}</span>`:'')+'</div>')}<h3>${c.name}</h3><div class=i>${c.t==='モンスター'?`${sac(c)}　力 ${c.p}　守り ${c.g}`:sac(c)}</div><p>${c.tx}</p></div>`;
+function draw(){if(!G)return;for(const p of G.P){const i=p.i;
+ $('#b'+i).innerHTML=`<span>${i?'相手':'あなた'}</span><span class=lp>ライフ <b>${p.lp}</b></span><span class=r>${i?`手札 ${p.hand.length}　`:''}山札 ${p.deck.length}　墓地 ${p.grave.length}</span>`;
+ $('#b'+i).onclick=()=>p.grave.length&&view(`${i?'相手':'あなた'}の墓地`,p.grave.map(g=>g.c));
+ const R=$('#m'+i),B=$('#r'+i);R.innerHTML=B.innerHTML='';
+ p.mon.forEach(m=>{const s=document.createElement('div');s.className='slot';if(m){const e=m.face?mini(m.c,m):back(i?'伏せ':'伏せ中');e.dataset.u=m.u;if(!i&&!busy&&G.canAttack(p,m))e.classList.add('go');e.onclick=()=>tapMon(p,m);s.append(e)}R.append(s)});
+ p.back.forEach(b=>{const s=document.createElement('div');s.className='slot';if(b){const e=back(b.face||!i?b.c.name:'伏せ札');if(b.face){e.style.background='#23262e';e.style.borderColor=KC[b.c.t]}if(!i&&!busy&&G.canBack(p,b))e.classList.add('go');e.onclick=()=>tapBack(p,b);s.append(e)}B.append(s)})}
+ const H=$('#hand');H.innerHTML='';for(const h of G.P[0].hand){const e=mini(h.c);if(!busy&&(G.canSummon(G.P[0],h)||G.canMagic(G.P[0],h.c)||G.canSet(G.P[0],h)))e.classList.add('go');e.onclick=()=>tapHand(h);H.append(e)}
+ $('#end').style.visibility=busy?'hidden':'visible'}
+// 下から選ぶ小さい窓。戻り値は押したボタンの番号
+function dlg(html,btns){return new Promise(r=>{const b=$('#dlg .bx');b.innerHTML=html;b.scrollTop=0;const w=document.createElement('div');w.className='bt';btns.forEach(([t,c],i)=>{const e=document.createElement('button');e.textContent=t;if(c)e.className=c;e.onclick=()=>{$('#dlg').classList.remove('on');r(i)};w.append(e)});b.append(w);$('#dlg').classList.add('on')})}
+const info=c=>dlg(big(c),[['とじる','s']]);
+function grid(title,opts,cancel){return new Promise(r=>{const b=$('#dlg .bx');b.innerHTML=`<h2>${title}</h2>`;const g=document.createElement('div');g.className='op';const done=i=>{$('#dlg').classList.remove('on');r(i)};
+ opts.forEach((o,i)=>{let e;if(o.no){e=document.createElement('button');e.className='t';e.textContent=o.no}else e=o.face===false&&o.owner!==0?back('伏せ'):mini(o.c,o.pos&&o.owner!==undefined?o:null);e.dataset.o=i;e.onclick=()=>done(i);g.append(e)});b.append(g);
+ if(cancel){const e=document.createElement('button');e.className='s';e.textContent='やめる';e.onclick=()=>done(-1);b.append(e)}$('#dlg').classList.add('on')})}
+function view(t,cs){const b=$('#dlg .bx');b.innerHTML=`<h2>${t}</h2>`;const g=document.createElement('div');g.className='list';cs.forEach(c=>{const e=mini(c);e.onclick=async()=>{await info(c);view(t,cs)};g.append(e)});b.append(g);const e=document.createElement('button');e.className='s';e.textContent='とじる';e.onclick=()=>$('#dlg').classList.remove('on');b.append(e);$('#dlg').classList.add('on')}
+const log=t=>{$('#log span').textContent=t};
+const ui={auto:false,draw:async()=>draw(),
+ say:async t=>{log(t);draw();await wait(650)},
+ hit:async(i,n)=>{draw();const e=$('#b'+i+' .lp');e.classList.add(n<0?'m':'p');log(`${i?'相手':'あなた'}のライフ ${n<0?'−':'+'}${Math.abs(n)}`);await wait(800);e.classList.remove('m','p')},
+ show:async(c,t)=>{draw();$('#show .bx').innerHTML=`<h2>${t}</h2>`+big(c);$('#show').classList.add('on');await wait(1300);$('#show').classList.remove('on')},
+ fight:async(m,t,i)=>{log(t?`${m.c.name} → ${t.face?t.c.name:'伏せたモンスター'}`:`${m.c.name}がライフをねらう`);draw();for(const x of[m,t])if(x)document.querySelector(`[data-u="${x.u}"]`)?.classList.add('fight');await wait(800)},
+ turn:async i=>{busy=true;log(i?'相手のターン':'あなたのターン');draw();await wait(700)},
+ pick:(t,o)=>grid(t,o),yes:async(t,c)=>await dlg(`<h2>${t}</h2>`+big(c),[['使う'],['使わない','s']])===0,
+ over:async w=>{busy=true;draw();await dlg(`<h2 style="font-size:28px;text-align:center">${w===0?'勝ち！':'負け…'}</h2><p style="text-align:center;margin:0">あなた ${G.P[0].lp} ／ 相手 ${G.P[1].lp}</p>`,[['タイトルへ']]);G=null;$('#title').classList.add('on')}};
+let fail=null;
+async function act(f){if(busy)return;busy=true;draw();try{await f()}catch(e){fail=e;resolveTurn();return}busy=false;log('カードをタップ');draw()}
+async function human(g,p){busy=false;log('カードをタップ');draw();await new Promise(r=>resolveTurn=r);busy=true;draw();if(fail){const e=fail;fail=null;throw e}}
+async function tapHand(h){const p=G.P[0],c=h.c;if(busy)return info(c);const b=[],f=[];
+ if(G.canSummon(p,h)){b.push([c.s?`生贄${c.s}体で呼び出す`:'呼び出す']);f.push(true);b.push(['伏せて守る','s']);f.push(false)}
+ if(G.canMagic(p,c)){b.push(['使う']);f.push('m')}if(G.canSet(p,h)){b.push(['伏せる']);f.push('s')}
+ b.push(['とじる','s']);let why='';if(b.length===1)why=c.t==='モンスター'?(p.summoned?'呼び出しは1ターンに1回です':c.s>G.mons(p).length?'生贄が足りません':'場がいっぱいです'):c.t==='魔法'?(p.magic>=MAGIC_MAX?`魔法は1ターンに${MAGIC_MAX}枚までです`:'今は使えません'):'伏せる場所がありません';
+ const i=await dlg(big(c)+(why?`<p style="margin:0;color:#ff9d90">${why}</p>`:''),b);if(i>=f.length)return;
+ if(f[i]==='m')return act(()=>G.magic(p,h));if(f[i]==='s')return act(()=>G.set(p,h));
+ const of=[];while(of.length<c.s){const o=G.mons(p).filter(m=>!of.includes(m)),k=await grid(`生贄を選ぶ(${of.length+1}体目)`,o,true);if(k<0)return;of.push(o[k])}
+ act(()=>G.summon(p,h,f[i],of))}
+async function tapBack(p,b){if(p.i&&!b.face)return;if(busy||p.i||!G.canBack(p,b))return info(b.c);if(await dlg(big(b.c),[['使う'],['とじる','s']])===0)act(()=>G.magic(p,b))}
+async function tapMon(p,m){if(p.i)return m.face&&info(m.c);if(busy)return info(m.c);const b=[],f=[];
+ if(G.canAttack(p,m)){b.push(['攻撃する']);f.push('a')}if(G.canTurn(p,m)){b.push([m.face?(m.pos==='atk'?'守りの姿勢にする':'攻撃の姿勢にする'):'表にして攻撃の姿勢','s']);f.push('t')}
+ b.push(['とじる','s']);const i=await dlg(big(m.c),b);if(i>=f.length)return;if(f[i]==='t')return act(()=>G.flip(p,m));
+ const ts=G.targets(p);let t=null;if(ts.length){const k=await grid('攻撃する相手を選ぶ',ts,true);if(k<0)return;t=ts[k]}act(()=>G.attack(p,m,t))}
+$('#end').onclick=()=>{if(!busy)resolveTurn()};
+$('#start').onclick=()=>{$('#title').classList.remove('on');G=new Game(CARDS,ui,AI);window.G=G;G.run(human)};
+$('#deck').onclick=()=>view('デッキ(34種・40枚)',CARDS.filter(c=>c.n));
+$('#how').onclick=()=>dlg(`<h2>あそび方</h2><div class=big><p>おたがいライフ${START}。相手のライフを0にするか、相手が山札を引けなくなったら勝ちです。</p><p><b>呼び出し</b>：1ターンに1回。「生贄1体・2体」のカードは、自分のモンスターを墓地へ送って呼びます。<b>生贄1体につきライフが${OFFER}回復</b>します。</p><p><b>姿勢</b>：「力」で攻撃、「守り」で守ります。攻撃どうしなら弱い方が倒れ、差のぶんライフが減ります。守りの姿勢なら、倒されてもライフは減りません。</p><p><b>魔法</b>：<b>1ターンに${MAGIC_MAX}枚まで</b>。</p><p><b>罠</b>：先に伏せておき、次のターンから使えます。使える時に聞かれます。</p><p><b>魔法の種類</b>：<b>通常</b>は使ったら墓地へ。<b>装備</b>はモンスターに付けて残ります。<b>永続</b>は場に残ります。<b>速攻</b>は、伏せておけば相手に攻撃された時にも使えます。</p><p><b>罠の種類</b>：<b>通常</b>は1回きり。<b>永続</b>は場に残ります。<b>カウンター</b>は相手の魔法や罠を消し、カウンター罠でしか返せません。</p><p>最初のターンは攻撃できません。</p></div>`,[['とじる','s']]);
+$('#upd').onclick=async()=>{try{const r=await navigator.serviceWorker?.getRegistrations();for(const x of r||[])await x.unregister();for(const k of await caches?.keys()||[])await caches.delete(k)}catch{}location.replace(location.pathname+'?v='+Date.now())};

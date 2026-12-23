@@ -1,0 +1,37 @@
+# 絵の出どころ(すべて著作権切れ/CC0・Wikimedia Commons)
+
+- 雲海の双龍: Kanō Hōgai, Japanese, 1828 - 1888 (1828 - 1888) – Artist/Maker (Japanese) Born in Shimonos / Public domain / https://commons.wikimedia.org/wiki/File:Kan%C5%8D_H%C5%8Dgai,_Japanese_-_Two_Dragons_in_Clouds_-_Google_Art_Project.jpg
+- 山またぎの巨人: Attributed to Francisco Goya / Public domain / https://commons.wikimedia.org/wiki/File:The_Giant_by_Goya.jpg
+- 沼の多頭蛇: Gustave Moreau / Public domain / https://commons.wikimedia.org/wiki/File:Hercules_and_the_Hydra_Lernaean_by_Gustave_Moreau.jpg
+- 赤羽の不死鳥: Cornelis Troost / Public domain / https://commons.wikimedia.org/wiki/File:De_vogel_Phoenix_Rijksmuseum_SK-A-4287.jpeg
+- 雷雲の戦乙女: Peter Nicolai Arbo / Public domain / https://commons.wikimedia.org/wiki/File:Peter_Nicolai_Arbo_-_Valkyrjen_-_Nasjonalmuseet_-_NG.M.00259.jpg
+- 夜明けの三将: Viktor Vasnetsov / Public domain / https://commons.wikimedia.org/wiki/File:Die_drei_Bogatyr.jpg
+- 海坊主: Utagawa Kuniyoshi / Public domain / https://commons.wikimedia.org/wiki/File:Kuwana_-_The_sailor_Tokuso_and_the_sea_monster.jpg
+- 城壁の牛鬼: Tableau de George Frederic Watts. Photographie par Eunostos. / Public domain / https://commons.wikimedia.org/wiki/File:George_Frederic_Watts,_%22Le_Minotaure%22,_1885,_d%C3%A9tail.jpg
+- 森の親子熊: Ivan Shishkin / Konstantin Savitsky / Public domain / https://commons.wikimedia.org/wiki/File:Shishkin,_Ivan_-_Morning_in_a_Pine_Forest.jpg
+- 火口の獅子: Jean-Léon Gérôme / Public domain / https://commons.wikimedia.org/wiki/File:Lion_tentant_de_saisir_un_papillon.jpg
+- 三つ道の黒騎士: Viktor Vasnetsov / Public domain / https://commons.wikimedia.org/wiki/File:Victor_Vasnetsov_-_Knight_at_the_Crossroads_-_Google_Art_Project.jpg
+- 山風の大天狗: Tsukioka Yoshitoshi (Japan, 1839-1892) / Public domain / https://commons.wikimedia.org/wiki/File:Hojo_Takatoki,_Lord_of_Sagami,_Warding_Off_Tengu_with_His_Fan_LACMA_M.84.31.73.jpg
+- 宵鳴きの黒鳥: Viktor Vasnetsov / Public domain / https://commons.wikimedia.org/wiki/File:%D0%92._%D0%92%D0%B0%D1%81%D0%BD%D0%B5%D1%86%D0%BE%D0%B2._%D0%A1%D0%B8%D1%80%D0%B8%D0%BD_%D0%B8_%D0%90%D0%BB%D0%BA%D0%BE%D0%BD%D0%BE%D1%81%D1%82.png
+- 煙よびの魔女: John William Waterhouse / Public domain / https://commons.wikimedia.org/wiki/File:The_magic_circle,_by_John_William_Waterhouse.jpg
+- 毒杯の巫女: J. W. WATERHOUSE (1849–1917) (Britain) Born in Rome. Died in London. Details on Google Art / Public domain / https://commons.wikimedia.org/wiki/File:J._W._Waterhouse_-_Circe_Invidiosa_-_Google_Art_Project.jpg
+- 暁の白鳥: Viktor Vasnetsov / Public domain / https://commons.wikimedia.org/wiki/File:%D0%92._%D0%92%D0%B0%D1%81%D0%BD%D0%B5%D1%86%D0%BE%D0%B2._%D0%A1%D0%B8%D1%80%D0%B8%D0%BD_%D0%B8_%D0%90%D0%BB%D0%BA%D0%BE%D0%BD%D0%BE%D1%81%D1%82.png
+- 一角の仔馬: Domenichino / Public domain / https://commons.wikimedia.org/wiki/File:DomenichinounicornPalFarnese.jpg
+- 水鏡の占い師: John William Waterhouse / Public domain / https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_The_Crystal_Ball_(cropped).JPG
+- 大噴火: Joseph Wright of Derby / Public domain / https://commons.wikimedia.org/wiki/File:Joseph_Wright_of_Derby_-_Vesuvius_from_Portici.jpg
+- 天地くずし: John Martin / Public domain / https://commons.wikimedia.org/wiki/File:John_Martin_-_Great_Day_of_His_Wrath_-_WGA14150.jpg
+- 開けてはならぬ箱: John William Waterhouse / Public domain / https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_Pandora,_1896.jpg
+- 死者の島: Arnold Böcklin / Public domain / https://commons.wikimedia.org/wiki/File:Arnold_B%C3%B6cklin_-_Die_Toteninsel_III_(Alte_Nationalgalerie,_Berlin).jpg
+- 古兵の遺品: Ernst Klimt / Public domain / https://commons.wikimedia.org/wiki/File:Ernst_Klimt_-_Stillleben_mit_R%C3%BCstung_-_8429_-_%C3%96sterreichische_Galerie_Belvedere.jpg
+- 九つめの波: Ivan Aivazovsky / Public domain / https://commons.wikimedia.org/wiki/File:Aivazovsky,_Ivan_-_The_Ninth_Wave.jpg
+- 蛇の寝床: Frank Vincentz / Public domain / https://commons.wikimedia.org/wiki/File:Oberhausen_-_Gasometer_-_Der_sch%C3%B6ne_Schein_-_The_Head_of_Medusa_(Rubens)_03_ies.jpg
+- 幽霊船: Albert Pinkham Ryder / Public domain / https://commons.wikimedia.org/wiki/File:Flying_Dutchman,_the.jpg
+- 燃える宮殿: John Martin / Public domain / https://commons.wikimedia.org/wiki/File:John_Martin_-_Pandemonium_-_WGA14149.jpg
+- どくろの番人: Unknown Unknown , German School / PDM-owner / https://commons.wikimedia.org/wiki/File:Vanitas_Still_Life_with_Skull,_Wax_Taper_and_Portable_Sundial_(SM_2236).png
+- 龍退治の槍: Raphael / Public domain / https://commons.wikimedia.org/wiki/File:P1080746_Louvre_Rap%C4%A5ael_St_Georges_luttant_avec_le_dragon_INV_609_rwk.JPG
+- 夕暮れの廃城: Friedrich August Elsasser / Public domain / https://commons.wikimedia.org/wiki/File:Friedrich_August_Elsasser_(zugeschrieben)_-_Burgruine_mit_Figurenstaffage.jpg
+- 追い風の帆: Charles Temple Dix / Public domain / https://commons.wikimedia.org/wiki/File:The_Flying_Dutchman_by_Charles_Temple_Dix.jpg
+- 森の隠れ道: Ivan Shishkin / Public domain / https://commons.wikimedia.org/wiki/File:Iwan_Szyszkin_-_Forest_-_M.Ob.2187_-_National_Museum_in_Warsaw.jpg
+- 古城の見張り: Lessing, Carl Friedrich Karl Friedrich Lessing / PDM-owner / https://commons.wikimedia.org/wiki/File:Landscape_(SM_870).png
+- 聖堂の誓い: Edmund Blair Leighton / Public domain / https://commons.wikimedia.org/wiki/File:Edmund_Blair_Leighton_-_The_Dedication_(1908).jpg
+- 蛇の首: Gustave Moreau / Public domain / https://commons.wikimedia.org/wiki/File:Hercules_and_the_Hydra_Lernaean_by_Gustave_Moreau.jpg

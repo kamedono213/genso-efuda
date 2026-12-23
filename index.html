@@ -1,0 +1,30 @@
+<!doctype html><html lang=ja><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>幻想絵札</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#15171c;color:#f3ecdc;font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:#15171c;background:#d9b46a;border:0;border-radius:10px;padding:10px 14px;font-weight:700;min-height:42px}button.s{background:#3a3f4b;color:#f3ecdc}
+#app{height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:3px;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;height:28px;flex:none}.bar b{font-size:20px}.bar .r{margin-left:auto}.lp{transition:color .3s}.lp.m{color:#ff7466}.lp.p{color:#7fe0a5}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;min-height:0}.row.m{flex:5}.row.b{flex:2}
+.slot{border:1px solid #343945;border-radius:8px;min-width:0;min-height:0;position:relative;display:flex}
+.k{position:relative;flex:1;min-width:0;border-radius:8px;overflow:hidden;background:#23262e;display:flex;flex-direction:column;border-bottom:3px solid var(--k)}
+.k .a{flex:1;min-height:0;position:relative;overflow:hidden}.k .a div{position:absolute;inset:0;background-size:cover}
+.k .v{font-size:13px;font-weight:700;text-align:center;line-height:18px;white-space:nowrap}.k .v.up{color:#7fe0a5}.k .v.dn{color:#ff8d80}
+.k .g{position:absolute;left:3px;top:3px;font-size:11px;font-weight:700;background:#000c;border-radius:6px;padding:1px 5px}.k .q{position:absolute;right:3px;top:3px;font-size:12px;font-weight:700;background:#2b5fa8;border-radius:6px;padding:1px 5px}
+.sc{position:absolute;left:3px;top:3px;width:29px;height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 19px/19px sans-serif;color:#fff;border:1px solid #fff9}.sc i{font:700 9px/10px sans-serif}.s0{background:#2f7d4f}.s1{background:#b8741a}.s2{background:#b02f3a}.big .sc{left:10px;top:10px;width:54px;height:62px;font-size:36px;line-height:36px}.big .sc i{font-size:15px;line-height:16px}
+.k.go{outline:3px solid #ffd76a;outline-offset:-3px}.k.bk{background:repeating-linear-gradient(45deg,#3b2f4d 0 6px,#2a2238 6px 12px);border-color:#8d76b5;display:grid;place-items:center;font-size:12px}
+.k.fight{animation:f .5s}@keyframes f{50%{transform:scale(1.12);filter:brightness(1.7)}}
+#hand{display:flex;gap:5px;height:104px;flex:none;justify-content:center}#hand .k{flex:0 1 70px}
+#log{height:34px;flex:none;background:#0d0f13;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:13px;gap:8px;line-height:1.25}#log span{flex:1}
+#log button{min-height:30px;padding:2px 12px;font-size:13px}
+.ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:5}.ov.on{display:flex}
+.bx{background:#23262e;border-radius:16px;padding:14px;width:100%;max-width:400px;max-height:96dvh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.bx h2{font-size:17px;margin:0}.big .a{height:min(38dvh,280px);position:relative;overflow:hidden;border-radius:10px}.big .a div{position:absolute;inset:0;background-size:cover}.big h3{font:700 22px "Hiragino Mincho ProN","Yu Mincho",serif;margin:8px 0 2px}.big p{margin:4px 0;font-size:15px;line-height:1.55}.big .i{color:var(--k);font-weight:700;font-size:15px}
+.op{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.op .k{height:112px}.op .t{grid-column:1/-1}.bt{display:flex;flex-direction:column;gap:8px}
+#show{pointer-events:none;background:#0008}#show .bx{max-width:300px}
+#title{background:#15171c linear-gradient(#15171c66,#15171c),url(art/ryu_0.jpg) center/cover;background:linear-gradient(#15171c55,#15171cee),url(art/ryu_0.jpg) center/cover}#title .bx{background:none;text-align:center}#title h1{font:700 44px "Hiragino Mincho ProN","Yu Mincho",serif;margin:0}
+.list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.list .k{height:112px}
+</style>
+<div id=app><div class=bar id=b1></div><div class="row b" id=r1></div><div class="row m" id=m1></div><div id=log><span></span><button id=end>ターン終了</button></div><div class="row m" id=m0></div><div class="row b" id=r0></div><div class=bar id=b0></div><div id=hand></div></div>
+<div class=ov id=show><div class="bx big"></div></div><div class=ov id=dlg><div class=bx></div></div>
+<div class="ov on" id=title><div class=bx><h1>幻想絵札</h1><div>名画と妖怪の対戦カード</div><button id=start>CPUと対戦</button><button class=s id=how>あそび方</button><button class=s id=deck>デッキを見る</button><button class=s id=upd>🔄 最新にこうしん</button></div></div>
+<script src=cards.js></script><script src=engine.js></script><script src=ui.js></script></html>
