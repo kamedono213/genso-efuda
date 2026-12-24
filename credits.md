@@ -1,11 +1,11 @@
 # 素材の出どころ
 ## 絵
-- 1弾の主なモンスター、4弾の「疾風トカゲ」(風のつばさを足した)と、3弾の「大海獣」のもとの絵(色を変えて角と波を足した): 【無料版】ドット絵モンスター素材集vol.01 / Mokemo Factory https://booth.pm/ja/items/5532637
+- 1弾の主なモンスター、4弾の「疾風トカゲ」(風のつばさを足した)、5弾の「溶岩の大将」(かぶとと旗を足した)と、3弾の「大海獣」のもとの絵(色を変えて角と波を足した): 【無料版】ドット絵モンスター素材集vol.01 / Mokemo Factory https://booth.pm/ja/items/5532637
   - 色ちがい・大きさ・背びれや羽などを加工。1枚の表(sprites.png)に組んだ物だけを使用
   - **二次配布禁止の素材です。このページの画像を取り出して配ることはしないでください**
-- 1弾の一部と2弾・3弾・4弾のモンスター、魔法・罠の絵、技の絵の多く: Dungeon Crawl Stone Soup tiles (CC0) https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental
+- 1弾の一部と2弾・3弾・4弾・5弾のモンスター、魔法・罠の絵、技の絵の多く: Dungeon Crawl Stone Soup tiles (CC0) https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental
   - 一部は色や形を加工
-- 溶岩覇竜と、召喚の演出: このゲームのために新しく描いた物(tools/haryu.py、app/rite.js)
+- 溶岩覇竜・天輪機神と、召喚の演出: このゲームのために新しく描いた物(tools/haryu.py、tools/tenrin.py、app/rite.js)
 - 魔法・罠の一部、カードの裏面、スリーブ、パック、コイン、プレイマット、構築デッキの箱、画面の枠・ボタン・題名、技の絵の一部: このゲームのためにプログラムで描いた物(モンスターの部分は上の素材)
 ## 音
 - BGM: 魔王魂 https://maou.audio/ (acoustic35 / cyber44 / fantasy12 / 8bit25)
