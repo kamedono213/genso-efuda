@@ -31,7 +31,7 @@ async function hostGame(opt,link,say,offs){const tag=opt.game;let dead=false,sen
    else if(c.c==='magic'&&(h?g.canMagic(p,h.c):b&&g.canBack(p,b)))await g.magic(p,h||b,undefined,c.at);
    else if(c.c==='set'&&h&&g.canSet(p,h))await g.set(p,h,c.at);
    else if(c.c==='flip'&&m&&g.ctrl(m)===p&&g.canTurn(p,m))await g.flip(p,m);
-   else if(c.c==='attack'&&m&&g.ctrl(m)===p&&g.canAttack(p,m)){const t=c.t?find(c.t):null,ts=g.targets(p);if(t?ts.includes(t):!ts.length)await g.attack(p,m,t)}}};
+   else if(c.c==='attack'&&m&&g.ctrl(m)===p&&g.canAttack(p,m)){const t=c.t?find(c.t):null,ts=g.targets(p);if(t?ts.includes(t):!ts.length||g.sneak(p,m))await g.attack(p,m,t)}}};
  await g.run(turn);return opt.res}
 function guestGame(opt,link,say,offs){const tag=opt.game;return new Promise(res=>{const reg=new Map(),q=[];let run=false,pend=null,done=false;
  const g=G=Object.assign(Object.create(Game.prototype),{C:CARDS,ui,ai:AI,rnd:Math.random,two:true,uid:1e9,turn:0,active:0,winner:null,P:[0,1].map(i=>({i,lp:START,deck:[],hand:[],mon:Array(SLOTS).fill(null),back:Array(SLOTS).fill(null),grave:[]}))});window.G=g;
