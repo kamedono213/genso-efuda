@@ -18,7 +18,7 @@ class Game{
  // 毒を付ける。何体いても、知らせは1回
  async poisonAll(p,list){const o=list.filter(m=>m&&this.ctrl(m)&&m.face&&!m.poison);if(!o.length)return;if(this.up(p,'hasu')){await this.say('浄化の蓮が毒を防いだ');return}const w=this.toxin();for(const m of o){m.poison=true;m.up-=w;m.gup-=w;m.pz=w}await this.say(o.length>1?'モンスターに毒が広がった':`${o[0].c.name}に毒が付いた`);await this.wilt(o)}
  // 毒で1回に下がる数 / 攻撃力か守備力が0になった子を破壊する
- toxin(){return this.P.some(q=>q.back.some(b=>b&&b.face&&b.c.id==='numa'))?800:500}
+ toxin(){return this.P.some(q=>q.back.some(b=>b&&b.face&&b.c.id==='numa'))?500:300}
  async wilt(o){await this.ui.draw();for(const m of o)if(this.ctrl(m)&&m.poison&&(this.atk(m)<=0||this.def(m)<=0))await this.destroy(m)}
  // 相手のモンスター1体を選んで毒を付ける
  async sting(p){const f=this.foe(p),o=this.mons(f).filter(m=>m.face&&!m.poison);if(!o.length)return;const x=await this.pick(p,'毒を付けるモンスター',o,()=>o.indexOf(o.reduce((a,b)=>this.atk(b)>this.atk(a)?b:a)));await this.poisonAll(f,[x])}
