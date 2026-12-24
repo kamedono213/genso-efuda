@@ -3,14 +3,16 @@ const START=8000,SLOTS=5,HAND_MAX=6;
 class Over extends Error{}
 class Game{
  constructor(cards,ui,ai,rnd=Math.random,decks){this.C=cards;this.ui=ui;this.ai=ai;this.rnd=rnd;this.uid=1;this.turn=0;this.active=0;this.winner=null;
-  this.P=[0,1].map(i=>({i,lp:START,deck:this.shuffle((decks?.[i]||cards).flatMap(c=>Array.from({length:c.n},()=>({c,u:this.uid++})))),hand:[],mon:Array(SLOTS).fill(null),back:Array(SLOTS).fill(null),grave:[],returns:[],summoned:false,magic:0,stop:false,nodir:false,traps:0}))}
+  this.P=[0,1].map(i=>({i,lp:START,deck:this.shuffle((decks?.[i]||cards).flatMap(c=>Array.from({length:c.n},()=>({c,u:this.uid++})))),hand:[],mon:Array(SLOTS).fill(null),back:Array(SLOTS).fill(null),grave:[],summoned:false,magic:0,stop:false,nodir:false,traps:0}))}
  shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(this.rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
  foe(p){return this.P[1-p.i]}
  mons(p){return p.mon.filter(Boolean)}
  up(p,id){return this.mons(p).some(m=>m.face&&(!id||m.c.id===id))}
- atk(m){let v=m.c.p+m.up;for(const b of this.eq(m))v+=b.c.id==='ihin'?600:b.c.id==='yari'?300:0;if(m.half)v=Math.floor(v/2);return Math.max(0,v)}
- def(m){const p=this.ctrl(m);let v=m.c.g+this.eq(m).filter(b=>b.c.id==='ihin').length*300;if(p&&p.back.some(b=>b&&b.face&&b.c.id==='mihari'))v+=400;return v}
+ atk(m){let v=m.c.p+m.up;for(const b of this.eq(m))v+={ihin:600,yari:300,yoroi:400,okan:600}[b.c.id]||0;if(m.half)v=Math.floor(v/2);return Math.max(0,v)}
+ def(m){const p=this.ctrl(m);let v=m.c.g+m.gup;for(const b of this.eq(m))v+={ihin:300,yoroi:400}[b.c.id]||0;if(p&&p.back.some(b=>b&&b.face&&b.c.id==='mihari'))v+=400;return Math.max(0,v)}
  vs(m,t){return this.eq(m).some(b=>b.c.id==='yari')&&t&&t.c.s>0?500:0}
+ // 守備表示の相手をこえた分もダメージになるか
+ pierce(m){return m.c.id==='kyojin'||this.eq(m).some(b=>b.c.id==='okan')}
  ctrl(m){return this.P.find(p=>p.mon.includes(m))}
  async say(t){await this.ui.say(t)}
  async pick(p,title,opts,ai){if(!opts.length)return null;const i=this.human(p)?await this.ui.pick(title,opts,p.i):ai();return opts[i]??null}
@@ -25,13 +27,13 @@ class Game{
  eq(m){return this.P.flatMap(q=>q.back.filter(b=>b&&b.eq===m.u))}
  leave(p,m){p.mon[p.mon.indexOf(m)]=null;for(const q of this.P)q.back.forEach((b,i)=>{if(b&&b.eq===m.u){q.back[i]=null;q.grave.push({c:b.c,u:b.u})}})}
  draw(p,n=1){for(let k=0;k<n;k++){if(!p.deck.length)this.end(1-p.i);p.hand.push(p.deck.shift())}}
- toGrave(m){const o=this.P[m.owner];if(!m.c.tok)o.grave.push({c:m.c,u:this.uid++})}
+ toGrave(m){const o=this.P[m.owner];if(!m.c.tok)(m.c.id==='fushi'?o.hand:o.grave).push({c:m.c,u:this.uid++})}
  put(p,c,o={},at){const i=p.mon[at]===null?at:p.mon.indexOf(null);if(i<0)return null;const m={c,u:this.uid++,owner:p.i,pos:'atk',face:true,up:0,gup:0,attacks:0,lock:0,poison:false,born:this.turn,moved:false,...o};p.mon[i]=m;return m}
  async addPoison(m){const p=this.ctrl(m);if(!p)return;if(this.up(p,'uma')){await this.say('一角の仔馬が毒を防いだ');return}m.poison=true;await this.say(`${m.c.name}に毒が付いた`)}
  async destroy(m){const p=this.ctrl(m);if(!p)return;const heir=this.eq(m).some(b=>b.c.id==='ihin');this.leave(p,m);this.toGrave(m);await this.say(`${m.c.name}が破壊された`);
   const id=m.c.id;
   if(id==='hebi')for(let k=0;k<2;k++)this.put(p,this.C.find(c=>c.id==='kubi'),{pos:'def'});
-  if(id==='fushi'){const o=this.P[m.owner];const gi=o.grave.findLastIndex(x=>x.c.id==='fushi');o.returns.push({card:o.grave[gi],n:2})}
+  if(id==='fushi')await this.say('火ともしの骨鹿は手札に戻った');
   if(id==='asa')await this.heal(p,800);
   if(id==='yoru'){const f=this.foe(p);if(f.hand.length){const h=await this.pick(f,'捨てる手札を選ぶ',[...f.hand],()=>this.ai.worst(this,f));f.hand.splice(f.hand.indexOf(h),1);f.grave.push(h);await this.say(`${this.name(f)}は手札を1枚捨てた`)}}
   if(heir){this.draw(p);await this.say('古兵の遺品の力で1枚ドローした')}}
@@ -58,6 +60,7 @@ class Game{
  async onFlip(m){const p=this.ctrl(m);if(p&&m.c.id==='uranai'){await this.say('うらないガメの「リバース」');await this.dig(p,5,c=>c.t==='魔法','手札に加える魔法')}}
  async summon(p,h,face,offers,at){
   for(const m of offers){this.leave(p,m);this.toGrave(m)}
+  for(const m of offers)if(m.c.id==='hinoko'){this.draw(p);await this.say('火の粉コウモリの力で1枚ドローした')}
   // 生贄召喚の回復: 1体なら300、2体なら合計800
   if(offers.length)await this.heal(p,offers.length>1?800:300);
   p.hand.splice(p.hand.indexOf(h),1);p.summoned=true;
@@ -71,11 +74,12 @@ class Game{
  async onSummon(p,m){const f=this.foe(p),big=()=>{const o=this.mons(f);return o.indexOf(o.reduce((a,b)=>this.atk(b)>this.atk(a)?b:a))};
   switch(m.c.id){
   case'ryu':for(let k=0;k<2;k++){const o=this.mons(f);if(!o.length)break;const x=await this.pick(p,`手札に戻す相手のモンスター(${k+1}体目)`,[...o,{no:'もう戻さない'}],big);if(!x||x.no)break;this.leave(f,x);if(!x.c.tok)this.P[x.owner].hand.push({c:x.c,u:this.uid++});await this.say(`${x.face?x.c.name:'裏側守備表示のモンスター'}を手札に戻した`)}break;
+  case'youryu':{const k=this.mons(p).filter(x=>x.face&&x.c.id==='kuma').length+p.grave.filter(g=>g.c.id==='kuma').length;if(k)await this.damage(f,400*k)}break;
   case'miko':{const o=this.mons(f).filter(x=>x.face&&!x.poison);if(o.length){const x=await this.pick(p,'毒を付けるモンスター',o,()=>o.indexOf(o.reduce((a,b)=>this.atk(b)>this.atk(a)?b:a)));await this.addPoison(x)}}break;
   case'kishi':{const x=await this.pick(p,'発動する効果を選ぶ',[{no:'1枚ドロー'},{no:'ライフを800回復'},{no:'このターン攻撃力+600'}],()=>p.lp<1500?1:0);if(x.no[0]==='1')this.draw(p);else if(x.no[0]==='ラ')await this.heal(p,800);else{m.up+=600;m.tmp=(m.tmp||0)+600}}break;
   case'tengu':{const o=f.back.filter(Boolean);if(o.length){const x=await this.pick(p,'相手の魔法・罠を選ぶ',o.map((b,i)=>({no:b.face?b.c.name:`セットカード ${i+1}`,b})),()=>0);await this.ui.show(x.b.c,'選んだカード');if(x.b.face||x.b.c.t==='罠'){f.back[f.back.indexOf(x.b)]=null;f.grave.push({c:x.b.c,u:x.b.u});await this.say(`${x.b.c.name}を破壊した`)}}}break}}
  canMagic(p,c){if(c.t!=='魔法')return false;if((c.k==='装備'||c.k==='永続')&&!p.back.includes(null))return false;const f=this.foe(p);
-  return{funka:()=>this.mons(f).length>0,tenchi:()=>[...this.mons(p),...this.mons(f)].some(m=>m.face&&this.atk(m)<=1700),hako:()=>p.lp>600&&p.deck.length>3,shima:()=>p.mon.includes(null)&&p.grave.some(g=>g.c.t==='モンスター'&&g.c.s===0),ihin:()=>this.up(p),yari:()=>this.up(p),haijo:()=>true,ho:()=>this.up(p),michi:()=>this.up(p),nihodoki:()=>p.deck.length>2,sho:()=>p.deck.length>2,rakuseki:()=>f.back.some(Boolean),tegami:()=>f.hand.length>0,hinoame:()=>f.back.some(Boolean),hyakki:()=>p.mon.includes(null),hana:()=>p.deck.length>6,mayoi:()=>p.mon.includes(null)&&this.up(f)}[c.id]()}
+  return{funka:()=>this.mons(f).length>0,tenchi:()=>[...this.mons(p),...this.mons(f)].some(m=>m.face&&this.atk(m)<=1700),hako:()=>p.lp>600&&p.deck.length>3,shima:()=>p.mon.includes(null)&&p.grave.some(g=>g.c.t==='モンスター'&&g.c.s===0),ihin:()=>this.up(p),yari:()=>this.up(p),haijo:()=>true,ho:()=>this.up(p),michi:()=>this.up(p),nihodoki:()=>p.deck.length>2,sho:()=>p.deck.length>2,rakuseki:()=>f.back.some(Boolean),tegami:()=>f.hand.length>0,hinoame:()=>f.back.some(Boolean),hyakki:()=>p.mon.includes(null),hana:()=>p.deck.length>6,oonami:()=>this.mons(f).length>=this.mons(p).length+2&&this.up(f),sabaki:()=>p.lp>1000&&[...this.mons(p),...this.mons(f)].some(m=>m.face&&m.c.s>0),jiware:()=>!this.mons(p).length&&this.mons(f).length>1,yoroi:()=>this.up(p),okan:()=>this.mons(p).some(m=>m.face&&!m.c.tx),mezame:()=>p.mon.includes(null)&&[...p.deck,...p.grave].some(g=>g.c.id==='kuma'),mayoi:()=>p.mon.includes(null)&&this.up(f)}[c.id]()}
  async magic(p,h,aim,at){const f=this.foe(p),c=h.c,hi=p.hand.indexOf(h);if(hi>=0)p.hand.splice(hi,1);else p.back[p.back.indexOf(h)]=null;
   if(this.active===p.i)p.magic++;const stay=c.k==='装備'||c.k==='永続',card={c,u:h.u};await this.ui.show(c,`${this.name(p)}の${c.k==='通常'?'':c.k}魔法`);
   if(await this.negated(p,c)){p.grave.push(card);return}
@@ -93,8 +97,12 @@ class Game{
   if(c.id==='tenchi'){for(const m of [...this.mons(p),...this.mons(f)].filter(m=>m.face&&this.atk(m)<=1700))await this.destroy(m)}
   if(c.id==='hako'){await this.damage(p,600);const a=p.deck.splice(0,3);const x=await this.pick(p,'手札に加える1枚',a,()=>this.ai.best(this,p,a));p.hand.push(x);p.grave.push(...a.filter(y=>y!==x))}
   if(c.id==='shima'){const o=p.grave.filter(g=>g.c.t==='モンスター'&&g.c.s===0),x=await this.pick(p,'場に出すモンスター',o,()=>o.indexOf(o.reduce((a,b)=>b.c.p>a.c.p?b:a)));p.grave.splice(p.grave.indexOf(x),1);const m=this.put(p,x.c,{until:this.turn+2});await this.say(`${m.c.name}が戻ってきた`)}
+  if(c.id==='oonami')for(let k=0;k<2;k++){const o=this.mons(f).filter(m=>m.face);if(o.length)await this.destroy(o[strong(o)])}
+  if(c.id==='sabaki'){await this.damage(p,1000);for(const m of [...this.mons(p),...this.mons(f)].filter(m=>m.face&&m.c.s>0))await this.destroy(m)}
+  if(c.id==='jiware'){const o=this.mons(f),x=await this.pick(f,'残すモンスターを選ぶ',o,()=>strong(o));for(const m of o)if(m!==x)await this.destroy(m)}
+  if(c.id==='mezame'){const a=p.deck.some(h=>h.c.id==='kuma')?p.deck:p.grave,x=a.splice(a.findIndex(h=>h.c.id==='kuma'),1)[0];if(a===p.deck)this.shuffle(p.deck);this.put(p,x.c,{lock:this.turn});await this.ui.draw();await this.say('溶岩トカゲが目をさました')}
   const mine=()=>this.mons(p).filter(m=>m.face),hit=o=>aim&&o.includes(aim)?o.indexOf(aim):strong(o);
-  if(c.k==='装備'){const o=mine(),x=await this.pick(p,'装備するモンスター',o,()=>strong(o));card.eq=x.u;await this.say(`${x.c.name}に${c.name}を装備した`)}
+  if(c.k==='装備'){const o=mine().filter(m=>c.id!=='okan'||!m.c.tx),x=await this.pick(p,'装備するモンスター',o,()=>strong(o));card.eq=x.u;await this.say(`${x.c.name}に${c.name}を装備した`)}
   if(c.id==='ho'){const o=mine(),x=await this.pick(p,'攻撃力を上げるモンスター',o,()=>hit(o));x.up+=700;x.tmp=(x.tmp||0)+700;await this.say(`${x.c.name}の攻撃力が700アップした`)}
   if(c.id==='michi'){const o=mine(),x=await this.pick(p,'手札に戻すモンスター',o,()=>hit(o));this.leave(p,x);if(!x.c.tok)this.P[x.owner].hand.push({c:x.c,u:this.uid++});await this.heal(p,500)}
   if(this.up(p,'majo'))await this.damage(f,400*this.mons(p).filter(m=>m.face&&m.c.id==='majo').length)}
@@ -111,6 +119,7 @@ class Game{
   if(f.back.some(b=>b&&b.c.id==='mihari')&&this.mons(f).some(x=>x.pos==='def'))await this.trap(f,'mihari',`${m.c.name}が攻撃してきました。罠カードを発動しますか?`);
   await this.quick(f,m,t);if(t&&!this.ctrl(t)){await this.say('攻撃は空ぶりになった');return}
   if(await this.trap(f,'tora',`${m.c.name}が攻撃してきました。罠カードを発動しますか?`)){if(this.atk(m)>=2000)await this.destroy(m);else{this.toHand(p,m);await this.say(`${m.c.name}は手札に戻された`)}return}
+  if(p.lp-f.lp>=2000&&await this.trap(f,'fuki',`${m.c.name}が攻撃してきました。罠カードを発動しますか?`)){for(let k=0;k<2;k++){const o=this.mons(p).filter(x=>x.face);if(!o.length)break;const x=await this.pick(f,`破壊するモンスター(${k+1}体目)`,k?[...o,{no:'もう破壊しない'}]:o,()=>o.indexOf(o.reduce((a,b)=>this.atk(b)>this.atk(a)?b:a)));if(!x||x.no)break;await this.destroy(x)}if(this.ctrl(m)!==p)return}
   let snake=false;if(await this.trap(f,'nedoko',`${m.c.name}が攻撃してきました。罠カードを発動しますか?`)){m.half=true;snake=true}
   try{
    let a=this.atk(m)+(m.c.id==='shishi'?(m.half?150:300):0)+(m.half?this.vs(m,t)/2:this.vs(m,t));
@@ -122,20 +131,20 @@ class Game{
     else if(a<b){await this.lose(m,t);await this.damage(p,b-a)}
     else{await this.destroy(m);await this.destroy(t)}
    }else{const b=this.def(t);await this.ui.clash?.(m,t,a,b);
-    if(a>b){await this.lose(t,m);if(m.c.id==='kyojin')await this.damage(f,a-b)}
+    if(a>b){await this.lose(t,m);if(this.pierce(m))await this.damage(f,a-b)}
     else if(a<b)await this.damage(p,b-a)}
    await both();
   }finally{m.half=false}
   if(snake&&this.ctrl(m))await this.addPoison(m)}
  // 戦いで破壊された時(幽霊船・戦乙女)
- async lose(x,by){const p=this.ctrl(x);await this.destroy(x);if(by.c.id==='otome')by.extra=true;
+ async lose(x,by){const p=this.ctrl(x);if(x.c.id==='kuma'&&x.guard!==this.turn&&this.eq(x).some(b=>b.c.id==='yoroi')){x.guard=this.turn;await this.say('溶岩のよろいが溶岩トカゲを守った');return}await this.destroy(x);if(by.c.id==='otome')by.extra=true;
   const q=this.ctrl(by);if(q&&q!==p&&p.mon.includes(null)&&await this.trap(p,'fune',`${x.c.name}が破壊されました。罠カードを発動しますか?`)){q.mon[q.mon.indexOf(by)]=null;p.mon[p.mon.indexOf(null)]=by;by.back??=q.i;by.backAt=this.turn+(p.i===this.active?2:1);by.moved=true;await this.say(`${by.c.name}のコントロールが${this.name(p)}に移った`)}}
  async begin(p){this.turn++;this.active=p.i;p.summoned=false;p.magic=0;p.stop=false;p.nodir=false;for(const q of this.P)q.traps=0;for(const m of this.mons(p)){m.attacks=0;m.moved=false;m.extra=false}
   await this.ui.turn(p.i);
-  for(const r of [...p.returns])if(--r.n<=0){p.returns.splice(p.returns.indexOf(r),1);const i=p.grave.indexOf(r.card);if(i>=0){p.grave.splice(i,1);p.hand.push(r.card);await this.say('火ともしの骨鹿が手札に戻った')}}
-  this.draw(p);
+  // 先攻の最初のターンはドローしない(自動対戦で先攻が58%勝っていたため)
+  if(this.turn>1)this.draw(p);
   const cas=p.back.filter(b=>b&&b.face&&b.c.id==='haijo').length*this.mons(p).filter(m=>m.pos==='def').length;if(cas)await this.heal(p,cas*300);
-  for(const m of this.mons(p))if(m.poison){m.up-=400;await this.say(`毒で${m.c.name}の攻撃力がダウンした`);if(this.atk(m)<=0)await this.destroy(m)}
+  for(const q of this.P)for(const m of this.mons(q))if(m.poison){m.up-=500;m.gup-=500;await this.say(`毒で${m.c.name}が弱った`);if(this.atk(m)<=0)await this.destroy(m)}
   await this.ui.draw()}
  async finish(p){for(const q of this.P)for(const m of this.mons(q)){if(m.tmp){m.up-=m.tmp;m.tmp=0}
    if(m.until&&this.turn>=m.until){this.leave(q,m);this.toGrave(m);await this.say(`${m.c.name}は墓地へ戻った`);continue}
@@ -150,8 +159,9 @@ const AI={
  async play(g,p){const f=g.foe(p),max=o=>Math.max(0,...o.map(m=>g.atk(m)));
   const cast=async id=>{const h=p.hand.find(x=>x.c.id===id);if(h&&g.canMagic(p,h.c)&&!g.slip(p)){await g.magic(p,h);return true}return false},all=async id=>{while(await cast(id));};
   if(g.mons(f).filter(m=>m.face&&g.atk(m)<=1700).length>=g.mons(p).filter(m=>m.face&&g.atk(m)<=1700).length+2)await cast('tenchi');
+  if(!g.mons(p).length)await cast('jiware');await cast('oonami');{const big=q=>g.mons(q).filter(m=>m.face&&m.c.s>0).length;if(big(f)>big(p)&&p.lp>1500)await cast('sabaki')}
   await all('nihodoki');if(p.lp<f.lp||p.hand.length<4)await cast('sho');if(p.lp>1800)await cast('hako');await cast('hana');await cast('tegami');if(f.back.filter(Boolean).length>p.back.filter(Boolean).length+1)await cast('hinoame');await cast('rakuseki');if(!g.mons(p).length||p.hand.some(h=>h.c.s>0))await cast('hyakki');if(max(g.mons(f).filter(m=>m.face))>=1900)await cast('mayoi');
-  await cast('shima');
+  await cast('shima');await cast('mezame');
   // 召喚
   const weak=n=>g.mons(p).sort((a,b)=>g.atk(a)-g.atk(b)).slice(0,n);
   const opt=p.hand.filter(h=>g.canSummon(p,h)).filter(h=>!h.c.s||weak(g.need(p,h.c)).every(m=>g.atk(m)<h.c.p-300)).sort((a,b)=>b.c.p-a.c.p);
@@ -160,7 +170,7 @@ const AI={
    if(!h.c.s&&h.c.p<fm){const d=[...opt].filter(x=>!x.c.s).sort((a,b)=>b.c.g-a.c.g)[0];await g.summon(p,d,d.c.id==='miko'||d.c.id==='tengu',[])}
    else await g.summon(p,h,true,weak(g.need(p,h.c)))}
   if(max(g.mons(f))>=max(g.mons(p))&&max(g.mons(f))>1500)await cast('funka');
-  await cast('ihin');await cast('yari');if(g.mons(p).length>1)await cast('haijo');
+  await cast('ihin');await cast('okan');await cast('yoroi');await cast('yari');if(g.mons(p).length>1)await cast('haijo');
   for(const h of [...p.hand])if(g.canSet(p,h)&&!g.slip(p))await g.set(p,h);
   const fm=max(g.mons(f).filter(m=>m.face&&m.pos==='atk'));
   for(const m of g.mons(p))if(g.canTurn(p,m)){const a=g.atk(m),good=g.turn>1&&(!g.mons(f).length||g.targets(p).some(t=>a>(t.face?(t.pos==='atk'?g.atk(t):g.def(t)):1500)));const want=good||a>=fm?'atk':'def';if(m.face?m.pos!==want:want==='atk')await g.flip(p,m)}
