@@ -1,7 +1,8 @@
 const $=q=>document.querySelector(q),KC={モンスター:'#c9a35a',魔法:'#5fb3a1',罠:'#b5637f'};
-const AT='<img class=ic src=images/atk.svg>',DF='<img class=ic src=images/def.svg>',SPD=new URLSearchParams(location.search).has('fast')?0:1,waits=new Set(),wait=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);waits.delete(f);r()},t=setTimeout(f,ms*SPD);waits.add(f)});
+const AT='<img class=ic src=images/atk.svg>',DF='<img class=ic src=images/def.svg>',SPD=new URLSearchParams(location.search).has('fast')?0:1,waits=new Set(),wait=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);waits.delete(f);r()},t=setTimeout(f,ms*SPD);waits.add(f)}).then(()=>PK);
+let PK; // 長押しの説明を見ている間は、演出を進めない
 // 相手の番や演出の間に画面をさわると早送り
-addEventListener('pointerdown',()=>{if(!G||!busy||document.querySelector('.ov.on'))return;for(const f of[...waits])f();document.getAnimations().forEach(a=>{if(a.effect?.getComputedTiming().iterations!==Infinity)try{a.finish()}catch{}})},true);
+addEventListener('pointerup',()=>{if(ate||!G||!busy||document.querySelector('.ov.on'))return;for(const f of[...waits])f();document.getAnimations().forEach(a=>{if(a.effect?.getComputedTiming().iterations!==Infinity)try{a.finish()}catch{}})},true);
 const ZK={火:['hi','#d8432a','ひ'],水:['mizu','#2f7fd6','みず'],地:['chi','#9a6a2c','ち'],風:['kaze','#2f9a5c','かぜ'],光:['hikari','#d9a514','ひかり'],闇:['yami','#7440a8','やみ']},zk=(c,f)=>c.a?`<b class=zk style="background:${ZK[c.a][1]}">${f?`<ruby>${c.a}<rt>${ZK[c.a][2]}</rt></ruby>`:c.a}</b>`:'',LOOK={sleeve:'images/card-back.png',foe:'images/card-back.png',mat:'images/mat-hi-kuma.png',coin:'goods/mcoin-kuma.png'},BK=i=>`<img class=cb src=${i===V?LOOK.sleeve:LOOK.foe} draggable=false>`;
 document.querySelectorAll('#title h1,#title button,#title .bx>div,#end').forEach(e=>e.innerHTML=furi(e.innerHTML));
 $('#tsp').innerHTML=`<i class=sp style="background-size:${NSP*100}% ${NSR*100}%;background-position:${BY.kuma.sp%NSP/(NSP-1)*100}% ${(BY.kuma.sp/NSP|0)/(NSR-1)*100}%"></i>`+Array.from({length:12},(_,k)=>`<u style="left:${(k*37)%100}%;animation-delay:${-k*.7}s;animation-duration:${3+k%4}s"></u>`).join('');
@@ -9,28 +10,36 @@ let G=null,resolveTurn=null,busy=true,V=0;
 const spr=c=>`<i class=sp style="background-size:${NSP*100}% ${NSR*100}%;background-position:${c.sp%NSP/(NSP-1)*100}% ${(c.sp/NSP|0)/(NSR-1)*100}%"></i>`;
 const art=c=>`<div class="a ${c.t==='魔法'?'mg':c.t==='罠'?'tr':'mo'}"><div>${spr(c)}</div></div>`;
 const sac=c=>c.t==='モンスター'?`生贄 ${c.s}`:(c.k==='通常'?'':c.k)+c.t;
-function mini(c,m){const e=document.createElement('div');e.className='k';e.style.setProperty('--k',KC[c.t]);
+function mini(c,m){const e=document.createElement('div');e.className='k';e.dataset.c=c.id;e.style.setProperty('--k',KC[c.t]);
  const mon=c.t==='モンスター';let v=mon?`${AT}${c.p}<br>${DF}${c.g}`:c.t,k='';
  if(m){const a=G.atk(m);v=m.pos==='atk'?`攻${a}`:`守${G.def(m)}`;k=m.pos==='atk'?(a>c.p?'up':a<c.p?'dn':''):(m.gup?'up':'')}
  e.innerHTML=art(c)+(m?'':(mon?`<span class="sc s${c.s}"><i>生贄</i>${c.s}</span>`+zk(c):''))+(m&&m.pos==='def'?'<span class=q>守備</span>':'')+(m&&G.eq(m).length?'<span class=g style="top:auto;bottom:20px">装備</span>':'')+(m&&m.poison?'<span class=g>毒</span>':'')+`<div class="v ${k}">${v}</div>`;return e}
 // 装備魔法の絵を体に重ねる。場所は [よこ%, たて%, 角度]。合わないモンスターだけ cards.js の e:[..] で直す。2枚目は反対側
 const gear=m=>G.eq(m).map((b,i)=>{const[x,y,q]=m.c.e||[32,32,18],o=i%2;return`<i class=gear style="left:${o?36-x:x}%;top:${y+(i>>1)*8}%;transform:rotate(${o?-q:q}deg)${o?' scaleX(-1)':''}">${spr(b.c)}</i>`}).join('');
-function unit(m){const c=m.c,e=document.createElement('div'),a=G.atk(m),d=G.def(m);e.className='u'+(m.pos==='def'?' df':'');
- e.innerHTML=`<div class=st><i class=el></i><div class=bd>${spr(c)}${gear(m)}</div>${m.pos==='def'?'<b class=sh>'+DF+'</b>':''}</div>`+zk(c)+(m.poison?'<b class=tg style="background:#7a3fa0">毒</b>':'')+''+`<div class=n><span class="${m.pos==='atk'?'on':''} ${a>c.p?'up':a<c.p?'dn':''}">${AT}${a}</span><span class="${m.pos==='def'?'on':''} ${d>c.g?'up':''}">${DF}${d}</span></div>`;return e}
+function unit(m){const c=m.c,e=document.createElement('div'),a=G.atk(m),d=G.def(m);e.className='u'+(m.pos==='def'?' df':'')+(m.poison?' poi':'');
+ e.innerHTML=`<div class=st><i class=el></i><div class=bd>${spr(c)}${gear(m)}</div>${m.pos==='def'?'<b class=sh>'+DF+'</b>':''}</div>`+zk(c)+(m.poison?'<b class=po><i></i><i></i><i></i></b>':'')+`<div class=n><span class="${m.pos==='atk'?'on':''} ${a>c.p?'up':a<c.p?'dn':''}">${AT}${a}</span><span class="${m.pos==='def'?'on':''} ${d>c.g?'up':''}">${DF}${d}</span></div>`;return e}
 // 押す・長押し・ドラッグ。デュエマの CardFace.tsx と BattleScreen.tsx のドラッグ部分を移した物
 const MOVE_THRESHOLD=14,LONG_PRESS_MS=420,TOUCH_VISUAL_NUDGE=12,DROP_HIT=[[0,0],[0,-26],[0,26],[-26,0],[26,0]];
 function hold(e,c,tap,drag){let t=0,on=false,long=false,moved=false,sx=0,sy=0,gx=0,gy=0;const off=()=>{clearTimeout(t);t=0};
- e.oncontextmenu=ev=>ev.preventDefault();
+ e.dataset.h=1;
  // すばやく投げるように離すと、Chromeが次のタップを捨てる。指の始まりを止めて防ぎ、タップは pointerup で受ける(デュエマと同じ)
  e.addEventListener('touchstart',ev=>ev.preventDefault(),{passive:false});
  e.onpointerdown=ev=>{if(ev.button)return;on=true;long=moved=false;sx=ev.clientX;sy=ev.clientY;const r=e.getBoundingClientRect();gx=sx-r.left;gy=sy-r.top;if(drag)try{e.setPointerCapture(ev.pointerId)}catch{}
-  if(!busy)log(c.name+(c.t==='モンスター'?`　${AT}${c.p} ${DF}${c.g}`:`(${sac(c)})`));t=setTimeout(()=>{if(on&&!moved&&e.isConnected){long=true;info(c)}},LONG_PRESS_MS)};
+  if(!busy)log(c.name+(c.t==='モンスター'?`　${AT}${c.p} ${DF}${c.g}`:`(${sac(c)})`));t=setTimeout(()=>{if(on&&!moved&&e.isConnected){long=true;peek(c)}},LONG_PRESS_MS)};
  e.onpointermove=ev=>{if(!on||long)return;if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>MOVE_THRESHOLD){off();moved=true;if(!drag?.start(gx,gy)){on=false;return}}if(moved)drag.move(ev.clientX,ev.clientY-(ev.pointerType==='mouse'?0:TOUCH_VISUAL_NUDGE))};
  const fin=(ev,ok)=>{off();if(!on)return;on=false;if(!moved){if(ok&&!long)tap()}else drag.end(ok?ev.clientX:-9999,ok?ev.clientY-(ev.pointerType==='mouse'?0:TOUCH_VISUAL_NUDGE):-9999)};
  e.onpointerup=ev=>fin(ev,true);e.onpointercancel=ev=>fin(ev,false);if(!drag)e.onpointerleave=ev=>fin(ev,false);
  e.onclick=ev=>{if(!ev.detail)tap()}}
 // 指の下にある物。{u:モンスター, zone:'m0'など}
 function under(x,y){for(const[dx,dy]of DROP_HIT){const el=document.elementFromPoint(x+dx,y+dy);if(!el)continue;const z=el.closest('.row,#b1'),u=el.closest('[data-u]');if(u||z)return{u:u?+u.dataset.u:0,zone:z?.id||'',at:z?[...z.children].indexOf(el.closest('.slot')):-1}}return{u:0,zone:''}}
+// どの場面でも、カードの絵(data-c)を長押しすると説明が出る。今の窓の上に重なり、とじれば元のまま
+let ate=false,pkT=0,pkX=0,pkY=0;
+function peek(c){const e=$('#peek');e.innerHTML=`<div class=bx>${big(c)}<button class=s>${furi('とじる')}</button></div>`;e.classList.add('on');SE.play('tap');PK=new Promise(r=>e.onclick=()=>{e.classList.remove('on');PK=null;r()})}
+addEventListener('pointerdown',ev=>{ate=false;const e=ev.target.closest?.('[data-c]');if(!e||ev.button||e.dataset.h||e.querySelector('[data-h]')||$('#peek').classList.contains('on'))return;pkX=ev.clientX;pkY=ev.clientY;clearTimeout(pkT);pkT=setTimeout(()=>{const c=BY[e.dataset.c];if(c&&e.isConnected){ate=true;peek(c)}},LONG_PRESS_MS)},true);
+addEventListener('pointermove',ev=>{if(pkT&&Math.hypot(ev.clientX-pkX,ev.clientY-pkY)>MOVE_THRESHOLD){clearTimeout(pkT);pkT=0}},true);
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{clearTimeout(pkT);pkT=0},true);
+addEventListener('click',ev=>{if(ate){ate=false;ev.stopPropagation();ev.preventDefault()}},true);
+addEventListener('contextmenu',ev=>{if(ev.target.closest?.('[data-c],[data-h],img'))ev.preventDefault()});
 let toastT=0;function toast(t){const e=$('#toast');e.innerHTML=furi(t);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
 const no=t=>{SE.play('end');toast(t)};
 const find=u=>G.P.flatMap(p=>G.mons(p)).find(m=>m.u===u);
@@ -38,9 +47,9 @@ let aim=null; // 落とした先のモンスター。すぐ後の「選ぶ」で
 // 裏向きのカード。side=横向き(裏側守備表示のモンスター)、c=自分のカードなら小さい絵の印をつける
 function back(side,c){const e=document.createElement('div');e.className='bk'+(side?' side':'');e.innerHTML=`<div class=st>${BK(c?V:1-V)}</div>`+(c?`<span class=pk>${spr(c)}</span>`:'');return e}
 // 表向きで場に残っている魔法・罠
-function stay(c){const e=document.createElement('div');e.className='stay';e.style.setProperty('--k',KC[c.t]);e.innerHTML=spr(c)+`<small>${furi(c.k)}</small>`;return e}
+function stay(c){const e=document.createElement('div');e.className='stay';e.dataset.c=c.id;e.style.setProperty('--k',KC[c.t]);e.innerHTML=spr(c)+`<small>${furi(c.k)}</small>`;return e}
 const big=c=>`<div class=big style="--k:${KC[c.t]}${c.a?`;--bg:url(images/zokusei/bg-${ZK[c.a][0]}.png)`:''}">${art(c).replace('</div></div>','</div>'+(c.t==='モンスター'?`<span class="sc s${c.s}"><i>生贄</i>${c.s}</span>`:'')+'</div>')}<h3>${furi(c.name)}</h3><div class=i>${c.t==='モンスター'?zk(c,1)+furi(` ${sac(c)}　攻撃力 ${c.p}　守備力 ${c.g}`):furi(sac(c))}</div>${c.tx?`<p>${furi(c.tx)}</p>`:''}</div>`;
-const nm=i=>i===0?'あなた':OPT.foe?.name||'相手';let OPT={},ST={};const bump=k=>ST[k]=(ST[k]||0)+1;
+let NET=null;const nm=i=>i===V?'あなた':OPT.foe?.name||'相手';let OPT={},ST={};const bump=k=>ST[k]=(ST[k]||0)+1;
 let seen=new Map(),handN=[0,0];
 // 前の絵とくらべて、出た・消えた・引いた・力が変わった時の動きと音
 function pop(x,y,t,k){if(!SPD)return;const e=document.createElement('b');e.className='pop '+k;e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';document.body.append(e);setTimeout(()=>e.remove(),900)}
@@ -66,11 +75,12 @@ function draw(){if(!G)return;for(const p of G.P){const i=p.i===V?0:1;
 // 下から選ぶ小さい窓。戻り値は押したボタンの番号
 const hush=()=>$('#toast').classList.remove('on');
 function dlg(html,btns){hush();return new Promise(r=>{const b=$('#dlg .bx');b.className='bx';b.innerHTML=html;b.scrollTop=0;const w=document.createElement('div');w.className='bt';btns.forEach(([t,c],i)=>{const e=document.createElement('button');e.innerHTML=furi(t);if(c)e.className=c;e.onclick=()=>{$('#dlg').classList.remove('on');r(i)};w.append(e)});b.append(w);$('#dlg').classList.add('on')})}
-const info=c=>dlg(big(c),[['とじる','s']]);
+const info=c=>peek(c);
 function grid(title,opts,cancel,by){return new Promise(r=>{const b=$('#dlg .bx');b.className='bx';b.innerHTML=`<h2>${furi(title)}</h2>`;const g=document.createElement('div');g.className='op';const done=i=>{$('#dlg').classList.remove('on');r(i)};
- opts.forEach((o,i)=>{let e;if(o.no){e=document.createElement('button');e.className='t';e.innerHTML=furi(o.no)}else e=o.face===false&&G.ctrl(o)?.i!==V?back(true):mini(o.c,o.pos&&o.owner!==undefined?o:null);e.dataset.o=i;if(by){const f=forecast(by,o),w=document.createElement('div');w.className='cell';w.append(e);w.insertAdjacentHTML('beforeend',`<b class="fc ${f.k}">${furi(f.t)}</b>`);w.onclick=()=>done(i);g.append(w);return}e.onclick=()=>done(i);g.append(e)});b.append(g);
+ opts.forEach((o,i)=>{const c=o.c||(o.b?.face&&o.b.c);if(!c){const e=document.createElement('button');e.className='t';e.innerHTML=furi(o.no);e.dataset.o=i;e.onclick=()=>done(i);g.append(e);return}
+  const hid=o.face===false&&G.ctrl(o)?.i!==V,w=document.createElement('div');w.className='cell';const e=hid?back(true):mini(c,o.pos&&o.owner!==undefined?o:null);e.dataset.o=i;w.append(e);if(!hid)w.insertAdjacentHTML('beforeend',`<small>${furi(c.name)}</small>`);if(by){const f=forecast(by,o);w.insertAdjacentHTML('beforeend',`<b class="fc ${f.k}">${f.t}</b>`)}w.onclick=()=>done(i);g.append(w)});b.append(g);
  if(cancel){const e=document.createElement('button');e.className='s';e.textContent='やめる';e.onclick=()=>done(-1);b.append(e)}$('#dlg').classList.add('on')})}
-function view(t,cs){const b=$('#dlg .bx');b.innerHTML=`<h2>${furi(t)}</h2>`;const g=document.createElement('div');g.className='list';cs.forEach(c=>{const e=mini(c);e.onclick=async()=>{await info(c);view(t,cs)};g.append(e)});b.append(g);const e=document.createElement('button');e.className='s';e.textContent='とじる';e.onclick=()=>$('#dlg').classList.remove('on');b.append(e);$('#dlg').classList.add('on')}
+function view(t,cs){const b=$('#dlg .bx');b.innerHTML=`<h2>${furi(t)}</h2>`;const g=document.createElement('div');g.className='list';cs.forEach(c=>{const e=mini(c);e.onclick=()=>peek(c);g.append(e)});b.append(g);const e=document.createElement('button');e.className='s';e.textContent='とじる';e.onclick=()=>$('#dlg').classList.remove('on');b.append(e);$('#dlg').classList.add('on')}
 const log=t=>{$('#log span').innerHTML=furi(t)};
 let spellN=0,LP=[START,START],last=null,first=true;
 const fx=f=>SPD?f():Promise.resolve();
@@ -81,9 +91,9 @@ async function lifeRoll(i,n){const from=LP[i],to=G.P[i].lp,e=$('#life'),b=e.quer
  await new Promise(r=>{const f=()=>{const k=(performance.now()-t0)/1000/sec;if(k>=1)return r();const v=String(Math.round(from+(to-from)*k)).padStart(len,'0');b.textContent=[...v].map((d,j)=>j===0&&k>.35?d:Math.floor(Math.random()*10)).join('');setTimeout(f,34)};f()});
  b.textContent=to;b.className='stop';draw();await wait(400);e.className=''}
 const ui={auto:false,draw:async()=>draw(),
- say:async t=>{SE.play(/破壊/.test(t)?'destroy':/セットした/.test(t)?'set':/毒/.test(t)?'poison':'tap');log(t);draw();await wait(/破壊/.test(t)?430:600)},
+ say:async t=>{if(t.includes('骨鹿は手札')){const h=mid($('#'+(last&&G.active===V?'hand':'hand')));burst(h.x,h.y,'fire2',120)}SE.play(/破壊/.test(t)?'destroy':/セットした/.test(t)?'set':/毒/.test(t)?'poison':'tap');log(t);draw();await wait(/破壊/.test(t)?430:600)},
  hit:async(i,n)=>{log(`${nm(i)}のライフ ${n<0?'−':'+'}${Math.abs(n)}`);await lifeRoll(i,n);if(G.P[i].lp<=0&&i!==V&&last?.id==='kuma')bump('kumafin');if(G.P[i].lp<=0&&last)await fx(()=>DM.finish(last))},
- toss:async i=>SPD&&DM.toss(i,LOOK.coin,[nm(0),nm(1)]),
+ toss:async i=>SPD&&DM.toss(i===V?0:1,LOOK.coin,[nm(V),nm(1-V)]),
  show:async(c,t)=>{draw();if(t.startsWith('あなた')){if(/召喚/.test(t)){if(c.id==='kuma')bump('kuma');if(c.s)bump('big')}else{bump(c.t==='罠'?'trap':'magic');if(c.k==='装備')bump('equip')}}last=c;spell=c.t==='モンスター'?'':c.id;const mon=c.t==='モンスター'&&/召喚/.test(t);SE.play(mon?(c.s?'big':'summon'):c.t==='罠'?'trap':'magic');if(c.t==='魔法')spellN++;await fx(()=>mon&&c.s?DM.summon(c):DM.spell(c,t,spellN>1&&c.t==='魔法'?750:0))},
  fight:async(m,t,i)=>{last=m.c;spell='';phase('バトルフェイズ');draw();const A=unitEl(m);if(!A||!SPD)return;const a=mid(A),b=mid(t&&unitEl(t)||lifeEl(i));SE.play('tap');A.animate([{transform:'none'},{transform:`translate(${(a.x-b.x)*.08}px,${(a.y-b.y)*.08}px) scale(1.08)`},{transform:'none'}],{duration:260});await wait(240)},
  clash:async(m,t,a,b)=>{if(G.ctrl(m).i===V){if(!t)bump('direct');else if(a>b)bump('destroy')}if(!SPD)return;draw();const A=unitEl(m);if(!A)return;if(!t)return strike(A,lifeEl(1-G.ctrl(m).i),m.c.w,-a);const B=unitEl(t);if(!B)return;if(m.c.s||t.c.s)return bigClash(m,t,a,b);
@@ -92,10 +102,10 @@ const ui={auto:false,draw:async()=>draw(),
   k.animate([{transform:at+'rotate(90deg) scale(.8)'},{transform:at+'translateY(-12px) rotate(0deg) scale(1.25)',offset:.6},{transform:at+'translateY(-12px) scale(1.25) rotateY(90deg)'}],{duration:300,easing:'ease-in',fill:'both'});await wait(290);
   k.innerHTML='';k.append(mini(t.c));k.animate([{transform:at+'translateY(-12px) scale(1.25) rotateY(-90deg)'},{transform:at+'translateY(-12px) scale(1.25)',offset:.4},{transform:at+'translateY(-12px) scale(1.25)',opacity:1,offset:.8},{transform:at+'translateY(6px) scale(.5)',opacity:0}],{duration:480,fill:'both'});await wait(400);
   t.face=true;if(pos)t.pos=pos;draw();SE.play('summon');burst(q.x,q.y,'light2',110);unitEl(t)?.classList.add('slam');setTimeout(()=>k.remove(),90);await wait(300)},
- turn:async i=>{busy=true;spell='';spellN=0;phase(i===V?'ドローフェイズ':'相手のターン');draw();if(first){first=false;SE.play('shuffle');await wait(500)}await fx(()=>DM.turn(i===V))},
+ turn:async i=>{busy=true;spell='';spellN=0;phase(i===V?'ドローフェイズ':'相手のターン');draw();if(i===V)setTimeout(()=>G?.active===V&&busy&&phase('スタンバイフェイズ'),SPD*700);if(first){first=false;SE.play('shuffle');await wait(500)}await fx(()=>DM.turn(i===V))},
  pick:async(t,o,i)=>{if(aim&&Date.now()<aim.until){const k=o.findIndex(x=>x.u===aim.u);if(k>=0){aim=null;return k}}return grid(t,o)},
  yes:async(t,c,i)=>{SE.play('trap');return await dlg(`<h2>${furi(t)}</h2>`+big(c),[['発動する'],['発動しない','s']])===0},
- over:async w=>{busy=true;draw();SE.music('');SE.play(w===0?'win':'lose');const deck=G.P[0].lp>0&&G.P[1].lp>0&&!quit?'(デッキがなくなった)':'',o=OPT,s=o.sub?.(w===0,quit)||'',r=await DM.result(w===0?'win':'lose',`${nm(0)} ${G.P[0].lp} ／ ${nm(1)} ${G.P[1].lp}${deck}${s?'\n'+s:''}`,o.foe?'もどる':'タイトルへ',!o.foe||!!o.again);G=null;o.res={win:w===0,quit,again:r==='again',st:ST};if(o.foe)SE.music('bgm/acoustic35');else if(r==='again')go();else{$('#title').classList.add('on');SE.music('bgm/acoustic35')}}};
+ over:async w=>{busy=true;draw();SE.music('');SE.play(w===V?'win':'lose');const deck=G.P[0].lp>0&&G.P[1].lp>0&&!quit&&G.P.some(p=>!p.deck.length)?'(デッキがなくなった)':'',o=OPT,s=o.sub?.(w===V,quit)||'',r=await DM.result(w===V?'win':'lose',`${nm(V)} ${G.P[V].lp} ／ ${nm(1-V)} ${G.P[1-V].lp}${deck}${s?'\n'+s:''}`,o.foe?'もどる':'タイトルへ',!o.foe||!!o.again);G=null;o.res={win:w===V,quit,again:r==='again',st:ST};if(o.foe)SE.music('bgm/acoustic35');else if(r==='again')go();else{$('#title').classList.add('on');SE.music('bgm/acoustic35')}}};
 const unitEl=m=>document.querySelector(`.row [data-u="${m.u}"]`),lifeEl=i=>$('#b'+(i===V?0:1)+' .lp');
 // ---- 場の上の戦い。技(cards.js の w)が飛んで当たる。動かすのは transform と opacity だけ
 const MELEE={claw:'claw.svg',bite:'bite.svg',tackle:'hit.svg'};
@@ -124,9 +134,10 @@ function layMat(){const c=mid($('#log')).y,t=$('#r1').getBoundingClientRect().to
 addEventListener('resize',layMat);
 const mid=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 let quit=false;
-const phase=t=>{$('#log span').innerHTML=`<b class=ph>${t}</b>`},main=()=>phase('メインフェイズ');
+const phase=t=>{const e=$('#log span .ph');if(e?.textContent===t)return;$('#log span').innerHTML=`<b class="ph ${G&&G.active!==V?'foe':''}">${t}</b>`},main=()=>phase(G?.P[V].main2?'メインフェイズ2':G?.P[V].fought?'バトルフェイズ':'メインフェイズ');
 let fail=null;
-async function act(f){if(busy)return;busy=true;draw();try{await f()}catch(e){fail=e;resolveTurn();return}busy=false;main();draw()}
+// hand=手札やセットの操作。攻撃のあとに使うと、メインフェイズ2になる(もう攻撃できない)
+async function act(f,hand){if(busy)return;const p=G.P[V];if(hand&&p.fought&&!p.main2){if(G.mons(p).some(m=>G.canAttack(p,m))&&await dlg(`<h2>${furi('まだ攻撃できるモンスターがいます')}</h2>`,[['メインフェイズ2へ'],['やめる','s']])!==0)return;G.toMain2(p);main()}busy=true;draw();try{await f()}catch(e){fail=e;resolveTurn();return}busy=false;main();draw()}
 async function human(g,p){busy=false;main();draw();await new Promise(r=>resolveTurn=r);busy=true;draw();if(fail){const e=fail;fail=null;throw e}}
 const whyHand=(p,c)=>c.t==='モンスター'?(p.summoned?'召喚は1ターンに1回です':G.need(p,c)>G.mons(p).length?`生贄が足りません(あと${G.need(p,c)-G.mons(p).length}体)`:'モンスターゾーンがいっぱいです'):c.t==='罠'?'魔法・罠ゾーンがいっぱいです':p.back.includes(null)||c.k==='通常'?'今は使える相手やカードがありません':'魔法・罠ゾーンがいっぱいです';
 const canHand=(p,h)=>G.canSummon(p,h)||G.canMagic(p,h.c)||G.canSet(p,h);
@@ -134,52 +145,53 @@ const SUM=(p,c)=>[[c.s?`${AT} 攻撃表示で生贄召喚(生贄${G.need(p,c)}�
 // 生贄を選んで召喚する。pre=先に決まっている生贄(カードを重ねたモンスター)
 async function doSummon(p,h,face,pre,at){const n=G.need(p,h.c),all=G.mons(p),of=n&&pre?[pre]:[];if(all.length===n)of.splice(0,9,...all);
  while(of.length<n){const o=all.filter(m=>!of.includes(m)),k=await grid(`生贄を選ぶ(${of.length+1}体目)`,o,true);if(k<0)return;of.push(o[k])}
- act(()=>G.summon(p,h,face,of,at))}
-async function tapHand(h){const p=G.P[V],c=h.c;if(busy)return info(c);SE.play('tap');const b=[],f=[];
+ act(()=>G.summon(p,h,face,of,at),1)}
+async function tapHand(h){const p=G.P[V],c=h.c;if(busy)return;SE.play('tap');const b=[],f=[];
  if(G.canSummon(p,h)){b.push(...SUM(p,c));f.push(true,false)}
  if(G.canMagic(p,c)){b.push(['発動する']);f.push('m')}if(G.canSet(p,h)){b.push(['セットする']);f.push('s')}
  b.push(['とじる','s']);const why=b.length===1?whyHand(p,c):'';
  const i=await dlg(big(c)+(why?`<p style="margin:0;color:#ff9d90">${furi(why)}</p>`:''),b);if(i>=f.length)return;
- if(f[i]==='m')return act(()=>G.magic(p,h));if(f[i]==='s')return act(()=>G.set(p,h));doSummon(p,h,f[i])}
+ if(f[i]==='m')return act(()=>G.magic(p,h),c.k!=='速攻');if(f[i]==='s')return act(()=>G.set(p,h),1);doSummon(p,h,f[i])}
 // ---- ドラッグ
 const ghost=(html,cls)=>{const g=document.createElement('div');g.className='drag-ghost '+cls;g.innerHTML=html;document.body.append(g);return g};
 const glow=(ids,on)=>ids.forEach(q=>document.querySelectorAll(q).forEach(e=>e.classList.toggle('drop',on)));
 function dragHand(p,h,e){const c=h.c,mon=c.t==='モンスター',zones=mon?['#m0']:['#r0','#m0','#m1'];let g,gx,gy,hov;
  let sl=null;const mark=(u,s)=>{if(sl!==s){sl?.classList.remove('here');sl=s;s?.classList.add('here')}if(hov===u)return;document.querySelector('.over')?.classList.remove('over');hov=u;if(u)document.querySelector(`[data-u="${u}"]`)?.classList.add('over')};
  return{start(a,b){if(busy)return false;if(!canHand(p,h)){no(whyHand(p,c));return false}gx=a;gy=b;hush();SE.play('tap');g=ghost(e.outerHTML,'gh');g.style.width=e.offsetWidth+'px';g.style.height=e.offsetHeight+'px';e.style.opacity=.25;glow(zones,true);return true},
- move(x,y){g.style.left=x-gx+'px';g.style.top=y-gy+'px';const o=under(x,y),m=o.u&&find(o.u);mark(m&&(mon?G.need(p,c)>0&&G.ctrl(m)===p:!h.c.t.includes('罠'))?o.u:0,!m&&o.at>=0&&o.zone===(mon?'m0':'r0')&&!$('#'+o.zone).children[o.at].firstChild?$('#'+o.zone).children[o.at]:null)},
+ move(x,y){g.style.left=x-gx+'px';g.style.top=y-gy+'px';const o=under(x,y),m=o.u&&find(o.u);mark(m&&(mon?G.need(p,c)>0&&G.ctrl(m)===p:!h.c.t.includes('罠'))?o.u:0,!(m&&mon&&G.need(p,c)>0)&&o.at>=0&&o.zone===(mon?'m0':'r0')?$('#'+o.zone).children[G.near(mon?p.mon:p.back,o.at)]:null)},
  async end(x,y){g.remove();e.style.opacity='';glow(zones,false);mark(0);const o=under(x,y),m=o.u?find(o.u):null;main();
   if(mon){if(o.zone!=='m0'){if(o.zone)no('自分のモンスターゾーンに置いてください');return}
    const pre=m&&G.need(p,c)&&G.ctrl(m)===p?m:null,i=await dlg(`<h2>${furi(c.name)}</h2>`,[...SUM(p,c),['やめる','s']]);if(i<2)doSummon(p,h,i===0,pre,o.at);return}
   if(!['r0','m0','m1','r1'].includes(o.zone))return;const a=G.canMagic(p,c),s=G.canSet(p,h);const at=o.zone==='r0'?o.at:-1;let i=a?0:1;if(a&&s){i=await dlg(`<h2>${furi(c.name)}</h2>`,[['発動する'],['セットする'],['やめる','s']]);if(i>1)return}
-  if(i===0){aim=m?{u:m.u,until:Date.now()+5000}:null;act(()=>G.magic(p,h,undefined,at))}else act(()=>G.set(p,h,at))}}}
+  if(i===0){aim=m?{u:m.u,until:Date.now()+5000}:null;act(()=>G.magic(p,h,undefined,at),c.k!=='速攻')}else act(()=>G.set(p,h,at),1)}}}
 // 攻撃したらどうなるか(攻撃力と守備力だけでの見こみ。罠は入れない)
-function forecast(m,t){let a=G.atk(m)+(m.c.id==='shishi'?300:0)+G.vs(m,t);if(!t)return{k:'win',t:`直接攻撃 −${a}`};if(!t.face)return{k:'q',t:'？'};
- const atk=t.pos==='atk',b=atk?G.atk(t)+G.vs(t,m):G.def(t);if(a>b)return{k:'win',t:'勝てる'+(atk||G.pierce(m)?` 相手−${a-b}`:'')};if(a===b)return{k:'q',t:atk?'相打ち':'引き分け'};return{k:'lose',t:`負ける 自分−${b-a}`}}
-const whyAtk=(p,m)=>!m.face?'裏側守備表示なので攻撃できません':m.pos==='def'?'守備表示なので攻撃できません':G.turn<=1?'最初のターンは攻撃できません':m.lock>=G.turn?'このターンは動けません':p.stop?'このターンはもう攻撃できません':m.attacks?'このモンスターはもう攻撃しました':'このターンは直接攻撃できません';
+function forecast(m,t){let a=G.atk(m)+(m.c.id==='shishi'?300:0)+G.vs(m,t);const W=n=>({k:'win',t:`${AT}${n?`▲ −${n}`:'○'}`}),L=n=>({k:'lose',t:`${DF}${n?`▼ −${n}`:'×'}`});if(!t)return W(a);if(!t.face)return{k:'q',t:'<i class=aim></i>'};
+ const atk=t.pos==='atk',b=atk?G.atk(t)+G.vs(t,m):G.def(t);if(a>b)return W(atk||G.pierce(m)?a-b:0);if(a===b)return atk?{k:'q',t:AT+AT.replace('<img','<img style="transform:scaleX(-1)"')}:{k:'q',t:DF};return L(b-a)}
+const whyAtk=(p,m)=>!m.face?'裏側守備表示なので攻撃できません':m.pos==='def'?'守備表示なので攻撃できません':G.turn<=1?'最初のターンは攻撃できません':p.main2?'メインフェイズ2では攻撃できません':m.lock>=G.turn?'このターンは動けません':p.stop?'このターンはもう攻撃できません':m.attacks?'このモンスターはもう攻撃しました':'このターンは直接攻撃できません';
 function dragMon(p,m,e){let hov=null;const S=$('#arrow');
  const hit=(x,y)=>{const o=under(x,y),ts=G.targets(p),f=G.foe(p);if(!ts.length)return ['b1','r1','m1'].includes(o.zone)?{t:null}:null;const t=ts.find(t=>t.u===o.u);if(t)return{t};return o.zone==='m1'||o.zone==='r1'||o.zone==='b1'?{bad:G.mons(f).some(t=>t.u===o.u)?'先にねらうモンスターがいます':'相手のモンスターの上で指をはなしてください'}:null};
  return{start(){if(busy)return false;if(!G.canAttack(p,m)){no(whyAtk(p,m));return false}hush();SE.play('tap');const ts=G.targets(p);glow(ts.length?ts.map(t=>`[data-u="${t.u}"]`):['#m1','#b1'],true);S.classList.add('on');phase('バトルフェイズ');return true},
  move(x,y){const a=mid(e),h=hit(x,y),f=h&&!h.bad?forecast(m,h.t):null,L=S.querySelector('path'),k=f?f.k:'',d=Math.hypot(x-a.x,y-a.y)||1,ux=(x-a.x)/d,uy=(y-a.y)/d,X=x-ux*16,Y=y-uy*16;S.setAttribute('class','on '+k);
-  L.setAttribute('d',`M${a.x} ${a.y}L${X} ${Y}M${x} ${y}L${X-uy*15-ux*8} ${Y+ux*15-uy*8}L${X+uy*15-ux*8} ${Y-ux*15-uy*8}Z`);const F=$('#fc');F.className=f?'on fc '+k:'';if(f){F.innerHTML=furi(f.t);const w=F.offsetWidth/2+6;F.style.left=Math.max(w,Math.min(innerWidth-w,x))+'px';F.style.top=Math.max(8,y-74)+'px'}
+  L.setAttribute('d',`M${a.x} ${a.y}L${X} ${Y}M${x} ${y}L${X-uy*15-ux*8} ${Y+ux*15-uy*8}L${X+uy*15-ux*8} ${Y-ux*15-uy*8}Z`);const F=$('#fc');F.className=f?'on fc '+k:'';if(f){F.innerHTML=f.t;const w=F.offsetWidth/2+6;F.style.left=Math.max(w,Math.min(innerWidth-w,x))+'px';F.style.top=Math.max(8,y-74)+'px'}
   const u=h?.t?.u||0;if(hov!==u){document.querySelector('.over')?.classList.remove('over');hov=u;if(u)document.querySelector(`[data-u="${u}"]`)?.classList.add('over')}},
  end(x,y){S.setAttribute('class','');$('#fc').className='';document.querySelectorAll('.drop,.over').forEach(e=>e.classList.remove('drop','over'));main();const h=hit(x,y);if(!h)return;if(h.bad)return no(h.bad);act(()=>G.attack(p,m,h.t))}}}
-async function tapBack(p,b){if(p.i!==V&&!b.face)return;if(busy||p.i!==V||!G.canBack(p,b))return info(b.c);if(await dlg(big(b.c),[['発動する'],['とじる','s']])===0)act(()=>G.magic(p,b))}
-async function tapMon(p,m){if(p.i!==V)return m.face&&info(m.c);if(busy)return info(m.c);const b=[],f=[];
+async function tapBack(p,b){if(p.i!==V&&!b.face)return;if(busy)return;if(p.i!==V||!G.canBack(p,b))return info(b.c);if(await dlg(big(b.c),[['発動する'],['とじる','s']])===0)act(()=>G.magic(p,b))}
+async function tapMon(p,m){if(busy)return;if(p.i!==V)return m.face&&info(m.c);const b=[],f=[];
  if(G.canAttack(p,m)){b.push(['攻撃する']);f.push('a')}if(G.canTurn(p,m)){b.push([m.face?(m.pos==='atk'?'守備表示にする':'攻撃表示にする'):'反転召喚する','s']);f.push('t')}
- const why=f.includes('a')?'':whyAtk(p,m);b.push(['とじる','s']);if(!f.length)return info(m.c);const i=await dlg(`<div class=mn>${spr(m.c)}<div><h2>${furi(m.c.name)}</h2>${AT}${G.atk(m)}　${DF}${G.def(m)}</div></div>${why?`<p style="margin:0;font-size:16px;line-height:1.9;color:#ff9d90">${furi(why)}</p>`:''}`,b);if(i>=f.length)return;if(f[i]==='t')return act(()=>G.flip(p,m));
+ const why=f.includes('a')?'':whyAtk(p,m);b.push(['とじる','s']);if(!f.length)return info(m.c);const i=await dlg(`<div class=mn>${spr(m.c)}<div><h2>${furi(m.c.name)}</h2>${AT}${G.atk(m)}　${DF}${G.def(m)}</div></div>${why?`<p style="margin:0;font-size:16px;line-height:1.9;color:#ff9d90">${furi(why)}</p>`:''}`,b);if(i>=f.length)return;if(f[i]==='t')return act(()=>G.flip(p,m),1);
  const ts=G.targets(p);let t=null;if(ts.length){const k=await grid('攻撃する相手を選ぶ',ts,true,m);if(k<0)return;t=ts[k]}act(()=>G.attack(p,m,t))}
-$('#end').onclick=()=>{if(!busy){SE.play('end');resolveTurn()}};
+$('#end').onclick=()=>{if(!busy){SE.play('end');phase('エンドフェイズ');resolveTurn()}};
 // 音量と、対戦をやめる
-$('#set').onclick=async()=>{const p=dlg(`<h2>せってい</h2><label class=vol>${furi('BGM')}<input type=range min=0 max=100 value="${SE.vol.bgm*100}" data-v=bgm></label><label class=vol>${furi('効果音')}<input type=range min=0 max=100 value="${SE.vol.se*100}" data-v=se></label>`,G&&!busy?[['とじる'],['対戦をやめる','s']]:[['とじる']]);
+$('#set').onclick=async()=>{const p=dlg(`<h2>せってい</h2><label class=vol>${furi('BGM')}<input type=range min=0 max=100 value="${SE.vol.bgm*100}" data-v=bgm></label><label class=vol>${furi('効果音')}<input type=range min=0 max=100 value="${SE.vol.se*100}" data-v=se></label>`,G&&(!busy||NET)?[['とじる'],['対戦をやめる','s']]:[['とじる']]);
  document.querySelectorAll('[data-v]').forEach(e=>{e.oninput=()=>SE.setVol(e.dataset.v,e.value/100);e.onchange=()=>e.dataset.v==='se'&&SE.play('summon')});
- if(await p===1&&G&&!busy&&await dlg(`<h2>${furi('対戦をやめますか?(負けになります)')}</h2>`,[['つづける'],['やめる','s']])===1){quit=true;G.winner=1;fail=new Over();resolveTurn()}};
+ if(await p===1&&G&&(!busy||NET)&&await dlg(`<h2>${furi('対戦をやめますか?(負けになります)')}</h2>`,[['つづける'],['やめる','s']])===1){if(NET)return NET.quit();quit=true;G.winner=1;fail=new Over();resolveTurn()}};
 // 対戦を始める。opt.deck=自分のカード(枚数 n つき)、opt.foe={name,deck,miss}、opt.look=スリーブ・マット・コイン、opt.sub=結果に出す文、opt.again=もう1回のボタン。終わると {win,quit,again,st} を返す。何も渡さなければ見本のデッキどうし
-const go=(opt={})=>{V=0;OPT=opt;ST={};Object.assign(LOOK,opt.look);$('#mat').style.setProperty('--mat',`url(${LOOK.mat})`);requestAnimationFrame(layMat);LP=[START,START];seen=new Map();handN=[0,0];first=true;quit=false;last=null;aim=null;SE.music(['bgm/cyber44','bgm/fantasy12','bgm/8bit25'][Math.floor(Math.random()*3)]);$('#title').classList.remove('on');G=new Game(CARDS,ui,Object.assign(Object.create(AI),{miss:opt.foe?.miss||0}),undefined,opt.deck&&[opt.deck,opt.foe.deck]);window.G=G;return G.run(human).then(()=>opt.res)};
+const setup=(opt,v)=>{V=v;OPT=opt;busy=true;fail=null;ST={};Object.assign(LOOK,opt.look);$('#mat').style.setProperty('--mat',`url(${LOOK.mat})`);requestAnimationFrame(layMat);LP=[START,START];seen=new Map();handN=[0,0];first=true;quit=false;last=null;aim=null;SE.music(['bgm/cyber44','bgm/fantasy12','bgm/8bit25'][Math.floor(Math.random()*3)]);$('#title').classList.remove('on')};
+const go=(opt={})=>{setup(opt,0);G=new Game(CARDS,ui,Object.assign(Object.create(AI),{miss:opt.foe?.miss||0}),undefined,opt.deck&&[opt.deck,opt.foe.deck]);window.G=G;return G.run(human).then(()=>opt.res)};
 $('#start').onclick=()=>{SE.play('roar');DM.hub()};$('#tsp').onclick=()=>SE.play('roar');$('#set2').onclick=()=>$('#set').onclick();addEventListener('pointerdown',()=>{if(!G)SE.music('bgm/acoustic35')},{once:true});
-$('#how').onclick=()=>dlg(`<div class=mn>${spr(BY.kuma)}<h2>${furi('溶岩トカゲが教えるあそび方')}</h2></div>`+furi(`<div class=big><p>おたがいライフ${START}。相手のライフを0にするか、相手がデッキからドローできなくなったら勝ちです。</p><p><b>召喚</b>：1ターンに1回。「生贄1体・2体」のカードは、自分のモンスターを墓地へ送って召喚します。<b>生贄1体ならライフが300、2体なら800回復</b>します。</p><p><b>カードを見る</b>：場のモンスターや手札を長押しすると、カードの説明が出ます。</p><p><b>表示形式</b>：攻撃表示は攻撃力、守備表示は守備力で戦います。攻撃表示どうしなら攻撃力の低い方が破壊され、差のぶんライフが減ります。守備表示なら、破壊されてもライフは減りません。</p><p><b>リバース</b>：裏側守備表示のモンスターが表になった時に働く効果です。</p><p><b>魔法</b>：自分のターンに何枚でも使えます。</p><p><b>罠</b>：先にセットしておき、次のターンから使えます。使える時に聞かれます。</p><p><b>魔法の種類</b>：<b>通常</b>は使ったら墓地へ。<b>装備</b>はモンスターに付けて残ります。<b>永続</b>は場に残ります。<b>速攻</b>は、セットしておけば相手に攻撃された時にも使えます。</p><p><b>罠の種類</b>：<b>通常</b>は1回きり。<b>永続</b>は場に残ります。<b>カウンター</b>は相手の魔法や罠を消し、カウンター罠でしか返せません。</p><p>先攻の最初のターンは、ドローと攻撃ができません。手札はターンの終わりに6枚までです。</p><p><b>ドラッグ</b>：手札を場へ引っぱると召喚・発動。自分のモンスターを相手へ引っぱると攻撃します。</p><p>モンスターの絵：Mokemo Factory<br>魔法・罠の絵：Dungeon Crawl Stone Soup (CC0)<br>BGM：魔王魂 https://maou.audio/</p></div>`),[['とじる','s']]);
+$('#how').onclick=()=>dlg(`<div class=mn>${spr(BY.kuma)}<h2>${furi('溶岩トカゲが教えるあそび方')}</h2></div>`+furi(`<div class=big><p>おたがいライフ${START}。相手のライフを0にするか、相手がデッキからドローできなくなったら勝ちです。</p><p><b>召喚</b>：1ターンに1回。「生贄1体・2体」のカードは、自分のモンスターを墓地へ送って召喚します。<b>生贄1体ならライフが300、2体なら800回復</b>します。</p><p><b>カードを見る</b>：どの画面でも、カードを長押しすると説明が出ます。</p><p><b>表示形式</b>：攻撃表示は攻撃力、守備表示は守備力で戦います。攻撃表示どうしなら攻撃力の低い方が破壊され、差のぶんライフが減ります。守備表示なら、破壊されてもライフは減りません。</p><p><b>リバース</b>：裏側守備表示のモンスターが表になった時に働く効果です。</p><p><b>魔法</b>：自分のターンに何枚でも使えます。</p><p><b>フェイズ</b>：メインフェイズに召喚や魔法、バトルフェイズに攻撃をします。攻撃のあとに手札を使うとメインフェイズ2になり、もう攻撃できません。</p><p><b>毒</b>：毒の付いたモンスターは、おたがいのターンの始めに攻撃力と守備力が500ずつ下がり、どちらかが0になると破壊されます。</p><p><b>罠</b>：先にセットしておき、次のターンから使えます。使える時に聞かれます。</p><p><b>魔法の種類</b>：<b>通常</b>は使ったら墓地へ。<b>装備</b>はモンスターに付けて残ります。<b>永続</b>は場に残ります。<b>速攻</b>は、セットしておけば相手に攻撃された時にも使えます。</p><p><b>罠の種類</b>：<b>通常</b>は1回きり。<b>永続</b>は場に残ります。<b>カウンター</b>は相手の魔法や罠を消し、カウンター罠でしか返せません。</p><p>先攻の最初のターンは、ドローと攻撃ができません。手札はターンの終わりに6枚までです。</p><p><b>置く場所</b>：指をはなしたマスに置かれます。</p><p><b>ドラッグ</b>：手札を場へ引っぱると召喚・発動。自分のモンスターを相手へ引っぱると攻撃します。</p><p>モンスターの絵：Mokemo Factory<br>魔法・罠の絵：Dungeon Crawl Stone Soup (CC0)<br>BGM：魔王魂 https://maou.audio/</p></div>`),[['とじる','s']]);
 // スマホの「戻る」でアプリが閉じないように。まわりの画面では1つもどる、対戦中は設定を開く
-history.pushState(1,'');addEventListener('popstate',()=>{history.pushState(1,'');if($('#dlg').classList.contains('on'))return;if(!DM.back()&&G)$('#set').onclick()});
+history.pushState(1,'');addEventListener('popstate',()=>{history.pushState(1,'');if($('#peek.on'))return $('#peek button').click();if($('#dlg').classList.contains('on'))return;if(!DM.back()&&G)$('#set').onclick()});
 // ---- アプリとして入れる・新しい版
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let inst=null;
 $('#inst').hidden=APP;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});addEventListener('appinstalled',()=>{$('#inst').hidden=true});
@@ -189,8 +201,9 @@ const myV=document.querySelector('script[src^="ui.js"]').src.split('v=')[1];
 async function newest(){const t=await(await fetch('./?n='+Date.now(),{cache:'no-store'})).text();return t.match(/ui\.js\?v=(\d+)/)?.[1]}
 const reload=()=>location.replace(location.pathname+'?v='+Date.now());
 $('#upd').onclick=async()=>{const w=$('#wait');w.classList.add('on');let v;try{v=await newest()}catch{}if(!v){w.classList.remove('on');return dlg(`<h2>${furi('インターネットにつながらないので、こうしんできません')}</h2>`,[['とじる']])}
+ const er=await DM.beforeUpdate();if(er){w.classList.remove('on');return dlg(`<h2>${furi(er)}</h2>`,[['とじる']])}
  try{for(const x of await navigator.serviceWorker?.getRegistrations()||[])await x.unregister();for(const k of await caches.keys())if(k.startsWith('genso-efuda-'))await caches.delete(k)}catch{}reload()};
 // タイトルにいる時に新しい版が出ていたら、自動で新しくする(対戦中はしない)
 async function look(){if(G||document.querySelector('.hub')||!$('#title').classList.contains('on')||document.querySelector('#dlg.on'))return;try{const v=await newest();if(v&&v!==myV&&!G&&sessionStorage.getItem('ge_up')!==v){sessionStorage.setItem('ge_up',v);reload()}}catch{}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});look();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});look();DM.ready();
 if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',async()=>{try{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});const r=await navigator.serviceWorker.ready;setTimeout(()=>r.active.postMessage([...new Set([...performance.getEntriesByType('resource').map(e=>new URL(e.name)).filter(u=>u.origin===location.origin&&!u.pathname.includes('/bgm/')&&!u.pathname.endsWith('/sw.js')&&u.pathname!==location.pathname).map(u=>u.pathname),...['card-back.png','mat-hi-kuma.png','atk.svg','def.svg','summon.png','legend.png','finish.png','your_turn.png','enemy_turn.png','win.png','lose.png'].map(n=>new URL('images/'+n,location.href).pathname),...Object.values(ZK).map(z=>new URL(`images/zokusei/bg-${z[0]}.png`,location.href).pathname),...['fire','fire2','zap','zap2','poison','poison2','dark','dark2','wind','wind2','light','light2','dust','rock','gold','bubble','bubble2','spike'].map(n=>new URL(`images/fx/${n}.png`,location.href).pathname),...['coin-gin','coin-omote','coin-ura','mat-chi','mat-hi','mat-hikari','mat-kaze','mat-mizu','mat-yami','mcoin-fushi','mcoin-kuma','mcoin-ma','mcoin-ryu','mpack-kuma','mpack-ma','mpack-ryu','msleeve-fushi','msleeve-kuma','msleeve-ma','msleeve-otome','msleeve-ryu','msleeve-tengu','sleeve-dokuro','sleeve-hono','sleeve-kaminari','sleeve-mori','sleeve-oukan','sleeve-ryu','sleeve-taiyo','sleeve-tsuki','sleeve-yuki'].map(n=>new URL(`goods/${n}.png`,location.href).pathname),...['bg-battle','btn-dark','btn-gold','btn-red','logo','panel','plate','slot-magic','slot-monster','torch'].map(n=>new URL(`ui/${n}.png`,location.href).pathname),...['claw','bite','hit'].map(n=>new URL(`images/fx/${n}.svg`,location.href).pathname)])]),1500)}catch{}});
