@@ -5,6 +5,7 @@
   - **二次配布禁止の素材です。このページの画像を取り出して配ることはしないでください**
 - 1弾の一部と2弾・3弾・4弾のモンスター、魔法・罠の絵、技の絵の多く: Dungeon Crawl Stone Soup tiles (CC0) https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental
   - 一部は色や形を加工
+- 溶岩覇竜と、召喚の演出: このゲームのために新しく描いた物(tools/haryu.py、app/rite.js)
 - 魔法・罠の一部、カードの裏面、スリーブ、パック、コイン、プレイマット、構築デッキの箱、画面の枠・ボタン・題名、技の絵の一部: このゲームのためにプログラムで描いた物(モンスターの部分は上の素材)
 ## 音
 - BGM: 魔王魂 https://maou.audio/ (acoustic35 / cyber44 / fantasy12 / 8bit25)
