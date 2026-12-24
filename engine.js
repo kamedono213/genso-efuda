@@ -1,4 +1,4 @@
-// 幻想絵札の対戦の決まり。画面とは分けてあり、自動対戦のテストにも使う
+// モンスターレリックの対戦の決まり。画面とは分けてあり、自動対戦のテストにも使う
 const START=8000,SLOTS=5,HAND_MAX=6;
 class Over extends Error{}
 class Game{
