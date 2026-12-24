@@ -27,7 +27,7 @@ async function hostGame(opt,link,say,offs){const tag=opt.game;let dead=false,sen
  const turn=async(_,p)=>{if(p.i===V)return human(g,p);busy=true;draw();phase('相手のターン');let ask1=true;
   for(;;){if(ask1)ev('go',[]);ask1=true;const c=cmds.shift()||await from(r=>want=r);if(dead)throw new Over();if(c.c==='end')return;if(c.c==='main2'){p.main2=true;ask1=false;continue}
    const m=find(c.u),h=p.hand.find(x=>x.u===c.u),b=p.back.find(x=>x&&x.u===c.u);
-   if(c.c==='summon'&&h&&g.canSummon(p,h)){const of=c.of.map(find).filter(x=>x&&g.ctrl(x)===p);if(of.length===g.need(p,h.c))await g.summon(p,h,!!c.face,of,c.at)}
+   if(c.c==='summon'&&h&&g.canSummon(p,h)){const of=c.of.map(find).filter(x=>x&&g.offer(p).includes(x));if(new Set(of).size===g.need(p,h.c))await g.summon(p,h,!!c.face,of,c.at)}
    else if(c.c==='magic'&&(h?g.canMagic(p,h.c):b&&g.canBack(p,b)))await g.magic(p,h||b,undefined,c.at);
    else if(c.c==='set'&&h&&g.canSet(p,h))await g.set(p,h,c.at);
    else if(c.c==='fuse'){const a=find(c.a),b=find(c.b),f=g.fusions(p).find(f=>f.h.u===c.u&&a!==b&&[f.a,f.b].includes(a)&&[f.a,f.b].includes(b));if(f)await g.fuse(p,f.h,a,b)}

@@ -8,7 +8,8 @@ document.querySelectorAll('#title h1,#title button,#title .bx>div,#end').forEach
 $('#tsp').innerHTML=`<i class=sp style="background-size:${NSP*100}% ${NSR*100}%;background-position:${BY.kuma.sp%NSP/(NSP-1)*100}% ${(BY.kuma.sp/NSP|0)/(NSR-1)*100}%"></i>`+Array.from({length:12},(_,k)=>`<u style="left:${(k*37)%100}%;animation-delay:${-k*.7}s;animation-duration:${3+k%4}s"></u>`).join('');
 let G=null,resolveTurn=null,busy=true,V=0;
 const spr=c=>`<i class=sp style="background-size:${NSP*100}% ${NSR*100}%;background-position:${c.sp%NSP/(NSP-1)*100}% ${(c.sp/NSP|0)/(NSR-1)*100}%"></i>`;
-const art=c=>`<div class="a ${c.t==='魔法'?'mg':c.t==='罠'?'tr':'mo'}"><div>${spr(c)}</div></div>`;
+// 絵の後ろの光(.fo)は、レアリティで変わる
+const art=c=>`<div class="a ${c.t==='魔法'?'mg':c.t==='罠'?'tr':'mo'} rr${DM.rar(c.id)}"><i class=fo></i><div>${spr(c)}</div></div>`;
 // 錬成の素材を絵で見せる: 属性の丸か、決まったモンスターの絵
 const rk=q=>BY[q]?`<i class=rk>${spr(BY[q])}</i>`:zk({a:q}),rs=c=>`<span class=rs>${c.re.map(rk).join('')}</span>`,rf=c=>`<div class=rf>${c.re.map(rk).join('<b>＋</b>')}<b>▶</b><i class="rk z">${spr(c)}</i></div>`;
 const sac=c=>c.re?'錬成':c.t==='モンスター'?`生贄 ${c.s}`:(c.k==='通常'?'':c.k)+c.t;
@@ -51,7 +52,7 @@ function deny(e,need,t){if(e&&SPD)e.animate([0,-7,7,-6,6,-3,0].map(x=>({transfor
 let SEL=null,MYT=false;
 const chooseSac=(all,n,of)=>new Promise(r=>{SEL={all,n,of,end:v=>{SEL=null;main();draw();r(v)}};showSel()});
 function showSel(){draw();$('#log span').innerHTML=`<b class=lamps>${Array.from({length:SEL.n},(_,k)=>`<i class="${k<SEL.of.length?'on':''}"></i>`).join('')}</b><button class=s id=selx>やめる</button>`;$('#selx').onclick=()=>SEL?.end(false)}
-function tapSac(m){const S=SEL,k=S.of.indexOf(m);if(!S.all.includes(m))return;SE.play(k<0?'magic':'tap');if(k<0)S.of.push(m);else S.of.splice(k,1);if(S.of.length===S.n)S.end(true);else showSel()}
+function tapSac(m){const S=SEL,k=S.of.indexOf(m);if(!S.all.includes(m)){if(G.ctrl(m)?.i===V){shake(m);SE.play('end')}return}SE.play(k<0?'magic':'tap');if(k<0)S.of.push(m);else S.of.splice(k,1);if(S.of.length===S.n)S.end(true);else showSel()}
 const find=u=>G.P.flatMap(p=>G.mons(p)).find(m=>m.u===u);
 let aim=null; // 落とした先のモンスター。すぐ後の「選ぶ」で自動で選ぶ(デュエマの dropTargetRef)
 // 裏向きのカード。side=横向き(裏側守備表示のモンスター)、c=自分のカードなら小さい絵の印をつける
@@ -82,7 +83,7 @@ function draw(){if(!G)return;const mine=MYT&&G.active===V,fus=mine&&!SEL&&!busy?
  const R=$('#m'+i),B=$('#r'+i);R.innerHTML=B.innerHTML='';
  p.mon.forEach(m=>{const s=document.createElement('div');s.className='slot';if(m){const e=m.face?unit(m):back(true,i?null:m.c);e.dataset.u=m.u;if(!i&&mine&&!SEL&&m.face)e.classList.add(G.canAttack(p,m)?'go':'rest');if(!i&&m.face){const z=fus.filter(f=>f.a===m||f.b===m);if(z.length){e.classList.add('ren');e.insertAdjacentHTML('beforeend',`<b class=rb>${[...new Set(z.map(f=>f.h.c))].slice(0,2).map(spr).join('')}</b>`)}}if(SEL&&!i&&SEL.all.includes(m))e.classList.add(SEL.of.includes(m)?'burn':'sac');if(m.face||!i)hold(e,m.c,()=>tapMon(p,m),i?null:dragMon(p,m,e));s.append(e)}R.append(s)});
  p.back.forEach(b=>{const s=document.createElement('div');s.className='slot';if(b){const e=b.face?stay(b.c):back(false,i?null:b.c);if(!i&&mine&&!SEL&&G.canBack(p,b))e.classList.add('go');if(!i&&!b.face&&G.active!==V&&b.set<G.turn)e.classList.add('arm');e.dataset.b=b.u;if(b.face||!i)hold(e,b.c,()=>tapBack(p,b));else e.onclick=()=>toast('相手のセットカードです');s.append(e)}B.append(s)})}
- const H=$('#hand');H.innerHTML='';const me=G.P[V];for(const h of me.hand){const e=mini(h.c);if(mine)e.classList.add(!SEL&&canHand(me,h)?'go':'off');hold(e,h.c,()=>tapHand(h),dragHand(me,h,e));H.append(e)}
+ const H=$('#hand');H.innerHTML='';const me=G.P[V];for(const h of me.hand){const e=mini(h.c);if(mine)e.classList.add(!SEL&&canHand(me,h)?'go':'off');e.style.setProperty('--fd',`-${performance.now()%12000|0}ms`);hold(e,h.c,()=>tapHand(h),dragHand(me,h,e));H.append(e)}
  $('#end').style.visibility=busy||SEL?'hidden':'visible';$('#end').classList.toggle('go',!busy&&!document.querySelector('#app .go,#app .ren'));motion();guide(fus)}
 // 初めて錬成できる時だけ: 影のモンスターと指が、もう1体に重なる動きをくり返して見せる。1度錬成したら出ない
 let guT=0;const guOff=()=>{clearInterval(guT);guT=0;document.querySelectorAll('.gu').forEach(e=>e.remove())};
@@ -168,13 +169,15 @@ let fail=null;
 // hand=手札やセットの操作。攻撃のあとに使うと、メインフェイズ2になる(もう攻撃できない)
 async function act(f,hand){if(busy)return;const p=G.P[V];if(hand&&p.fought&&!p.main2){if(G.mons(p).some(m=>G.canAttack(p,m))&&await dlg(`<h2>${furi('まだ攻撃できるモンスターがいます')}</h2>`,[['メインフェイズ2へ'],['やめる','s']])!==0)return;G.toMain2(p);main()}busy=true;draw();try{await f()}catch(e){fail=e;resolveTurn();return}busy=false;main();draw()}
 async function human(g,p){busy=false;MYT=true;main();draw();await new Promise(r=>resolveTurn=r);busy=true;MYT=false;draw();if(fail){const e=fail;fail=null;throw e}}
-const whyHand=(p,c)=>c.t==='モンスター'?(!G.canCall(p)?'召喚は1ターンに1回です':G.need(p,c)>G.mons(p).length?`生贄が足りません(あと${G.need(p,c)-G.mons(p).length}体)`:'モンスターゾーンがいっぱいです'):c.t==='罠'?'魔法・罠ゾーンがいっぱいです':p.back.includes(null)||c.k==='通常'?'今は使える相手やカードがありません':'魔法・罠ゾーンがいっぱいです';
+const whyHand=(p,c)=>c.t==='モンスター'?(!G.canCall(p)?'召喚は1ターンに1回です':G.need(p,c)>G.offer(p).length?`生贄が足りません(あと${G.need(p,c)-G.offer(p).length}体)`:'モンスターゾーンがいっぱいです'):c.t==='罠'?'魔法・罠ゾーンがいっぱいです':p.back.includes(null)||c.k==='通常'?'今は使える相手やカードがありません':'魔法・罠ゾーンがいっぱいです';
 // 生贄が足りない→カードの生贄の印と自分のモンスター(いなければ空きマス)が光る。いっぱい→マスが光る。ほかは文も出す
-const denyHand=(p,c,e)=>{const mon=c.t==='モンスター';if(mon&&G.canCall(p)){const lack=G.need(p,c)>G.mons(p).length,s=e.querySelector('.sc');if(lack){s?.classList.add('need');setTimeout(()=>s?.classList.remove('need'),900)}return deny(e,lack?(G.mons(p).length?'#m0 .u,#m0 .bk':'#m0 .slot'):'#m0 .slot')}deny(e,!mon&&!p.back.includes(null)&&(c.t==='罠'||c.k!=='通常')?'#r0 .slot':'',whyHand(p,c))};
+// このターンは生贄にできない子がふるえる
+const shake=m=>{const e=unitEl(m);if(e&&SPD)e.animate([0,-7,7,-6,6,-3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300})};
+const denyHand=(p,c,e)=>{const mon=c.t==='モンスター';if(mon&&G.canCall(p)){const of=G.offer(p),lack=G.need(p,c)>of.length,s=e.querySelector('.sc');if(lack){s?.classList.add('need');setTimeout(()=>s?.classList.remove('need'),900)}if(lack)G.mons(p).filter(m=>!of.includes(m)).forEach(shake);return deny(e,lack&&G.mons(p).length?of.map(m=>`#m0 [data-u="${m.u}"]`).join():'#m0 .slot')}deny(e,!mon&&!p.back.includes(null)&&(c.t==='罠'||c.k!=='通常')?'#r0 .slot':'',whyHand(p,c))};
 const canHand=(p,h)=>G.canSummon(p,h)||G.canMagic(p,h.c)||G.canSet(p,h);
 const SUM=(p,c)=>[[c.s?`${AT} 攻撃表示で生贄召喚(生贄${G.need(p,c)}体)`:''+AT+' 攻撃表示で召喚'],[''+DF+' 裏側守備表示でセット','s']];
 // 生贄を選んで召喚する。pre=先に決まっている生贄(カードを重ねたモンスター)
-async function doSummon(p,h,face,pre,at){const n=G.need(p,h.c),all=G.mons(p),of=n&&pre?[pre]:[];if(all.length===n)of.splice(0,9,...all);
+async function doSummon(p,h,face,pre,at){const n=G.need(p,h.c),all=G.offer(p),of=n&&pre?[pre]:[];if(all.length===n)of.splice(0,9,...all);
  if(of.length<n&&!await chooseSac(all,n,of))return;
  act(()=>G.summon(p,h,face,of,at),1)}
 async function tapHand(h){const p=G.P[V],c=h.c;if(busy||SEL)return;SE.play('tap');const b=[],f=[];
@@ -189,15 +192,15 @@ const glow=(ids,on)=>ids.forEach(q=>document.querySelectorAll(q).forEach(e=>e.cl
 function dragHand(p,h,e){const c=h.c,mon=c.t==='モンスター',zones=mon?['#m0']:['#r0','#m0','#m1'];let g,gx,gy,hov;
  let sl=null;const mark=(u,s)=>{if(sl!==s){sl?.classList.remove('here');sl=s;s?.classList.add('here')}if(hov===u)return;document.querySelector('.over')?.classList.remove('over');hov=u;if(u)document.querySelector(`[data-u="${u}"]`)?.classList.add('over')};
  return{start(a,b){if(busy||SEL)return false;if(!canHand(p,h)){denyHand(p,c,e);return false}gx=a;gy=b;hush();SE.play('tap');g=ghost(e.outerHTML,'gh');g.style.width=e.offsetWidth+'px';g.style.height=e.offsetHeight+'px';e.style.opacity=.25;glow(zones,true);return true},
- move(x,y){g.style.left=x-gx+'px';g.style.top=y-gy+'px';const o=under(x,y),m=o.u&&find(o.u);mark(m&&(mon?G.need(p,c)>0&&G.ctrl(m)===p:!h.c.t.includes('罠'))?o.u:0,!(m&&mon&&G.need(p,c)>0)&&o.at>=0&&o.zone===(mon?'m0':'r0')?$('#'+o.zone).children[G.near(mon?p.mon:p.back,o.at)]:null)},
+ move(x,y){g.style.left=x-gx+'px';g.style.top=y-gy+'px';const o=under(x,y),m=o.u&&find(o.u);mark(m&&(mon?G.need(p,c)>0&&G.offer(p).includes(m):!h.c.t.includes('罠'))?o.u:0,!(m&&mon&&G.need(p,c)>0)&&o.at>=0&&o.zone===(mon?'m0':'r0')?$('#'+o.zone).children[G.near(mon?p.mon:p.back,o.at)]:null)},
  async end(x,y){g.remove();e.style.opacity='';glow(zones,false);mark(0);const o=under(x,y),m=o.u?find(o.u):null;main();
   if(mon){if(o.zone!=='m0'){if(o.zone)deny(e,'#m0 .slot:empty');return}
-   const pre=m&&G.need(p,c)&&G.ctrl(m)===p?m:null,i=await dlg(`<h2>${furi(c.name)}</h2>`,[...SUM(p,c),['やめる','s']]);if(i<2)doSummon(p,h,i===0,pre,o.at);return}
+   if(m&&G.need(p,c)&&!G.offer(p).includes(m)){shake(m);SE.play('end');return}const pre=m&&G.need(p,c)?m:null,i=await dlg(`<h2>${furi(c.name)}</h2>`,[...SUM(p,c),['やめる','s']]);if(i<2)doSummon(p,h,i===0,pre,o.at);return}
   if(!['r0','m0','m1','r1'].includes(o.zone))return;const a=G.canMagic(p,c),s=G.canSet(p,h);const at=o.zone==='r0'?o.at:-1;let i=a?0:1;if(a&&s){i=await dlg(`<h2>${furi(c.name)}</h2>`,[['発動する'],['セットする'],['やめる','s']]);if(i>1)return}
   if(i===0){aim=m?{u:m.u,until:Date.now()+5000}:null;act(()=>G.magic(p,h,undefined,at),c.k!=='速攻')}else act(()=>G.set(p,h,at),1)}}}
 // 攻撃したらどうなるか(攻撃力と守備力だけでの見こみ。罠は入れない)
 function forecast(m,t){let a=G.atk(m)+(m.c.id==='shishi'?300:0)+G.vs(m,t);const W=n=>({k:'win',t:`${AT}${n?`▲ −${n}`:'○'}`}),L=n=>({k:'lose',t:`${DF}${n?`▼ −${n}`:'×'}`});if(!t)return W(a);if(!t.face)return{k:'q',t:'<i class=aim></i>'};
- const atk=t.pos==='atk',b=atk?G.atk(t)+G.vs(t,m):G.def(t);if(a>b)return W(atk||G.pierce(m)?a-b:0);if(a===b)return atk?{k:'q',t:AT+AT.replace('<img','<img style="transform:scaleX(-1)"')}:{k:'q',t:DF};return L(b-a)}
+ const atk=t.pos==='atk',b=atk?G.atk(t)+G.vs(t,m):G.def(t);if(a>b)return W(atk||G.pierce(m)?a-b:0);if(a===b&&atk&&G.armor(m)!==G.armor(t))return G.armor(m)?W(0):{k:'lose',t:`${DF}×`};if(a===b)return atk?{k:'q',t:AT+AT.replace('<img','<img style="transform:scaleX(-1)"')}:{k:'q',t:DF};return L(b-a)}
 const whyAtk=(p,m)=>!m.face?'裏側守備表示なので攻撃できません':m.pos==='def'?'守備表示なので攻撃できません':G.turn<=1?'最初のターンは攻撃できません':p.main2?'メインフェイズ2では攻撃できません':m.lock>=G.turn?'このターンは動けません':p.stop?'このターンはもう攻撃できません':m.attacks?'このモンスターはもう攻撃しました':m.born===G.turn&&G.up(G.foe(p),'hyosho')?'氷晶竜の力で、召喚したターンは攻撃できません':m.poison&&G.up(G.foe(p),'hydra')?'多頭毒竜の力で攻撃できません':'このターンは直接攻撃できません';
 // 錬成: m を x に重ねる。できる物が2つ以上なら、絵で選ぶ
 const renOf=(p,m,x)=>G.fusions(p).filter(f=>(f.a===m&&(!x||f.b===x))||(f.b===m&&(!x||f.a===x)));
