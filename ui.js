@@ -30,7 +30,7 @@ function hold(e,c,tap,drag){let t=0,on=false,long=false,moved=false,sx=0,sy=0,gx
  e.onpointerup=ev=>fin(ev,true);e.onpointercancel=ev=>fin(ev,false);if(!drag)e.onpointerleave=ev=>fin(ev,false);
  e.onclick=ev=>{if(!ev.detail)tap()}}
 // 指の下にある物。{u:モンスター, zone:'m0'など}
-function under(x,y){for(const[dx,dy]of DROP_HIT){const el=document.elementFromPoint(x+dx,y+dy);if(!el)continue;const z=el.closest('.row,#b1'),u=el.closest('[data-u]');if(u||z)return{u:u?+u.dataset.u:0,zone:z?.id||''}}return{u:0,zone:''}}
+function under(x,y){for(const[dx,dy]of DROP_HIT){const el=document.elementFromPoint(x+dx,y+dy);if(!el)continue;const z=el.closest('.row,#b1'),u=el.closest('[data-u]');if(u||z)return{u:u?+u.dataset.u:0,zone:z?.id||'',at:z?[...z.children].indexOf(el.closest('.slot')):-1}}return{u:0,zone:''}}
 let toastT=0;function toast(t){const e=$('#toast');e.innerHTML=furi(t);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
 const no=t=>{SE.play('end');toast(t)};
 const find=u=>G.P.flatMap(p=>G.mons(p)).find(m=>m.u===u);
@@ -81,13 +81,17 @@ async function lifeRoll(i,n){const from=LP[i],to=G.P[i].lp,e=$('#life'),b=e.quer
  await new Promise(r=>{const f=()=>{const k=(performance.now()-t0)/1000/sec;if(k>=1)return r();const v=String(Math.round(from+(to-from)*k)).padStart(len,'0');b.textContent=[...v].map((d,j)=>j===0&&k>.35?d:Math.floor(Math.random()*10)).join('');setTimeout(f,34)};f()});
  b.textContent=to;b.className='stop';draw();await wait(400);e.className=''}
 const ui={auto:false,draw:async()=>draw(),
- say:async t=>{SE.play(/破壊/.test(t)?'destroy':/セットした/.test(t)?'set':/毒/.test(t)?'poison':/裏側表示の/.test(t)?'flip':'tap');log(t);draw();await wait(/破壊/.test(t)?430:600)},
+ say:async t=>{SE.play(/破壊/.test(t)?'destroy':/セットした/.test(t)?'set':/毒/.test(t)?'poison':'tap');log(t);draw();await wait(/破壊/.test(t)?430:600)},
  hit:async(i,n)=>{log(`${nm(i)}のライフ ${n<0?'−':'+'}${Math.abs(n)}`);await lifeRoll(i,n);if(G.P[i].lp<=0&&last)await fx(()=>DM.finish(last))},
  show:async(c,t)=>{draw();last=c;spell=c.t==='モンスター'?'':c.id;const mon=c.t==='モンスター'&&/召喚/.test(t);SE.play(mon?(c.s?'big':'summon'):c.t==='罠'?'trap':'magic');if(c.t==='魔法')spellN++;await fx(()=>mon&&c.s?DM.summon(c):DM.spell(c,t,spellN>1&&c.t==='魔法'?750:0))},
- fight:async(m,t,i)=>{last=m.c;spell='';log(t?`${m.c.name} → ${t.face?t.c.name:'裏側守備表示のモンスター'}`:`${m.c.name}の直接攻撃`);draw();const A=unitEl(m);if(!A||!SPD)return;const a=mid(A),b=mid(t&&unitEl(t)||lifeEl(i));SE.play('tap');A.animate([{transform:'none'},{transform:`translate(${(a.x-b.x)*.08}px,${(a.y-b.y)*.08}px) scale(1.08)`},{transform:'none'}],{duration:260});await wait(240)},
+ fight:async(m,t,i)=>{last=m.c;spell='';phase('バトルフェイズ');draw();const A=unitEl(m);if(!A||!SPD)return;const a=mid(A),b=mid(t&&unitEl(t)||lifeEl(i));SE.play('tap');A.animate([{transform:'none'},{transform:`translate(${(a.x-b.x)*.08}px,${(a.y-b.y)*.08}px) scale(1.08)`},{transform:'none'}],{duration:260});await wait(240)},
  clash:async(m,t,a,b)=>{if(!SPD)return;draw();const A=unitEl(m);if(!A)return;if(!t)return strike(A,lifeEl(1-G.ctrl(m).i),m.c.w,-a);const B=unitEl(t);if(!B)return;if(m.c.s||t.c.s)return bigClash(m,t,a,b);
   const sh=t.pos==='def';if(a>b)await strike(A,B,m.c.w,0);else if(a<b)await(sh?strike(A,B,m.c.w,0,true):strike(B,A,t.c.w,0));else if(sh)await strike(A,B,m.c.w,0,true);else await Promise.all([strike(A,B,m.c.w,0),strike(B,A,t.c.w,0)])},
- turn:async i=>{busy=true;spell='';spellN=0;log(`${nm(i)}のターン`);draw();if(first){first=false;SE.play('shuffle');await wait(500)}await fx(()=>DM.turn(i===V))},
+ reveal:async(t,pos)=>{if(!SPD)return;const e=unitEl(t),b=e?.querySelector('.cb');if(!b)return;const q=mid(b),k=document.createElement('div'),w=70;k.className='rev';k.innerHTML=BACK;document.body.append(k);e.style.visibility='hidden';SE.play('flip');const at=`translate(${q.x-w/2}px,${q.y-w*.7}px) `;
+  k.animate([{transform:at+'rotate(90deg) scale(.8)'},{transform:at+'translateY(-12px) rotate(0deg) scale(1.25)',offset:.6},{transform:at+'translateY(-12px) scale(1.25) rotateY(90deg)'}],{duration:300,easing:'ease-in',fill:'both'});await wait(290);
+  k.innerHTML='';k.append(mini(t.c));k.animate([{transform:at+'translateY(-12px) scale(1.25) rotateY(-90deg)'},{transform:at+'translateY(-12px) scale(1.25)',offset:.4},{transform:at+'translateY(-12px) scale(1.25)',opacity:1,offset:.8},{transform:at+'translateY(6px) scale(.5)',opacity:0}],{duration:480,fill:'both'});await wait(400);
+  t.face=true;if(pos)t.pos=pos;draw();SE.play('summon');burst(q.x,q.y,'light2',110);unitEl(t)?.classList.add('slam');setTimeout(()=>k.remove(),90);await wait(300)},
+ turn:async i=>{busy=true;spell='';spellN=0;phase(i===V?'ドローフェイズ':'相手のターン');draw();if(first){first=false;SE.play('shuffle');await wait(500)}await fx(()=>DM.turn(i===V))},
  pick:async(t,o,i)=>{if(aim&&Date.now()<aim.until){const k=o.findIndex(x=>x.u===aim.u);if(k>=0){aim=null;return k}}return grid(t,o)},
  yes:async(t,c,i)=>{SE.play('trap');return await dlg(`<h2>${furi(t)}</h2>`+big(c),[['発動する'],['発動しない','s']])===0},
  over:async w=>{busy=true;draw();SE.music('');SE.play(w===0?'win':'lose');const deck=G.P[0].lp>0&&G.P[1].lp>0&&!quit?'(デッキがなくなった)':'',r=await DM.result(w===0?'win':'lose',`${nm(0)} ${G.P[0].lp} ／ ${nm(1)} ${G.P[1].lp}${deck}`);G=null;if(r==='again')go();else{$('#title').classList.add('on');SE.music('bgm/acoustic35')}}};
@@ -119,17 +123,17 @@ function layMat(){const c=mid($('#log')).y,t=$('#r1').getBoundingClientRect().to
 addEventListener('resize',layMat);
 const mid=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 let quit=false;
-const HINT='カードを場へドラッグ(タップでもOK)';
+const phase=t=>{$('#log span').innerHTML=`<b class=ph>${t}</b>`},main=()=>phase('メインフェイズ');
 let fail=null;
-async function act(f){if(busy)return;busy=true;draw();try{await f()}catch(e){fail=e;resolveTurn();return}busy=false;log(HINT);draw()}
-async function human(g,p){busy=false;log(HINT);draw();await new Promise(r=>resolveTurn=r);busy=true;draw();if(fail){const e=fail;fail=null;throw e}}
+async function act(f){if(busy)return;busy=true;draw();try{await f()}catch(e){fail=e;resolveTurn();return}busy=false;main();draw()}
+async function human(g,p){busy=false;main();draw();await new Promise(r=>resolveTurn=r);busy=true;draw();if(fail){const e=fail;fail=null;throw e}}
 const whyHand=(p,c)=>c.t==='モンスター'?(p.summoned?'召喚は1ターンに1回です':G.need(p,c)>G.mons(p).length?`生贄が足りません(あと${G.need(p,c)-G.mons(p).length}体)`:'モンスターゾーンがいっぱいです'):c.t==='罠'?'魔法・罠ゾーンがいっぱいです':p.back.includes(null)||c.k==='通常'?'今は使える相手やカードがありません':'魔法・罠ゾーンがいっぱいです';
 const canHand=(p,h)=>G.canSummon(p,h)||G.canMagic(p,h.c)||G.canSet(p,h);
 const SUM=(p,c)=>[[c.s?`${AT} 攻撃表示で生贄召喚(生贄${G.need(p,c)}体)`:''+AT+' 攻撃表示で召喚'],[''+DF+' 裏側守備表示でセット','s']];
 // 生贄を選んで召喚する。pre=先に決まっている生贄(カードを重ねたモンスター)
-async function doSummon(p,h,face,pre){const n=G.need(p,h.c),all=G.mons(p),of=n&&pre?[pre]:[];if(all.length===n)of.splice(0,9,...all);
+async function doSummon(p,h,face,pre,at){const n=G.need(p,h.c),all=G.mons(p),of=n&&pre?[pre]:[];if(all.length===n)of.splice(0,9,...all);
  while(of.length<n){const o=all.filter(m=>!of.includes(m)),k=await grid(`生贄を選ぶ(${of.length+1}体目)`,o,true);if(k<0)return;of.push(o[k])}
- act(()=>G.summon(p,h,face,of))}
+ act(()=>G.summon(p,h,face,of,at))}
 async function tapHand(h){const p=G.P[V],c=h.c;if(busy)return info(c);SE.play('tap');const b=[],f=[];
  if(G.canSummon(p,h)){b.push(...SUM(p,c));f.push(true,false)}
  if(G.canMagic(p,c)){b.push(['発動する']);f.push('m')}if(G.canSet(p,h)){b.push(['セットする']);f.push('s')}
@@ -140,25 +144,25 @@ async function tapHand(h){const p=G.P[V],c=h.c;if(busy)return info(c);SE.play('t
 const ghost=(html,cls)=>{const g=document.createElement('div');g.className='drag-ghost '+cls;g.innerHTML=html;document.body.append(g);return g};
 const glow=(ids,on)=>ids.forEach(q=>document.querySelectorAll(q).forEach(e=>e.classList.toggle('drop',on)));
 function dragHand(p,h,e){const c=h.c,mon=c.t==='モンスター',zones=mon?['#m0']:['#r0','#m0','#m1'];let g,gx,gy,hov;
- const mark=u=>{if(hov===u)return;document.querySelector('.over')?.classList.remove('over');hov=u;if(u)document.querySelector(`[data-u="${u}"]`)?.classList.add('over')};
- return{start(a,b){if(busy)return false;if(!canHand(p,h)){no(whyHand(p,c));return false}gx=a;gy=b;hush();SE.play('tap');g=ghost(e.outerHTML,'gh');g.style.width=e.offsetWidth+'px';g.style.height=e.offsetHeight+'px';e.style.opacity=.25;glow(zones,true);log(mon?'モンスターゾーンで指をはなすと召喚':'場で指をはなすと使える');return true},
- move(x,y){g.style.left=x-gx+'px';g.style.top=y-gy+'px';const o=under(x,y),m=o.u&&find(o.u);mark(m&&(mon?G.need(p,c)>0&&G.ctrl(m)===p:!h.c.t.includes('罠'))?o.u:0)},
- async end(x,y){g.remove();e.style.opacity='';glow(zones,false);mark(0);const o=under(x,y),m=o.u?find(o.u):null;log(HINT);
+ let sl=null;const mark=(u,s)=>{if(sl!==s){sl?.classList.remove('here');sl=s;s?.classList.add('here')}if(hov===u)return;document.querySelector('.over')?.classList.remove('over');hov=u;if(u)document.querySelector(`[data-u="${u}"]`)?.classList.add('over')};
+ return{start(a,b){if(busy)return false;if(!canHand(p,h)){no(whyHand(p,c));return false}gx=a;gy=b;hush();SE.play('tap');g=ghost(e.outerHTML,'gh');g.style.width=e.offsetWidth+'px';g.style.height=e.offsetHeight+'px';e.style.opacity=.25;glow(zones,true);return true},
+ move(x,y){g.style.left=x-gx+'px';g.style.top=y-gy+'px';const o=under(x,y),m=o.u&&find(o.u);mark(m&&(mon?G.need(p,c)>0&&G.ctrl(m)===p:!h.c.t.includes('罠'))?o.u:0,!m&&o.at>=0&&o.zone===(mon?'m0':'r0')&&!$('#'+o.zone).children[o.at].firstChild?$('#'+o.zone).children[o.at]:null)},
+ async end(x,y){g.remove();e.style.opacity='';glow(zones,false);mark(0);const o=under(x,y),m=o.u?find(o.u):null;main();
   if(mon){if(o.zone!=='m0'){if(o.zone)no('自分のモンスターゾーンに置いてください');return}
-   const pre=m&&G.need(p,c)&&G.ctrl(m)===p?m:null,i=await dlg(`<h2>${furi(c.name)}</h2>`,[...SUM(p,c),['やめる','s']]);if(i<2)doSummon(p,h,i===0,pre);return}
-  if(!['r0','m0','m1','r1'].includes(o.zone))return;const a=G.canMagic(p,c),s=G.canSet(p,h);let i=a?0:1;if(a&&s){i=await dlg(`<h2>${furi(c.name)}</h2>`,[['発動する'],['セットする'],['やめる','s']]);if(i>1)return}
-  if(i===0){aim=m?{u:m.u,until:Date.now()+5000}:null;act(()=>G.magic(p,h))}else act(()=>G.set(p,h))}}}
+   const pre=m&&G.need(p,c)&&G.ctrl(m)===p?m:null,i=await dlg(`<h2>${furi(c.name)}</h2>`,[...SUM(p,c),['やめる','s']]);if(i<2)doSummon(p,h,i===0,pre,o.at);return}
+  if(!['r0','m0','m1','r1'].includes(o.zone))return;const a=G.canMagic(p,c),s=G.canSet(p,h);const at=o.zone==='r0'?o.at:-1;let i=a?0:1;if(a&&s){i=await dlg(`<h2>${furi(c.name)}</h2>`,[['発動する'],['セットする'],['やめる','s']]);if(i>1)return}
+  if(i===0){aim=m?{u:m.u,until:Date.now()+5000}:null;act(()=>G.magic(p,h,undefined,at))}else act(()=>G.set(p,h,at))}}}
 // 攻撃したらどうなるか(攻撃力と守備力だけでの見こみ。罠は入れない)
-function forecast(m,t){let a=G.atk(m)+(m.c.id==='shishi'?300:0)+G.vs(m,t);if(!t)return{k:'win',t:`直接攻撃 −${a}`};if(!t.face)return{k:'q',t:'裏側 ?'};
+function forecast(m,t){let a=G.atk(m)+(m.c.id==='shishi'?300:0)+G.vs(m,t);if(!t)return{k:'win',t:`直接攻撃 −${a}`};if(!t.face)return{k:'q',t:'？'};
  const atk=t.pos==='atk',b=atk?G.atk(t)+G.vs(t,m):G.def(t);if(a>b)return{k:'win',t:'勝てる'+(atk||m.c.id==='kyojin'?` 相手−${a-b}`:'')};if(a===b)return{k:'q',t:atk?'相打ち':'引き分け'};return{k:'lose',t:`負ける 自分−${b-a}`}}
 const whyAtk=(p,m)=>!m.face?'裏側守備表示なので攻撃できません':m.pos==='def'?'守備表示なので攻撃できません':G.turn<=1?'最初のターンは攻撃できません':m.lock>=G.turn?'このターンは動けません':p.stop?'このターンはもう攻撃できません':m.attacks?'このモンスターはもう攻撃しました':'このターンは直接攻撃できません';
 function dragMon(p,m,e){let hov=null;const S=$('#arrow');
  const hit=(x,y)=>{const o=under(x,y),ts=G.targets(p),f=G.foe(p);if(!ts.length)return ['b1','r1','m1'].includes(o.zone)?{t:null}:null;const t=ts.find(t=>t.u===o.u);if(t)return{t};return o.zone==='m1'||o.zone==='r1'||o.zone==='b1'?{bad:G.mons(f).some(t=>t.u===o.u)?'先にねらうモンスターがいます':'相手のモンスターの上で指をはなしてください'}:null};
- return{start(){if(busy)return false;if(!G.canAttack(p,m)){no(whyAtk(p,m));return false}hush();SE.play('tap');const ts=G.targets(p);glow(ts.length?ts.map(t=>`[data-u="${t.u}"]`):['#m1','#b1'],true);S.classList.add('on');log('攻撃する相手まで引っぱる');return true},
+ return{start(){if(busy)return false;if(!G.canAttack(p,m)){no(whyAtk(p,m));return false}hush();SE.play('tap');const ts=G.targets(p);glow(ts.length?ts.map(t=>`[data-u="${t.u}"]`):['#m1','#b1'],true);S.classList.add('on');phase('バトルフェイズ');return true},
  move(x,y){const a=mid(e),h=hit(x,y),f=h&&!h.bad?forecast(m,h.t):null,L=S.querySelector('path'),k=f?f.k:'',d=Math.hypot(x-a.x,y-a.y)||1,ux=(x-a.x)/d,uy=(y-a.y)/d,X=x-ux*16,Y=y-uy*16;S.setAttribute('class','on '+k);
   L.setAttribute('d',`M${a.x} ${a.y}L${X} ${Y}M${x} ${y}L${X-uy*15-ux*8} ${Y+ux*15-uy*8}L${X+uy*15-ux*8} ${Y-ux*15-uy*8}Z`);const F=$('#fc');F.className=f?'on fc '+k:'';if(f){F.innerHTML=furi(f.t);const w=F.offsetWidth/2+6;F.style.left=Math.max(w,Math.min(innerWidth-w,x))+'px';F.style.top=Math.max(8,y-74)+'px'}
   const u=h?.t?.u||0;if(hov!==u){document.querySelector('.over')?.classList.remove('over');hov=u;if(u)document.querySelector(`[data-u="${u}"]`)?.classList.add('over')}},
- end(x,y){S.setAttribute('class','');$('#fc').className='';document.querySelectorAll('.drop,.over').forEach(e=>e.classList.remove('drop','over'));log(HINT);const h=hit(x,y);if(!h)return;if(h.bad)return no(h.bad);act(()=>G.attack(p,m,h.t))}}}
+ end(x,y){S.setAttribute('class','');$('#fc').className='';document.querySelectorAll('.drop,.over').forEach(e=>e.classList.remove('drop','over'));main();const h=hit(x,y);if(!h)return;if(h.bad)return no(h.bad);act(()=>G.attack(p,m,h.t))}}}
 async function tapBack(p,b){if(p.i!==V&&!b.face)return;if(busy||p.i!==V||!G.canBack(p,b))return info(b.c);if(await dlg(big(b.c),[['発動する'],['とじる','s']])===0)act(()=>G.magic(p,b))}
 async function tapMon(p,m){if(p.i!==V)return m.face&&info(m.c);if(busy)return info(m.c);const b=[],f=[];
  if(G.canAttack(p,m)){b.push(['攻撃する']);f.push('a')}if(G.canTurn(p,m)){b.push([m.face?(m.pos==='atk'?'守備表示にする':'攻撃表示にする'):'反転召喚する','s']);f.push('t')}
