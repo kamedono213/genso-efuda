@@ -2,8 +2,8 @@
 const START=8000,SLOTS=5,HAND_MAX=6;
 class Over extends Error{}
 class Game{
- constructor(cards,ui,ai,rnd=Math.random){this.C=cards;this.ui=ui;this.ai=ai;this.rnd=rnd;this.uid=1;this.turn=0;this.active=0;this.winner=null;
-  this.P=[0,1].map(i=>({i,lp:START,deck:this.shuffle(cards.flatMap(c=>Array.from({length:c.n},()=>({c,u:this.uid++})))),hand:[],mon:Array(SLOTS).fill(null),back:Array(SLOTS).fill(null),grave:[],returns:[],summoned:false,magic:0,stop:false,nodir:false,traps:0}))}
+ constructor(cards,ui,ai,rnd=Math.random,decks){this.C=cards;this.ui=ui;this.ai=ai;this.rnd=rnd;this.uid=1;this.turn=0;this.active=0;this.winner=null;
+  this.P=[0,1].map(i=>({i,lp:START,deck:this.shuffle((decks?.[i]||cards).flatMap(c=>Array.from({length:c.n},()=>({c,u:this.uid++})))),hand:[],mon:Array(SLOTS).fill(null),back:Array(SLOTS).fill(null),grave:[],returns:[],summoned:false,magic:0,stop:false,nodir:false,traps:0}))}
  shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(this.rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
  foe(p){return this.P[1-p.i]}
  mons(p){return p.mon.filter(Boolean)}
@@ -14,7 +14,9 @@ class Game{
  ctrl(m){return this.P.find(p=>p.mon.includes(m))}
  async say(t){await this.ui.say(t)}
  async pick(p,title,opts,ai){if(!opts.length)return null;const i=this.human(p)?await this.ui.pick(title,opts,p.i):ai();return opts[i]??null}
- async yes(p,title,card,ai=()=>true){return this.human(p)?await this.ui.yes(title,card,p.i):ai()}
+ async yes(p,title,card,ai=()=>true){return this.human(p)?await this.ui.yes(title,card,p.i):ai()&&!this.slip(p)}
+ // うっかり(弱いCPUほど多い)
+ slip(p){const m=this.ai.miss||0;return m>0&&this.rnd()<m}
  human(p){return !this.ui.auto&&p.i===0}
  name(p){return p.i===0?'あなた':'相手'}
  async damage(p,n){if(n<=0)return;p.lp=Math.max(0,p.lp-n);await this.ui.hit(p.i,-n);if(p.lp<=0)this.end(1-p.i)}
@@ -139,29 +141,30 @@ class Game{
    if(m.until&&this.turn>=m.until){this.leave(q,m);this.toGrave(m);await this.say(`${m.c.name}は墓地へ戻った`);continue}
    if(m.backAt&&this.turn>=m.backAt){const o=this.P[m.back];q.mon[q.mon.indexOf(m)]=null;m.backAt=0;m.back=undefined;const i=o.mon.indexOf(null);if(i>=0)o.mon[i]=m;else{this.toGrave(m);for(const r of this.P)r.back.forEach((b,j)=>{if(b&&b.eq===m.u){r.back[j]=null;r.grave.push({c:b.c,u:b.u})}})}await this.say(`${m.c.name}は元の場所へ帰った`)}}
   while(p.hand.length>HAND_MAX){const h=await this.pick(p,`手札は${HAND_MAX}枚まで。捨てるカードを選ぶ`,[...p.hand],()=>this.ai.worst(this,p));p.hand.splice(p.hand.indexOf(h),1);p.grave.push(h)}}
- async run(human){try{for(const p of this.P)this.draw(p,5);await this.ui.draw();let i=this.rnd()<.5?0:1;for(;;){const p=this.P[i];await this.begin(p);if(this.human(p))await human(this,p);else await this.ai.play(this,p);await this.finish(p);i=1-i}}catch(e){if(!(e instanceof Over))throw e}await this.ui.over(this.winner);return this.winner}
+ async run(human){try{for(const p of this.P)this.draw(p,5);await this.ui.draw();let i=this.first??(this.rnd()<.5?0:1);await this.ui.toss?.(i);for(;;){const p=this.P[i];await this.begin(p);if(this.human(p))await human(this,p);else await this.ai.play(this,p);await this.finish(p);i=1-i}}catch(e){if(!(e instanceof Over))throw e}await this.ui.over(this.winner);return this.winner}
 }
 const AI={
  val(h){return h.c.t==='モンスター'?h.c.p-(h.c.s*300):h.c.t==='魔法'?1700:1400},
  worst(g,p){return p.hand.indexOf(p.hand.reduce((a,b)=>AI.val(b)<AI.val(a)?b:a))},
  best(g,p,a){return a.indexOf(a.reduce((x,y)=>AI.val(y)>AI.val(x)?y:x))},
  async play(g,p){const f=g.foe(p),max=o=>Math.max(0,...o.map(m=>g.atk(m)));
-  const cast=async id=>{const h=p.hand.find(x=>x.c.id===id);if(h&&g.canMagic(p,h.c)){await g.magic(p,h);return true}return false},all=async id=>{while(await cast(id));};
+  const cast=async id=>{const h=p.hand.find(x=>x.c.id===id);if(h&&g.canMagic(p,h.c)&&!g.slip(p)){await g.magic(p,h);return true}return false},all=async id=>{while(await cast(id));};
   if(g.mons(f).filter(m=>m.face&&g.atk(m)<=1700).length>=g.mons(p).filter(m=>m.face&&g.atk(m)<=1700).length+2)await cast('tenchi');
   await all('nihodoki');if(p.lp<f.lp||p.hand.length<4)await cast('sho');if(p.lp>1800)await cast('hako');await cast('hana');await cast('tegami');if(f.back.filter(Boolean).length>p.back.filter(Boolean).length+1)await cast('hinoame');await cast('rakuseki');if(!g.mons(p).length||p.hand.some(h=>h.c.s>0))await cast('hyakki');if(max(g.mons(f).filter(m=>m.face))>=1900)await cast('mayoi');
   await cast('shima');
   // 召喚
   const weak=n=>g.mons(p).sort((a,b)=>g.atk(a)-g.atk(b)).slice(0,n);
   const opt=p.hand.filter(h=>g.canSummon(p,h)).filter(h=>!h.c.s||weak(g.need(p,h.c)).every(m=>g.atk(m)<h.c.p-300)).sort((a,b)=>b.c.p-a.c.p);
+  if(opt.length>1&&g.slip(p))opt.push(opt.shift());
   if(opt.length){const fm=max(g.mons(f).filter(m=>m.face));let h=opt[0];
    if(!h.c.s&&h.c.p<fm){const d=[...opt].filter(x=>!x.c.s).sort((a,b)=>b.c.g-a.c.g)[0];await g.summon(p,d,d.c.id==='miko'||d.c.id==='tengu',[])}
    else await g.summon(p,h,true,weak(g.need(p,h.c)))}
   if(max(g.mons(f))>=max(g.mons(p))&&max(g.mons(f))>1500)await cast('funka');
   await cast('ihin');await cast('yari');if(g.mons(p).length>1)await cast('haijo');
-  for(const h of [...p.hand])if(g.canSet(p,h))await g.set(p,h);
+  for(const h of [...p.hand])if(g.canSet(p,h)&&!g.slip(p))await g.set(p,h);
   const fm=max(g.mons(f).filter(m=>m.face&&m.pos==='atk'));
   for(const m of g.mons(p))if(g.canTurn(p,m)){const a=g.atk(m),good=g.turn>1&&(!g.mons(f).length||g.targets(p).some(t=>a>(t.face?(t.pos==='atk'?g.atk(t):g.def(t)):1500)));const want=good||a>=fm?'atk':'def';if(m.face?m.pos!==want:want==='atk')await g.flip(p,m)}
   for(const m of g.mons(p).sort((a,b)=>g.atk(b)-g.atk(a)))while(g.ctrl(m)===p&&g.canAttack(p,m)){const ts=g.targets(p);if(!ts.length){await g.attack(p,m,null);continue}
-   const a=g.atk(m)+(m.c.id==='shishi'?300:0),win=ts.filter(t=>a>(t.face?(t.pos==='atk'?g.atk(t):g.def(t)):1500)).sort((x,y)=>g.atk(y)-g.atk(x));if(!win.length)break;await g.attack(p,m,win[0])}}
+   const a=g.atk(m)+(m.c.id==='shishi'?300:0),win=ts.filter(t=>a>(t.face?(t.pos==='atk'?g.atk(t):g.def(t)):1500)).sort((x,y)=>g.atk(y)-g.atk(x));if(!win.length||g.slip(p))break;await g.attack(p,m,win[0])}}
 };
 if(typeof module!=='undefined')module.exports={Game,AI};
