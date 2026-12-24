@@ -19,7 +19,7 @@ async function hostGame(opt,link,say,offs){const tag=opt.game;let dead=false,sen
  const ev=(k,a)=>{const s=snap(g);if(k==='draw'&&s===sent)return;say({k,a:ser(a),s:s===sent?undefined:s});sent=s};
  const from=(f)=>new Promise((res,rej)=>f(v=>v instanceof Over?rej(v):res(v)));
  const remote=async(k,a)=>{const id=++q;ev(k,[id,...a]);phase(THINK);const v=await from(r=>ask.set(id,r));ask.delete(id);if(dead)throw new Over();return v};
- g.ui={auto:false};for(const k of['draw','say','hit','show','fight','clash','reveal','turn','toss','tide','fuse','rally','gift'])g.ui[k]=async(...a)=>{if(dead)throw new Over();ev(k,a);const r=await ui[k](...a.map(loc));if(dead)throw new Over();return r};
+ g.ui={auto:false};for(const k of['draw','say','hit','show','fight','clash','reveal','turn','toss','tide','fuse','rally'])g.ui[k]=async(...a)=>{if(dead)throw new Over();ev(k,a);const r=await ui[k](...a.map(loc));if(dead)throw new Over();return r};
  g.ui.yes=async(t,c,i)=>{if(dead)throw new Over();if(i!==V)return!!await remote('yes',[t,c]);ev('think',[]);const r=await ui.yes(loc(t),c,i);if(dead)throw new Over();return r};
  g.ui.pick=async(t,o,i)=>{if(dead)throw new Over();if(i!==V){const r=await remote('pick',[t,o]);return Number.isInteger(r)&&o[r]?r:0}ev('think',[]);const r=await ui.pick(loc(t),o.map(x=>x.no?{...x,no:loc(x.no)}:x),i);if(dead)throw new Over();return r};
  g.ui.over=async w=>{if(!link.dead)say({k:'over',a:[w],s:snap(g)});return ui.over(w)};
