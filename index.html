@@ -221,9 +221,19 @@ button{background:none;border:solid transparent;border-width:12px;border-image:u
 .rs.kk{background:#141c52cc;border-color:#a8c4ff}.rf.kk{background:#141c52;border-color:#a8c4ff}.rf.kk .z{position:relative;overflow:visible;background:#2a3a9a;margin:6px 26px}.rf.kk .z u{width:18px;height:18px;margin:-9px}.rf.kk b:not(.zk){color:#cfdcff}.rf.kk .m0{display:flex;gap:6px;flex-direction:column;align-items:center;font-size:15px;color:#dfe8ff}.rf.kk .m0 span{display:flex;gap:6px}
 .seal svg{width:76px;height:76px;overflow:visible}.seal .st{fill:#77809a;stroke:#d8deee;stroke-width:3}.seal .mk{fill:#4c5674;stroke:#a8c4ff;stroke-width:2}.seal .cr{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:90;stroke-dashoffset:90;filter:drop-shadow(0 0 4px #9fc0ff)}.seal.on .cr{stroke-dashoffset:0;transition:stroke-dashoffset .26s}.bit i{position:absolute;left:28px;top:28px;width:20px;height:16px;background:#8a93ac;clip-path:polygon(20% 0,100% 25%,75% 100%,0 70%)}
 @media(prefers-reduced-motion:reduce){.un u{animation-play-state:paused}.hr>b,.cap{animation:none!important}}
-</style><link rel=stylesheet href=parts.css?v=42>
+/* 効果の演出(koka.js) */
+.ke{position:fixed;left:0;top:0;z-index:23;pointer-events:none;will-change:transform,opacity}
+.kl{width:96px;height:96px;margin:-48px}.kl .sp{position:absolute;left:0;top:0;width:96px;height:96px}.kl i:first-child{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(closest-side,#fff 0,var(--c) 45%,transparent);opacity:.75}
+.kb{width:46px;height:20px;margin:-10px -23px;border-radius:12px 20px 20px 12px;background:radial-gradient(ellipse at 72% 50%,#fff 0 18%,var(--c) 45%,transparent 72%)}
+.kr{border-radius:50%;border:4px solid var(--c);box-shadow:0 0 0 2px #fff8 inset}
+.kc{width:64px;height:92px;margin:-46px -32px}.kc>div{position:absolute;inset:0;display:flex}.kc .bk .cb{width:100%;height:100%}.kc .k{flex:1}.kc.gd>div{box-shadow:0 0 0 3px #ffd76a,0 0 14px #ffd76a}.kc.hd{z-index:24}
+.kc .k *,.ks .k *{animation:none!important}.ks{z-index:24;transform-origin:50% 50%}.ks>div{width:100%;height:100%;display:flex}.ks .k{flex:1;height:100%}.kg>div{animation:none!important}
+.ka{width:18px;height:22px;margin:-11px -9px;color:#7dffa0;font:900 26px/22px sans-serif;text-align:center;-webkit-text-stroke:2px #103a20;paint-order:stroke}.ka svg{width:100%;height:100%;stroke:#15171c;stroke-width:2}.ka.u svg{fill:#ffd860}.ka.d svg{fill:#8a5ad0}.ka.p svg{fill:#a04ad8}
+.kp{transform-origin:50% 100%;background:linear-gradient(90deg,transparent,var(--c),#fff,var(--c),transparent);z-index:12}
+.dk,.gv{display:inline-block}
+</style><link rel=stylesheet href=parts.css?v=43>
 <div id=bg></div><div id=app><div id=mat></div><i class='torch l'></i><i class='torch r'></i><div class=bar id=b1></div><div class="row b" id=r1></div><div class="row m" id=m1></div><div id=log><span></span><button id=end>ターン終了</button><button id=set class=s >設定</button></div><div class="row m" id=m0></div><div class="row b" id=r0></div><div class=bar id=b0></div><div id=hand></div></div>
 <div id=clash></div><div id=life><span></span><b></b></div><svg id=arrow><path /></svg><div id=fc></div><div id=toast></div><div class=ov id=peek></div><div class=ov id=dlg><div class=bx></div></div>
 <div class="ov on" id=title><button id=inst class=s hidden>📲 アプリとして入れる</button><h1><small></small><img src=ui/logo-relic.png alt=モンスターレリック></h1><i class='torch l'></i><i class='torch r'></i><div id=tsp></div><div class=tb><button id=start>はじめる</button><button class=s id=how>あそび方</button><button class=s id=set2>音の設定</button><button class=s id=upd style="grid-column:1/-1">🔄 こうしん</button></div></div>
 <div class=ov id=wait><div class=bx><div id=wk></div><h2>こうしん中…</h2></div></div>
-<script src=furi.js?v=42></script><script src=cards.js?v=42></script><script src=engine.js?v=42></script><script src=se.js?v=42></script><script src=parts.js?v=42></script><script src=rite.js?v=42></script><script src=ui.js?v=42></script><script src=net.js?v=42></script></html>
+<script src=furi.js?v=43></script><script src=cards.js?v=43></script><script src=engine.js?v=43></script><script src=se.js?v=43></script><script src=parts.js?v=43></script><script src=rite.js?v=43></script><script src=koka.js?v=43></script><script src=ui.js?v=43></script><script src=net.js?v=43></script></html>

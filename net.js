@@ -5,9 +5,9 @@ const isMon=v=>v&&v.pos!==undefined&&v.owner!==undefined;
 const ser=v=>v==null||typeof v!=='object'?v??null:Array.isArray(v)?v.map(ser):v.tx!==undefined?{$d:v.key||v.id}:isMon(v)?{$m:v.u}:v.no!==undefined?{no:v.no,el:v.el,b:v.b?ser(v.b):undefined}:{$c:v.c.id,u:v.u,face:v.face};
 const des=(v,reg)=>v==null||typeof v!=='object'?loc(v):Array.isArray(v)?v.map(x=>des(x,reg)):v.$d?BY[v.$d]:v.$m?reg.get(v.$m):v.$c?{c:BY[v.$c],u:v.u,face:v.face}:{no:loc(v.no),el:v.el,b:v.b?des(v.b,reg):undefined};
 const FLAGS=['lp','summoned','magic','stop','nodir','traps','fought','main2','more','calls','gone','ren','syu','kak','hyo','kyo','wall','shin','gaku','maku','unmei','omoi','yomi','dai'];
-function snap(g){const L=a=>a.map(h=>h.c.id+'.'+h.u).join(),F=a=>a.map(m=>m&&{...m,c:m.c.key||m.c.id,un:m.un?.map(x=>({...x,c:x.c.key||x.c.id}))});return JSON.stringify({t:g.turn,a:g.active,P:g.P.map(p=>({o:p.did,f:FLAGS.map(k=>p[k]??0),d:L(p.deck),e:L(p.ex),h:L(p.hand),g:L(p.grave),m:F(p.mon),b:F(p.back)}))})}
+function snap(g){const L=a=>a.map(h=>h.c.id+'.'+h.u).join(),F=a=>a.map(m=>m&&{...m,c:m.c.key||m.c.id,un:m.un?.map(x=>({...x,c:x.c.key||x.c.id}))});return JSON.stringify({t:g.turn,a:g.active,x:g.moto?.()||0,P:g.P.map(p=>({o:p.did,f:FLAGS.map(k=>p[k]??0),d:L(p.deck),e:L(p.ex),h:L(p.hand),g:L(p.grave),m:F(p.mon),b:F(p.back)}))})}
 function apply(g,s,reg){const o=JSON.parse(s),L=t=>t?t.split(',').map(x=>{const i=x.lastIndexOf('.');return{c:BY[x.slice(0,i)],u:+x.slice(i+1)}}):[],F=a=>a.map(m=>{if(!m)return null;const x=reg.get(m.u)||{};for(const k in x)if(!(k in m))delete x[k];Object.assign(x,m,{c:BY[m.c]});if(m.un)x.un=m.un.map(y=>({...y,c:BY[y.c]}));reg.set(m.u,x);return x});
- g.turn=o.t;g.active=o.a;o.P.forEach((q,i)=>{const p=g.P[i];FLAGS.forEach((k,j)=>p[k]=q.f[j]);p.did=q.o;p.deck=L(q.d);p.ex=L(q.e);p.hand=L(q.h);p.grave=L(q.g);p.mon=F(q.m);p.back=F(q.b)})}
+ g.turn=o.t;g.active=o.a;g.src=o.x||null;o.P.forEach((q,i)=>{const p=g.P[i];FLAGS.forEach((k,j)=>p[k]=q.f[j]);p.did=q.o;p.deck=L(q.d);p.ex=L(q.e);p.hand=L(q.h);p.grave=L(q.g);p.mon=F(q.m);p.back=F(q.b)})}
 const THINK='相手が考えています';
 // opt は go と同じ形+ link(通信路)・host・game(何試合目)・foe.deck。終わると go と同じ {win,quit,again,st}
 async function goNet(opt){const{link,host}=opt;setup(opt,host?0:1);const say=m=>link.send({...m,n:opt.game});let off;
