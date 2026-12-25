@@ -3,7 +3,7 @@
 - 1弾の主なモンスター、4弾の「疾風トカゲ」(風のつばさを足した)、5弾の「溶岩の大将」(かぶとと旗を足した)と、3弾の「大海獣」のもとの絵(色を変えて角と波を足した): 【無料版】ドット絵モンスター素材集vol.01 / Mokemo Factory https://booth.pm/ja/items/5532637
   - 色ちがい・大きさ・背びれや羽などを加工。1枚の表(sprites.png)に組んだ物だけを使用
   - **二次配布禁止の素材です。このページの画像を取り出して配ることはしないでください**
-- 1弾の一部と2弾からあとのモンスター、魔法・罠の絵、技の絵の多く: Dungeon Crawl Stone Soup tiles (CC0) https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental
+- 1弾の一部と2弾からあとのモンスター、魔法・罠の絵、技の絵の多く: Dungeon Crawl Stone Soup tiles (CC0) https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental。カードに使わなかった絵の多くは、遺跡の宝物(takara.png)に使用
   - 一部は色や形を加工
 - 着せかえの体・服・武器・小物(wear.png)と、対戦相手の服: Dungeon Crawl Stone Soup tiles (CC0) の player の絵を1枚に組んだ物
 - 九灯妖狐: 上の Mokemo Factory の素材集 vol.01 の4番の狐を土台にして、1点ずつ打ち直した物
