@@ -11,8 +11,8 @@ const SE=(()=>{let ctx=null;const buf={},V='?v=7',on={se:get('ge_se'),bgm:get('g
  // シュルルルル(細かい音を並べて、へる時は下がり・ふえる時は上がる)→ピコン!
  function roll(sec,up){const n=Math.round(sec/.034);for(let i=0;i<n;i++){const k=i/n,f=up?700*Math.pow(2.2,k):1500*Math.pow(.45,k);tone(f*(i%2?1.12:1),.03,'square',.035,i*.034);if(i%2===0)tone(f*2.02,.022,'triangle',.03,i*.034)}
   tone(1319,.09,'triangle',.2,sec+.02);tone(1976,.4,'triangle',.22,sec+.1);tone(3952,.25,'sine',.05,sec+.1)}
- const bgm=new Audio();bgm.loop=true;bgm.volume=vol.bgm*.6;let want='';
- function music(n){want=n;if(!n||!on.bgm||!vol.bgm){bgm.pause();return}const u=`audio/${n}.mp3`;if(!bgm.src.endsWith(u))bgm.src=u;bgm.play().catch(()=>{})}
+ const bgm=new Audio();bgm.loop=true;bgm.volume=vol.bgm*.6;let want='',wr=1;
+ function music(n,r){if(r||n!==want)wr=r||1;want=n;if(!n||!on.bgm||!vol.bgm){bgm.pause();return}const u=`audio/${n}.mp3`;if(!bgm.src.endsWith(u))bgm.src=u;bgm.preservesPitch=bgm.webkitPreservesPitch=false;bgm.defaultPlaybackRate=bgm.playbackRate=wr;bgm.play().catch(()=>{})}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(want)music(want)});
  const P={heal:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'sine',.1,i*.06)),spell:()=>clip('select',.65),through:()=>clip('through',.6),break:()=>clip('break',.65),tap:()=>tone(560,.045,'triangle',.09),summon:()=>clip('seisei',.7),big:()=>clip('legend',.75),magic:()=>clip('select',.65),trap:()=>{tone(260,.16,'sawtooth',.11);clip('through',.6)},attack:()=>clip('attack',.65),direct:()=>clip('doss',.8),damage:()=>clip('damege',.6),destroy:()=>clip('death',.55),smash:()=>clip('break',.65),draw:()=>clip('drow',.6),shuffle:()=>clip('shuffle',.6),coin:()=>clip('coin',.6),win:()=>clip('win',.75),
   drum:()=>{tone(120,.22,'sine',.3,0,55);tone(210,.05,'triangle',.12)},bone:()=>[0,.05,.09,.15].forEach((a,i)=>tone([1250,980,1420,860][i],.035,'square',.05,a)),bell:()=>{tone(660,1,'sine',.14);tone(1330,.7,'sine',.07);tone(1985,.4,'triangle',.03)},moan:()=>{tone(300,.7,'sine',.12,0,150);tone(306,.7,'triangle',.06,.03,146)},
