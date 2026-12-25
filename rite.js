@@ -1,21 +1,24 @@
 // 召喚の演出。生贄1は共通(属性で色と粒が変わる)、生贄2と錬成は1枚ずつ別の場面(無いと tools/rite.js が落ちる)。よこ180の小さい画面にドットで描いて、大きくうつす。
 // 場面を足す時は SCENE[カードのid]={len:秒,se:[[秒,音]],draw(g,t,k)} を書くだけ。k に道具(絵・粒・地面)が入っている。1.5秒まで。画面をさわると終わる
 const RITE=(()=>{
- const W=180,img=(s)=>{const i=new Image();i.src=s;return i};const PIC={},need=c=>[sheet(c)[0],...c.hr?[`images/${c.hr===1?'haryu':c.hr}.png`]:[],...c.sq?[sheet(BY.kuma)[0]]:[]],load=c=>need(c).map(s=>PIC[s]??=img(s));
+ const W=180,img=(s)=>{const i=new Image();i.src=s;return i};const PIC={},need=c=>[sheet(c)[0],...c.hr?[`images/${c.hr===1?'haryu-dot.png':c.hr+'.png'}`]:[],...c.sq?[sheet(BY.kuma)[0]]:[],...c.ak?[sheet(BY.hoshiko)[0]]:[],...c.id==='gyoukou'?[sheet(BY.tateita)[0]]:[]],load=c=>need(c).map(s=>PIC[s]??=img(s));
  const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),seg=(t,a,b)=>cl((t-a)/(b-a)),out=x=>1-(1-x)**3,back=x=>1+2.7*(x-1)**3+1.7*(x-1)**2,rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
  const off=document.createElement('canvas'),og=off.getContext('2d');off.width=off.height=160;
  // モンスターを1色にそめた絵(col='',a=0 なら元の絵)
  function mon(g,c,x,y,s,col,a,flip){og.clearRect(0,0,160,160);og.globalCompositeOperation='source-over';og.imageSmoothingEnabled=false;og.drawImage(PIC[sheet(c)[0]],c.sp%NSP*96,(c.sp/NSP|0)*96,96,96,0,0,s,s);if(col&&a){og.globalCompositeOperation='source-atop';og.globalAlpha=a;og.fillStyle=col;og.fillRect(0,0,160,160);og.globalAlpha=1}
   g.save();g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);g.drawImage(off,0,0,s,s,-s/2,-s,s,s);g.restore()}
  // 溶岩覇竜: 翼・体・光を別々に。open=翼の開き(0〜1)
- function haryu(g,x,y,open,col,a,glow){const N=144,L=(i,sx,ax)=>{g.save();g.translate(Math.round(x)+ax,Math.round(y));g.scale(sx,1);g.drawImage(off,0,0,N,N,-72-ax,-N,N,N);g.restore()},part=(i,f)=>{og.clearRect(0,0,160,160);og.globalCompositeOperation='source-over';og.drawImage(PIC['images/haryu.png'],i*N,0,N,N,0,0,N,N);if(col&&a){og.globalCompositeOperation='source-atop';og.globalAlpha=a;og.fillStyle=col;og.fillRect(0,0,160,160);og.globalAlpha=1}f()};
-  part(1,()=>L(1,open,14));part(2,()=>L(2,open,-2));part(3,()=>L(3,1,0));if(glow){g.globalAlpha=glow;g.globalCompositeOperation='lighter';part(4,()=>L(4,1,0));g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
+ function haryu(g,x,y,open,col,a,glow){const N=144,L=(i,sx,ax)=>{g.save();g.translate(Math.round(x)+ax,Math.round(y));g.scale(sx,1);g.drawImage(off,0,0,N,N,-72-ax,-N,N,N);g.restore()},part=(i,f)=>{og.clearRect(0,0,160,160);og.globalCompositeOperation='source-over';og.drawImage(PIC['images/haryu-dot.png'],i*N,0,N,N,0,0,N,N);if(col&&a){og.globalCompositeOperation='source-atop';og.globalAlpha=a;og.fillStyle=col;og.fillRect(0,0,160,160);og.globalAlpha=1}f()};
+  part(1,()=>L(1,open,8));part(2,()=>L(2,1,0));part(3,()=>L(3,1,0));if(glow){g.globalAlpha=glow;g.globalCompositeOperation='lighter';part(4,()=>L(4,1,0));g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
  // 天輪機神: 輪(回る)・刃(open=開き)・体・光
  function tenrin(g,x,y,k){const N=144,S=k.s||1,L=(i,f)=>{og.clearRect(0,0,160,160);og.globalCompositeOperation='source-over';og.globalAlpha=1;og.drawImage(PIC['images/tenrin.png'],i*N,0,N,N,0,0,N,N);if(k.a&&i<4){og.globalCompositeOperation='source-atop';og.globalAlpha=k.a;og.fillStyle=k.col||'#fff';og.fillRect(0,0,160,160);og.globalAlpha=1}g.save();g.translate(Math.round(x),Math.round(y-82*S));g.scale(S,S);f();g.drawImage(off,0,0,N,N,-77,-62,N,N);g.restore()};
   if(k.wheel)L(1,()=>{g.scale(k.wheel,k.wheel);g.rotate(k.rot||0)});if(k.blade)L(2,()=>g.scale(k.blade,k.blade));if(k.body!==0)L(3,()=>{});if(k.glow){g.globalCompositeOperation='lighter';g.globalAlpha=k.glow;L(4,()=>{});g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
  // 紅月骸竜: 月・翼(open)・骨の体・たましいの火
  function kougetsu(g,x,y,k){const N=144,L=(i,sx,sy,ax,ay)=>{if(sx<=0)return;og.clearRect(0,0,160,160);og.globalCompositeOperation='source-over';og.globalAlpha=1;og.drawImage(PIC['images/kougetsu.png'],i*N,0,N,N,0,0,N,N);if(k.a&&i<4){og.globalCompositeOperation='source-atop';og.globalAlpha=k.a;og.fillStyle=k.col||'#fff';og.fillRect(0,0,160,160);og.globalAlpha=1}g.save();g.translate(Math.round(x)+ax-72,Math.round(y)+ay-N);g.scale(sx,sy);g.drawImage(off,0,0,N,N,-ax,-ay,N,N);g.restore()};
   if(k.moon)L(1,k.moon,k.moon,80,72);if(k.wing)L(2,k.wing,1,80,75);if(k.body)L(3,1,1,72,144);if(k.glow){g.globalCompositeOperation='lighter';g.globalAlpha=k.glow;L(4,1,1,72,144);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
+ // 限定の看板: 5コマの絵(全体・奥・手前・体・光)を部品ごとに。k.back / k.front=[よこ,たて,回し,軸x,軸y]
+ function hero(g,id,x,y,k={}){const N=144,L=(i,q)=>{const[sx=1,sy=1,r=0,ax=72,ay=144]=q||[];if(sx<=0||sy<=0)return;og.clearRect(0,0,160,160);og.globalCompositeOperation='source-over';og.globalAlpha=1;og.drawImage(PIC[`images/${id}.png`],i*N,0,N,N,0,0,N,N);if(k.a&&i<4){og.globalCompositeOperation='source-atop';og.globalAlpha=k.a;og.fillStyle=k.col||'#fff';og.fillRect(0,0,160,160);og.globalAlpha=1}g.save();g.translate(Math.round(x)+ax-72,Math.round(y)+ay-N);g.rotate(r);g.scale(sx,sy);g.drawImage(off,0,0,N,N,-ax,-ay,N,N);g.restore()};
+  if(k.back!==0)L(1,k.back);if(k.front!==0)L(2,k.front);if(k.body!==0)L(3,k.body);if(k.glow){g.globalCompositeOperation='lighter';g.globalAlpha=k.glow;L(4);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
  const px=(g,x,y,s,c)=>{g.fillStyle=c;g.fillRect(Math.round(x-s/2),Math.round(y-s/2),s,s)};
  const LAVA=['#fffad0','#ffde70','#ffb040','#ff7e28','#e8541c','#b03012','#5a1408'];
  // 場面の部品
@@ -38,6 +41,18 @@ const RITE=(()=>{
   const m=out(seg(t,0,.5));for(let j=0;j<3;j++)for(const s of[-1,1]){const z=34+j*16,x=90+s*(26+j*34)+s*(1-m)*70;mon(g,BY[who],x,Y+4+j*15-(t<.5?Math.abs(Math.sin(t*24+j))*5:0),z,j<2?'#3a1210':'#1c080a',.9-j*.05,s>0)}
   for(const s of[-1,1]){const x=90+s*70,h=150*up;if(h<1)continue;g.fillStyle='#6a4424';g.fillRect(x-2,Y+18-h,4,h);g.fillStyle=ZC[c.a][1];for(let i=0;i<9;i++){const w=Math.sin(t*11+i*.7)*3;g.fillRect(x-s*(4+i*4)-(s>0?4:0),Y+22-h+w,4,34-i)}g.fillStyle='#ffe28a';g.fillRect(x-4,Y+14-h,8,6)}
   if(t>.5)fin(g,t,k,Y);const f=t-.55;if(f>0&&f<.14){g.fillStyle=`rgba(255,236,170,${.7*(1-f/.14)})`;g.fillRect(0,0,W,H)}},shake:t=>t<.5&&(t*7.7%1)<.25?2:shake?.(t)||0});
+ // 覚醒のはじまり: 星空の遺跡に、石になった姿が立っている → 光の玉が2つ入る → ひびが広がる → 石がくだける → fin(1体ずつ)
+ const star=(g,x,y,r,col,a=0)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=col;g.beginPath();for(let i=0;i<8;i++){const q=i*.7854,s=i%2?r*.34:r;g.lineTo(Math.cos(q)*s,Math.sin(q)*s)}g.fill();g.restore()};
+ const body=(g,c,x,y,s,col,a)=>c.hr?hero(g,c.hr,x,y,{col,a}):mon(g,c,x,y,s,col,a);
+ const kak=(len,se,fin,shake)=>({len,se:[[.02,'magic'],[.2,'crack'],[.5,'shatter'],...se],draw(g,t,k){const{H,c}=k,z=ZC[c.a],Y=ground(g,H,'#050820','#26347a','#1a2044','#8fa8ff'),B=.52;
+  for(let i=0;i<40;i++){const f=.4+.6*Math.abs(Math.sin(t*6+i));g.globalAlpha=f;px(g,rnd(i)*W,rnd(i+50)*(Y-20),i%7?1.5:3,'#fff')}g.globalAlpha=1;
+  for(const x of[6,152]){g.fillStyle='#454d74';g.fillRect(x,Y-120+x/3,22,124-x/3);g.fillStyle='#6a749e';g.fillRect(x+2,Y-120+x/3,6,124-x/3);g.fillStyle='#2e3554';for(let j=0;j<5;j++)g.fillRect(x,Y-96+j*24,22,2)}
+  g.fillStyle='#59628a';g.fillRect(40,Y+6,100,10);g.fillStyle='#39406a';g.fillRect(32,Y+16,116,12);g.fillStyle='#a8b4e0';g.fillRect(40,Y+6,100,2);
+  if(t<B){body(g,c,90,Y+8,140,'#7d859e',.86);for(let j=0;j<2;j++){const u=cl(t/.2);if(u<1){const x=90+(j?1:-1)*92*(1-u),y=Y-60-Math.sin(u*3.14)*46;star(g,x,y,13,z[1],t*9);star(g,x,y,7,'#fff',t*9)}}
+   const q=seg(t,.18,.48);if(q>0){g.fillStyle=`rgba(255,255,255,${.28*q})`;g.beginPath();g.arc(90,Y-60,64*q,0,7);g.fill();for(let i=0;i<9;i++){const a=i*.7+.3,r=70*q;g.save();g.shadowColor=z[1];g.shadowBlur=6;bolt(g,90,Y-62,90+Math.cos(a)*r,Y-62+Math.sin(a)*r,i+3,'#fff',2.5);g.restore()}}}
+  else{for(let i=0;i<12;i++){const a=i*.5236+t*.5,w=150*(1-seg(t,B+.3,len));g.fillStyle=z[1]+'38';g.beginPath();g.moveTo(90,Y-62);g.lineTo(90+Math.cos(a)*(90+w),Y-62+Math.sin(a)*(90+w));g.lineTo(90+Math.cos(a+.2)*(90+w),Y-62+Math.sin(a+.2)*(90+w));g.fill()}
+   fin(g,t,k,Y+8);const e=t-B;if(e<.6)for(let i=0;i<40;i++){const a=rnd(i)*6.3,v=60+rnd(i+4)*260,s=5+rnd(i+8)*11;g.save();g.translate(90+Math.cos(a)*e*v,Y-60+Math.sin(a)*e*v+e*e*330);g.rotate(e*9*(i%2?1:-1));g.fillStyle=['#8a93ac','#646c88','#b4bccf'][i%3];g.fillRect(-s/2,-s/3,s,s*.66);g.restore()}
+   if(e<.16){g.fillStyle=`rgba(255,255,255,${.9*(1-e/.16)})`;g.fillRect(0,0,W,H)}}},shake:t=>t>.5&&t<.66?6:t>.3&&t<.5?1.5:shake?.(t)||0});
  // 歯車を1つかく
  const cog=(g,x,y,r,a,c1,c2)=>{if(r<=0)return;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c1;for(let i=0;i<10;i++){g.rotate(.6283);g.fillRect(-r*.16,-r,r*.32,r*.4)}g.beginPath();g.arc(0,0,r*.78,0,7);g.fill();g.fillStyle=c2;g.beginPath();g.arc(0,0,r*.52,0,7);g.fill();g.fillStyle=c1;g.fillRect(-r*.55,-r*.09,r*1.1,r*.18);g.fillRect(-r*.09,-r*.55,r*.18,r*1.1);g.restore()};
  // 生贄1: 生贄の光の粒 → 魔法陣 → 属性の色の柱から出てくる(共通・0.75秒)
@@ -50,6 +65,42 @@ const RITE=(()=>{
    if(c.a==='火')px(g,x+Math.sin(a*14+i)*5,y,5-a*5,LAVA[i%4]);else if(c.a==='水')ring(g,x,y,2+v*4,2+v*4,z[i%2],1.5);else if(c.a==='地')px(g,x,Y+10-Math.sin(cl(a/.55)*3.14)*(30+v*80),5+v*4,['#8a5a30','#c89a60','#5a3818'][i%3]);
    else if(c.a==='風'){const b=a*12+i;g.fillStyle=z[i%2];g.fillRect(90+Math.cos(b)*(40+v*40)|0,y|0,14,2)}else if(c.a==='光'){g.fillStyle=z[i%2];const s=4+v*5;g.fillRect(x-s,y,s*2,1.5);g.fillRect(x,y-s,1.5,s*2)}else{g.globalAlpha=.75;px(g,x+Math.sin(a*8+i)*14,y,9-a*7,i%2?'#5a1c9c':'#1c0834');g.globalAlpha=1}}},shake:t=>t>.26&&t<.38?2:0};
  const SCENE={
+  // 鎧炎竜: 赤く焼けた体に、鎧の板が左右から3枚はまって、背中の炎が開く
+  gaien:{len:1.5,se:[[0,'quake'],[.42,'attack'],[.6,'attack'],[.78,'smash'],[1.02,'breath'],[1.12,'roar']],draw(g,t,{H}){const Y=ground(g,H,'#140406','#7a2208','#1c0a08','#ff8a2a'),hot=1-seg(t,.86,1.08),w=back(seg(t,1,1.2)),up=out(seg(t,.06,.4));
+   for(let i=0;i<60;i++){const q=(rnd(i)+t*(.7+rnd(i+5)))%1;px(g,rnd(i+9)*W,Y+10-q*190,5-q*4,LAVA[(q*6|0)])}
+   if(w>0)for(let i=0;i<70;i++){const a=3.5+rnd(i)*2.4,r=(40+rnd(i+4)*90)*w;px(g,84+Math.cos(a)*r,Y-50+Math.sin(a)*r,8*(1-r/150)+1,LAVA[(r/24|0)%6])}
+   hero(g,'gaien',90,Y+10+(1-up)*150,{back:[w,w,0,80,80],front:[w,w,0,86,84],a:.92*hot,col:'#ff5a14',glow:seg(t,1.1,1.2)*(.6+.4*Math.abs(Math.sin(t*10)))});
+   [[.42,-1,-68],[.6,1,-50],[.78,-1,-30]].forEach(([s,d,y],i)=>{const u=seg(t,s-.2,s);if(u>0&&u<1){g.save();g.translate(90+d*(1-u*u)*130,Y+y);g.rotate(d*(1-u)*2);g.fillStyle='#4a5a72';g.fillRect(-26,-13,52,26);g.fillStyle='#a8bcd8';g.fillRect(-23,-10,46,9);g.fillStyle='#ffd76a';g.fillRect(-26,9,52,4);g.restore()}const e=t-s;if(e>0&&e<.22)for(let j=0;j<26;j++){const a=rnd(j+i*30)*6.3,r=e*(180+rnd(j)*320);px(g,90+Math.cos(a)*r,Y+y+Math.sin(a)*r*.7,6-e*24,LAVA[j%4])}})},shake:t=>[.42,.6,.78].some(s=>t>s&&t<s+.09)?6:t>1.12&&t<1.3?4:0},
+  // 毒王蛇: 毒の沼に目が2つ光り、とぐろを巻きながらのび上がり、かんむりが光る
+  dokuouja:{len:1.5,se:[[0,'water'],[.3,'poison'],[.62,'poison'],[1.02,'bell'],[1.14,'breath']],draw(g,t,{H}){const Y=ground(g,H,'#0a0414','#3c1258','#1a0828','#b45aff'),u=out(seg(t,.42,.88)),fl=seg(t,1.1,1.16)*(1-seg(t,1.16,1.4));
+   for(let i=0;i<7;i++)ring(g,90,Y+18,((t*.8+i/7)%1)*110,((t*.8+i/7)%1)*26,'#b45aff',2);
+   for(let i=0;i<44;i++){const q=(rnd(i)+t*(.6+rnd(i+3)*.6))%1,x=rnd(i+7)*W,s=3+rnd(i+2)*8;ring(g,x+Math.sin(q*9+i)*5,Y+26-q*170,s*(1-q*.4),s*(1-q*.4),i%4?'#c77aff':'#8ff05a',2)}
+   if(t<.62)for(const s of[-1,1]){const o=seg(t,.1,.24)*(1-seg(t,.5,.62));g.fillStyle=`rgba(143,240,90,${o})`;g.beginPath();g.ellipse(90+s*24,Y-34,17,8*o,s*.35,0,7);g.fill();g.fillStyle=`rgba(20,4,30,${o})`;g.fillRect(88+s*24,Y-41,4,14)}
+   if(u>0){g.save();g.beginPath();g.rect(0,0,W,Y+16);g.clip();hero(g,'dokuouja',90+Math.sin(t*22)*(1-u)*16,Y+12+(1-u)*150,{back:[seg(t,.8,1.04)*.7+.3,1,0,66,86],a:.9*(1-seg(t,.84,1.06)),col:'#6a20a0',glow:seg(t,1.04,1.16)*(.5+.5*Math.abs(Math.sin(t*8)))});g.restore()}
+   const e=t-1.02;if(e>0&&e<.3)for(let i=0;i<30;i++){const a=i*.21,r=30+e*320;px(g,84+Math.cos(a)*r,Y-98+Math.sin(a)*r,5-e*12,i%2?'#ffd23a':'#8ff05a')}
+   if(fl>0){g.fillStyle=`rgba(180,90,255,${fl*.4})`;g.fillRect(0,0,W,H)}},shake:t=>t>.44&&t<.8?2:t>1.14&&t<1.28?5:0},
+  // 嵐鯨: いなずまの嵐の海から、水しぶきを上げてはね上がり、どぶんと着水する
+  rangei:{len:1.5,se:[[0,'wave'],[.2,'bolt'],[.46,'water'],[.98,'wave'],[1.04,'smash'],[1.14,'bolt']],draw(g,t,{H}){const Y=ground(g,H,'#050a18','#1c3c6a','#0a2a4c','#bfeaff'),u=seg(t,.44,1),jump=Math.sin(u*3.14)*66,in_=out(seg(t,.44,.66)),fl=[.2,.52,1.14].map(s=>t>s?Math.max(0,1-(t-s)*7):0);
+   for(let i=0;i<9;i++){g.fillStyle=i%2?'#28344e':'#38486a';g.beginPath();g.ellipse(i*23-4,Y-210+rnd(i)*22+Math.sin(t*3+i)*3,34,20,0,0,7);g.fill()}for(let i=0;i<60;i++){const q=(rnd(i)+t*2.6)%1;g.fillStyle='#9fd8ff70';g.fillRect((rnd(i+4)*220-q*40)|0,q*Y|0,1.5,11)}
+   fl.forEach((f,i)=>{if(f>0){bolt(g,[36,140,90][i],Y-200,[56,122,96][i],Y-(i===2?110:0),i+2,'#fff6b0',5*f+1);g.fillStyle=`rgba(220,240,255,${f*.45})`;g.fillRect(0,0,W,H)}});
+   if(u>0){g.save();g.beginPath();g.rect(0,0,W,Y+14);g.clip();g.translate(90,Y+10-jump);g.rotate(Math.cos(u*3.14)*-.42*(u<1?1:0));hero(g,'rangei',0,(1-in_)*150,{front:t>1?undefined:0,back:t>1?undefined:0,a:.5*(1-seg(t,.7,.9)),col:'#0a2a5c',glow:seg(t,1.12,1.18)*(.5+.5*Math.abs(Math.sin(t*12)))});g.restore()}
+   for(const s of[.44,1]){const e=t-s;if(e>0&&e<.46)for(let i=0;i<70;i++){const v=rnd(i+s*50),x=90+(rnd(i+3)-.5)*(60+e*420);px(g,x,Y+8-Math.sin(e/.46*3.14)*(40+v*110),7-e*11,['#fff','#bfeaff','#4fb4f0'][i%3])}}
+   for(let r=0;r<4;r++)for(let i=-1;i<9;i++){const x=i*24+((t*50*(r%2?1:-1))%24),y=Y+12+r*18+Math.sin(t*6+i+r)*3;g.fillStyle=['#7fd0f5','#3d95cf','#22649c','#143f6c'][r];g.beginPath();g.arc(x,y+10,14,3.14,6.28);g.fill()}},shake:t=>t>1&&t<1.2?8:t>.44&&t<.54?3:0},
+  // 翼樹竜: 芽が一気に木へのびて、みきが竜の体に。葉の翼が開いて花びらがまう
+  yokuju:ren(1.5,[[.46,'grow'],[.7,'grow'],[1,'wind'],[1.12,'roar']],(g,t,k,Y)=>{const u=out(seg(t,.46,.8)),b=seg(t,.74,.98),w=back(seg(t,.96,1.18));
+   for(let i=0;i<8;i++){const s=i%2?1:-1,h=out(seg(t,.46+i*.03,.78+i*.03));g.strokeStyle=i%3?'#6a4426':'#8a5c34';g.lineWidth=9-i*.7;g.lineCap='round';g.beginPath();g.moveTo(90,Y+12);g.quadraticCurveTo(90+s*(30+i*7),Y-10-i*5,90+s*(34+i*8)*h,Y+12-(60+i*17)*h);g.stroke();if(h>.7)for(let j=0;j<5;j++)px(g,90+s*(34+i*8)+(rnd(i*5+j)-.5)*30,Y-48-i*17+(rnd(i+j*9)-.5)*26,7*h,['#3ab05a','#7fe07a','#1c7a3c'][j%3])}
+   if(b>0){g.save();g.beginPath();g.rect(0,Y+10-160*b,W,170);g.clip();hero(g,'yokuju',90,Y+8,{back:[Math.max(.04,w),1,0,69,72],a:.85*(1-seg(t,.94,1.1)),col:'#6a4426',glow:seg(t,1.08,1.2)*(.5+.5*Math.abs(Math.sin(t*8)))});g.restore()}
+   if(t>.96)for(let i=0;i<54;i++){const e=(t-.96)*1.5,a=rnd(i)*6.3+e*3,r=20+e*(60+rnd(i+3)*130);g.fillStyle=['#7fe07a','#ff9cc6','#3ab05a','#ffd0e4'][i%4];g.save();g.translate(90+Math.cos(a)*r,Y-70+Math.sin(a)*r*.9);g.rotate(a*2);g.fillRect(-4,-2,8,4);g.restore()}},t=>t>1.12&&t<1.26?4:0),
+  // 暁光機鳳: 朝日の中へ歯車がかみ合い、光の羽が1枚ずつ開く
+  gyoukou:syu(1.5,'tateita',[[.56,'cog'],[.74,'cog'],[.92,'beam'],[1.12,'win']],(g,t,k,Y)=>{const u=back(seg(t,.52,.74)),b=out(seg(t,.66,.9)),n=seg(t,.88,1.12);
+   cog(g,90,Y-78,70*u,t*3,'#ffcf5a','#7a4a14');cog(g,24,Y-30,34*u,-t*6,'#d89a34','#5a3414');cog(g,156,Y-30,34*u,-t*6+.3,'#d89a34','#5a3414');
+   for(let i=0;i<12;i++){const s=i%2?1:-1,j=i>>1,q=out(cl(n*2.4-j*.25)),a=-.25-j*.27;if(q<=0)continue;g.save();g.translate(90+s*14,Y-82);g.rotate(s>0?a:3.14-a);g.fillStyle='#fff2b0';g.beginPath();g.moveTo(18,0);g.lineTo(60*q,-7);g.lineTo((104-j*5)*q,0);g.lineTo(60*q,7);g.fill();g.fillStyle='#ffb83a';g.fillRect(20,-1,(70-j*4)*q,2);g.restore()}
+   if(b>0)hero(g,'gyoukou',90,Y+10-(1-b)*160,{back:[Math.max(.05,n),1,0,72,78],front:[1,Math.max(.05,n),0,72,86],a:.95*(1-seg(t,.96,1.18)),col:'#fff4c0',glow:seg(t,1.1,1.2)*(.5+.5*Math.abs(Math.sin(t*9)))});
+   if(t>1.08)for(let i=0;i<40;i++){const e=t-1.08,a=i*.157,r=e*(240+rnd(i)*220);px(g,90+Math.cos(a)*r,Y-78+Math.sin(a)*r,6-e*10,i%2?'#fff':'#ffd23a')}},t=>t>1.12&&t<1.22?3:0),
+  // 九灯妖狐: きつね火が9つ、輪になって1つずつともる。火が集まって狐のすがたになる
+  kyubi:ren(1.5,[[.5,'bell'],[.62,'bell'],[.74,'bell'],[.98,'moan'],[1.14,'breath']],(g,t,k,Y)=>{const cy=Y-72,b=seg(t,.84,1.08);g.fillStyle=`rgba(10,6,34,${.6*out(seg(t,.44,.6))})`;g.fillRect(0,0,W,Y);
+   const w=back(seg(t,1,1.2));if(b>0)hero(g,'kyubi',90,Y+8,{back:[Math.max(.1,w),Math.max(.2,w),0,59,102],front:[Math.max(.1,w),Math.max(.2,w),0,53,98],a:.95*(1-seg(t,1.02,1.2)),col:'#a8c4ff',glow:seg(t,1.12,1.22)*(.5+.5*Math.abs(Math.sin(t*8)))});
+   for(let i=0;i<9;i++){const s=.48+i*.036,o=out(seg(t,s,s+.1));if(o<=0)continue;const q=seg(t,.86,1.08),a=-1.57+i*.698+q*2.4,r=78*(1-q*.62)+seg(t,1.08,1.3)*52,x=90+Math.cos(a)*r,y=cy+Math.sin(a)*r;for(let j=0;j<9;j++){const v=j/9;px(g,x+Math.sin(t*20+j+i)*2.5*v,y+6-v*24*o,(11-v*9)*o,['#ffffff','#cfe0ff','#8fb0ff','#5a7af0','#3a48c0'][j>>1])}}},t=>t>1.14&&t<1.28?3:0),
   // 地面が割れて、溶岩から立ち上がる
   iwao:{len:1.45,se:[[0,'quake'],[.34,'gate'],[.95,'roar']],draw(g,t,{H,c}){
    const Y=Math.round(H*.7),cx=W/2,op=out(seg(t,.3,.62)),gap=op*46,flash=seg(t,.92,.98)*(1-seg(t,.98,1.2));
@@ -208,6 +259,37 @@ const RITE=(()=>{
   // おばけの親分: たいこに合わせてちょうちんがともり、上からどすんと落ちてくる
   oyabun:syu(1.5,'shiroobake',[[.54,'drum'],[.64,'drum'],[.74,'drum'],[.84,'drum'],[1.06,'stomp'],[1.16,'roar']],(g,t,k,Y)=>{const{c}=k;for(let r=0;r<2;r++)for(let i=0;i<4;i++){const n=i+r*4,on=t>.54+i*.1,x=22+i*45.3,y=Y-196+r*44+Math.sin(t*5+i)*3+(i===1||i===2?8:0);g.fillStyle='#3a2418';g.fillRect(x-24,y-15,48,2);if(on){g.fillStyle='#ff9a4040';g.beginPath();g.arc(x,y,24,0,7);g.fill()}g.fillStyle=on?(n%2?'#ffd884':'#ee4630'):'#3a1c28';g.beginPath();g.ellipse(x,y,12,15,0,0,7);g.fill();if(on){g.fillStyle='#fff4c4';g.beginPath();g.ellipse(x-3,y-2,4,8,0,0,7);g.fill()}g.fillStyle='#241410';g.fillRect(x-6,y-16,12,3);g.fillRect(x-6,y+13,12,3)}
    if(t>.86){const q=seg(t,.86,1.06),d=t-1.06,sq=d>0?1-Math.exp(-d*9)*Math.cos(d*26)*.28:1;g.save();g.translate(90,Y+12-(1-q*q)*250);g.scale(2-sq,sq);mon(g,c,0,0,154,'#1c0634',.7*(1-seg(t,1.06,1.24)));g.restore();if(d>0&&d<.4)puff(g,90,Y+14,d,'#d8a8ff',24,1.6)}},t=>t>1.06&&t<1.22?8:0,1),
+  // ---- 覚醒: はじめの0.5秒は同じ(石の封印がくだける)。そのあとは1体ずつ
+  // 星辰竜: 星がつながって竜の星座になり、翼が開く
+  seishin:kak(1.5,[[.72,'bell'],[.84,'bell'],[1.08,'beam'],[1.16,'roar']],(g,t,k,Y)=>{const S=[[30,-150],[58,-122],[90,-134],[122,-122],[150,-150],[132,-84],[90,-70],[48,-84],[66,-30],[114,-30]],L=[[0,1],[1,2],[2,3],[3,4],[3,5],[5,6],[6,7],[7,1],[6,8],[6,9]],w=back(seg(t,1,1.18));
+   const b=seg(t,.86,1.1);if(b>0){g.globalAlpha=b;hero(g,'seishin',90,Y,{front:w>.5?undefined:0,a:.95*(1-seg(t,1.02,1.18)),col:'#cfe0ff',glow:seg(t,1.12,1.2)*(.5+.5*Math.abs(Math.sin(t*9)))});g.globalAlpha=1}
+   const f=1-seg(t,1.06,1.24);if(f>0){g.globalAlpha=f;L.forEach(([a,c],i)=>{const u=seg(t,.56+i*.035,.66+i*.035);if(u>0){g.strokeStyle='#bcd0ff';g.lineWidth=2.5;g.beginPath();g.moveTo(S[a][0],Y+S[a][1]);g.lineTo(S[a][0]+(S[c][0]-S[a][0])*u,Y+S[a][1]+(S[c][1]-S[a][1])*u);g.stroke()}});S.forEach(([x,y],i)=>{const u=back(seg(t,.54+i*.03,.64+i*.03));if(u>0)star(g,x,Y+y,9*u,'#fff6c0',t*3)});g.globalAlpha=1}
+   if(t>1.1)for(let i=0;i<34;i++){const e=t-1.1,a=rnd(i)*6.3;star(g,90+Math.cos(a)*e*(200+rnd(i+2)*260),Y-72+Math.sin(a)*e*(200+rnd(i+2)*260),7-e*10,i%2?'#ffe27a':'#fff',a)}},t=>t>1.14&&t<1.3?5:0),
+  // 天翔鳥: 光の羽根を散らして、まっすぐ空へかけ上がり、上から舞いおりる
+  amagake:kak(1.45,[[.56,'wind'],[.86,'through'],[1.1,'roar']],(g,t,k,Y)=>{const{c}=k,u=seg(t,.54,.8),d=out(seg(t,.86,1.12));if(u<1)for(let i=4;i>=0;i--){const q=seg(t-i*.025,.54,.8);g.globalAlpha=1-i*.2;mon(g,c,90,Y-q*q*330,140-q*40,'#fff',.4+i*.15)}g.globalAlpha=1;
+   for(let i=0;i<5;i++){g.fillStyle='#fff6c055';const x=90+(i-2)*13;g.fillRect(x-2,0,4,Y*(1-seg(t,1,1.2)))}
+   if(d>0)mon(g,c,90,Y-(1-d)*260+Math.sin(t*9)*3,150,'#fffbe0',1-seg(t,1.02,1.2));for(let i=0;i<30;i++){const q=(rnd(i)+t*.9)%1,x=rnd(i+3)*W+Math.sin(q*9+i)*14;g.save();g.translate(x,q*Y);g.rotate(Math.sin(q*9+i));g.fillStyle=i%3?'#fff':'#ffe27a';g.fillRect(-6,-2,12,4);g.restore()}},t=>t>1.1&&t<1.22?3:0),
+  // 石翼の守護者: 石の板が左右に組みあがって、大きな翼になる
+  ishiyoku:kak(1.45,[[.64,'set'],[.74,'set'],[.84,'set'],[.94,'set'],[1.08,'quake']],(g,t,k,Y)=>{const{c}=k;for(let i=0;i<8;i++){const j=i>>1,s=i%2?1:-1,q=back(seg(t,.56+j*.1,.7+j*.1));if(q<=0)continue;g.save();g.translate(90+s*(40+j*15+(1-q)*80),Y-78-j*20);g.rotate(s*(.5-j*.12));g.fillStyle='#6a5232';g.fillRect(-9,-14,18,74-j*5);g.fillStyle='#c8a468';g.fillRect(-9,-14,18,4);g.fillStyle='#96754a';g.fillRect(-6,-8,6,64-j*5);g.restore()}
+   mon(g,c,90,Y+(t>1.06?0:-14*(1-seg(t,.95,1.06))),146,'#c8a468',.8*(1-seg(t,.9,1.12)));if(t>1.06)puff(g,90,Y+6,t-1.06,'#e0c890',30,1.7)},t=>t>1.06&&t<1.24?7:0),
+  // 彗星獣: 尾をひく火の玉が空を横切り、もどって来て地面にぶつかる
+  suisei:kak(1.45,[[.58,'breath'],[1,'smash'],[1.1,'roar']],(g,t,k,Y)=>{const{c}=k,q=seg(t,.56,1),P=u=>[90+Math.sin(u*6.28)*78*(1-u*.3),Y-190+u*u*180];if(q<1){for(let i=16;i>=0;i--){const u=cl(q-i*.022),[x,y]=P(u);px(g,x,y,26-i*1.3,LAVA[Math.min(6,i>>1)])}}else{const e=t-1;mon(g,c,90,Y,152,'#ffd070',1-seg(t,1.06,1.24));for(let i=0;i<54;i++){const a=3.14+rnd(i)*3.14,r=e*(120+rnd(i+3)*320);px(g,90+Math.cos(a)*r,Y+4+Math.sin(a)*r*.8+e*e*220,8-e*14,LAVA[i%5])}ring(g,90,Y+8,e*330,e*80,'#ffb040',4)}},t=>t>1&&t<1.2?9:0),
+  // 天の川の竜: 空の光の川がうずをまいて流れ落ち、竜の形になる
+  amanogawa:kak(1.5,[[.56,'wave'],[.8,'water'],[1.14,'roar']],(g,t,k,Y)=>{const{c}=k,u=out(seg(t,.54,1));for(let i=0;i<130;i++){const v=i/130;if(v>u)break;const a=v*9.5+t*2.4,r=(1-v)*96+8,x=90+Math.cos(a)*r,y=Y-190+v*170+Math.sin(a)*r*.25;px(g,x+(rnd(i)-.5)*9,y+(rnd(i+9)-.5)*9,2+rnd(i+5)*6,['#fff','#9fd8ff','#5a8cff','#d0b0ff'][i%4])}
+   const b=seg(t,.86,1.12);if(b>0){g.save();g.beginPath();g.rect(0,Y-160*b,W,170);g.clip();mon(g,c,90,Y,150,'#bfe4ff',.95*(1-seg(t,1.06,1.24)));g.restore()}for(let r=0;r<2;r++)for(let i=-1;i<9;i++){g.fillStyle=r?'#2a5cc8':'#8fc8ff';g.beginPath();g.arc(i*24+(t*60*(r?-1:1))%24,Y+20+r*16,13,3.14,6.28);g.fill()}},t=>t>1.14&&t<1.26?4:0),
+  // 夜天竜: 星が1つずつ消えて真っ暗になり、目だけが光ってから、紫の月の前に姿を出す
+  yaten:kak(1.5,[[.6,'moan'],[1.04,'bell'],[1.14,'roar']],(g,t,k,Y)=>{const{c,H}=k,n=out(seg(t,.54,.76))*(1-seg(t,1.04,1.14)*.75);g.fillStyle=`rgba(4,0,14,${n})`;g.fillRect(0,0,W,H);const m=back(seg(t,1.02,1.18));if(m>0){g.fillStyle='#8a3cf0';g.beginPath();g.arc(90,Y-76,66*m,0,7);g.fill();g.fillStyle='#d8a8ff';g.beginPath();g.arc(90,Y-76,58*m,0,7);g.fill()}
+   if(t<1.06)for(const s of[-1,1]){const o=seg(t,.78,.86)*(Math.abs(t-.95)<.02?0:1);g.fillStyle=`rgba(255,70,120,${o})`;g.beginPath();g.ellipse(90+s*17,Y-104,10,4.5*o,s*.4,0,7);g.fill()}else mon(g,c,90,Y,154,'#12041e',1-seg(t,1.12,1.3))
+  },t=>t>1.14&&t<1.3?5:0),
+  // 北辰獅子: 北の星が1つ強く光り、七つ星が落ちてきてたてがみになる
+  hokushin:kak(1.5,[[.58,'bell'],[.8,'beam'],[1.02,'smash'],[1.12,'roar']],(g,t,k,Y)=>{const n=back(seg(t,.56,.72)),w=back(seg(t,.98,1.14)),b=seg(t,.84,1.02);star(g,90,Y-176,34*n*(1-seg(t,1.1,1.4)*.4),'#fff6c0',t);star(g,90,Y-176,18*n,'#fff',-t);
+   if(b>0)hero(g,'hokushin',90,Y+(1-out(b))*-40,{back:[Math.max(.05,w),Math.max(.05,w),0,72,65],a:.95*(1-seg(t,1,1.16)),col:'#fff2b0',glow:seg(t,1.1,1.2)*(.5+.5*Math.abs(Math.sin(t*9)))});
+   for(let i=0;i<7;i++){const u=seg(t,.7+i*.035,.94+i*.02);if(u>0&&u<1){const a=i*.9,x=90+Math.cos(a)*44*u,y=Y-176+u*u*100+Math.sin(a)*30*u;for(let j=0;j<5;j++)px(g,x,y-j*9,6-j,'#ffe27a');star(g,x,y,10,'#fff',t*8)}}const e=t-1.02;if(e>0&&e<.4)for(let i=0;i<7;i++)star(g,90+Math.cos(i*.9)*e*300,Y-76+Math.sin(i*.9)*e*300,12-e*28,'#ffe27a',t*5)},t=>t>1.02&&t<1.2?6:0),
+  // 星鉄の大巨人: 流れ星の鉄が次々に落ちて体に組みあがり、こぶしを打つ
+  kyojin:{len:1.45,se:[[.1,'attack'],[.28,'attack'],[.46,'attack'],[.64,'attack'],[.98,'stomp'],[1.1,'roar']],draw(g,t,{H,c}){const Y=ground(g,H,'#070a24','#3a4a9a','#20284e','#c8d8ff');for(let i=0;i<36;i++){g.globalAlpha=.4+.6*Math.abs(Math.sin(t*5+i));px(g,rnd(i)*W,rnd(i+50)*Y,i%6?1.5:3,'#fff')}g.globalAlpha=1;
+   const T=[.1,.28,.46,.64],n=T.filter(a=>t>=a).length;if(n){g.save();g.beginPath();g.rect(0,Y+8-[0,40,80,116,170][n],W,180);g.clip();mon(g,c,90,Y+8,158,'#9fb4e8',1-seg(t,.78,1));g.restore()}
+   T.forEach((s,i)=>{const u=seg(t,s-.1,s),x=90+(i%2?1:-1)*26,y=Y-[20,60,96,130][i];if(u>0&&u<1)for(let j=0;j<8;j++)px(g,x+(1-u)*(i%2?90:-90)+j*(i%2?7:-7),y-(1-u)*190-j*13,20-j*2,['#fff','#fff2b0','#ffc85a','#ff8a3a'][j>>1]);const e=t-s;if(e>0&&e<.24)for(let j=0;j<20;j++){const a=rnd(j+i*9)*6.3,r=e*(140+rnd(j)*240);px(g,x+Math.cos(a)*r,y+Math.sin(a)*r,6-e*22,j%2?'#ffe27a':'#fff')}});
+   if(t>.98){puff(g,90,Y+10,t-.98,'#c8d4ff',30,1.8);ring(g,90,Y+12,(t-.98)*340,(t-.98)*80,'#fff2b0',4)}},shake:t=>[.1,.28,.46,.64].some(s=>t>s&&t<s+.07)?4:t>.98&&t<1.16?8:0},
  };
  const of=c=>SCENE[c.id]||(c.s===1&&!c.ex?one:null),has=c=>!!of(c);
  // 1枚の演出を流す。from=とちゅうから(短い版)。hold=その秒で止める(見本用)
