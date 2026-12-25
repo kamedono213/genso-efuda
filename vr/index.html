@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15121f"><meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png"><title>モンスターレリック VR 試作</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#15121f;color:#f3ecdc;font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+main{max-width:620px;margin:0 auto;padding:18px 16px 30px;display:grid;gap:16px;text-align:center}h1{margin:0;font-size:26px;color:#ffd46a}h1 small{font-size:15px;color:#c9bfe6;margin-left:8px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.row button{background:#241e36;border:3px solid #4c4168;border-radius:12px;color:inherit;font:700 16px/2 inherit;padding:8px 4px;min-height:132px;cursor:pointer}.row button.on{border-color:#ffd46a;background:#3a2f5a}
+.row canvas{width:88px;height:88px;image-rendering:pixelated;display:block;margin:0 auto}h2{margin:0;font-size:17px;line-height:2}rt{font-size:.5em}
+#vr{font:800 24px/1.9 inherit;background:linear-gradient(#ffcf5a,#d28a1c);color:#2a1600;border:3px solid #ffe9a8;border-radius:14px;padding:10px;cursor:pointer}#vr:disabled{filter:grayscale(1);opacity:.55}
+#msg{font-size:16px;line-height:2;color:#ffb49a;margin:0}ol{text-align:left;margin:0;padding:12px 14px 12px 38px;background:#211b32;border-radius:12px;font-size:16px;line-height:2.1}a{color:#a9c8ff}
+#xr{position:fixed;inset:0;display:none!important}.in-xr #xr{display:block!important;z-index:9}.in-xr main{visibility:hidden}
+</style></head><body>
+<main><h1>モンスターレリック<small>VR 試作</small></h1>
+<h2 id="t1"></h2><div class="row" id="me"></div><h2 id="t2"></h2><div class="row" id="foe"></div>
+<button id="vr" disabled></button><p id="msg"></p><ol id="how"></ol><p><a href="./" id="back"></a>　<a href="credits.md">クレジット</a></p></main>
+<div id="xr"></div>
+<script src="cards.js"></script><script src="engine.js"></script><script src="furi.js"></script><script src="se.js"></script>
+<script>
+// ?iwer=1 は パソコンで点検する時だけ(部品は公開していない)
+(new URLSearchParams(location.search).has('iwer')?import('./vr/lib/iwer.module.js').then(m=>{const d=new m.XRDevice(m.metaQuest3);d.installRuntime({forceInstall:true});d.stereoEnabled=new URLSearchParams(location.search).has('st');window.xrDevice=d}):Promise.resolve()).then(()=>import('./vr/main.js'))
+</script></body></html>
