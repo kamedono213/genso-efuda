@@ -1,7 +1,7 @@
 // モンスターレリックの対戦の決まり。画面とは分けてあり、自動対戦のテストにも使う
 const START=8000,SLOTS=5,HAND_MAX=6;
 // 引く・持ってくる・墓地やデッキから出す力は、同じ名前で1ターンに1度
-const ONCE=new Set('kishi kodama kazeko kugutsu mihariban tsumiko nijichou dokutsuningyo tsuchikure hoshiko hoshimi shinkan joou honekomori honemajutsu sharin burikiryu tenma namekujikenja wakimizu mitsukubi majokko usagi ouzo morikage'.split(' '));
+const ONCE=new Set('umineko kishi kodama kazeko kugutsu mihariban tsumiko nijichou dokutsuningyo tsuchikure hoshiko hoshimi shinkan joou honekomori honemajutsu sharin burikiryu tenma namekujikenja wakimizu mitsukubi majokko usagi ouzo morikage'.split(' '));
 class Over extends Error{}
 class Game{
  constructor(cards,ui,ai,rnd=Math.random,decks){this.C=cards;this.ui=ui;this.ai=ai;this.rnd=rnd;this.uid=1;this.turn=0;this.active=0;this.winner=null;
