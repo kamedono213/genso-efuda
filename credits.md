@@ -5,6 +5,7 @@
   - **二次配布禁止の素材です。このページの画像を取り出して配ることはしないでください**
 - 1弾の一部と2弾・3弾・4弾・5弾のモンスター、魔法・罠の絵、技の絵の多く: Dungeon Crawl Stone Soup tiles (CC0) https://opengameart.org/content/dungeon-crawl-32x32-tiles-supplemental
   - 一部は色や形を加工
+- 着せかえの体・服・武器・小物(wear.png)と、対戦相手の服: Dungeon Crawl Stone Soup tiles (CC0) の player の絵を1枚に組んだ物
 - 九灯妖狐: 上の Mokemo Factory の素材集 vol.01 の4番の狐を土台にして、1点ずつ打ち直した物
 - 溶岩覇竜・星辰竜・北辰獅子・鎧炎竜・毒王蛇・嵐鯨・翼樹竜・暁光機鳳・若木の子鹿: このゲームのために、何もない所から1点ずつ打ったドット絵
 - 天輪機神・紅月骸竜と、構築デッキの限定カードの残り、召喚の演出: このゲームのために新しく描いた物
