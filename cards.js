@@ -6,7 +6,7 @@
 // 効果の強さで引く: 小さい効果 -100〜300 / 中くらい -300〜600 / 強い・守り役 -700以上。効果つきは同じ生贄の数の効果なしを超えない
 // デッキの比率: モンスター19(生贄0=15・1=3・2=1) 魔法14 罠7。同じカードは3枚まで。n:0は控え
 // 絵の表。[ファイル, たての数]。1〜4弾は1枚、5弾からは弾ごとに1枚(sh:弾)。使う時に初めて読むので、弾がふえても最初は重くならない
-const NSP=16,SHEET={0:['sprites.png?v=11',10],5:['sprites-5.png?v=1',3],6:['sprites-6.png?v=1',3],7:['sprites-7.png?v=2',3],8:['sprites-8.png?v=1',3],9:['sprites-9.png?v=1',3],10:['sprites-10.png?v=1',3],11:['sprites-11.png?v=1',3],12:['sprites-12.png?v=1',3],13:['sprites-13.png?v=1',3],14:['sprites-14.png?v=1',3],15:['sprites-15.png?v=1',4],16:['sprites-16.png?v=1',3],17:['sprites-17.png?v=1',3],18:['sprites-18.png?v=1',3],g:['sprites-g18.png?v=1',3]},sheet=c=>SHEET[c.sh||0];
+const NSP=16,SHEET={0:['sprites.png?v=11',10],5:['sprites-5.png?v=1',3],6:['sprites-6.png?v=1',3],7:['sprites-7.png?v=2',3],8:['sprites-8.png?v=1',3],9:['sprites-9.png?v=1',3],10:['sprites-10.png?v=1',3],11:['sprites-11.png?v=1',3],12:['sprites-12.png?v=1',3],13:['sprites-13.png?v=1',3],14:['sprites-14.png?v=1',3],15:['sprites-15.png?v=1',4],16:['sprites-16.png?v=1',3],17:['sprites-17.png?v=1',3],18:['sprites-18.png?v=1',3],19:['sprites-19.png?v=1',3],g:['sprites-g19.png?v=1',3]},sheet=c=>SHEET[c.sh||0];
 const spStyle=c=>{const[f,R]=sheet(c);return`${c.sh?`background-image:url(${f});`:''}background-size:${NSP*100}% ${R*100}%;background-position:${c.sp%NSP/(NSP-1)*100}% ${(c.sp/NSP|0)/(R-1)*100}%`};
 const CARDS=[
 {id:'ryu',name:'雷雲の翼竜',t:'モンスター',a:'風',w:'zap',sp:0,s:2,p:2800,g:2400,n:1,tx:'自分の墓地が10枚以上なら、生贄1体で召喚できる。場に出た時、相手のモンスターを2体まで手札に戻す。'},
@@ -730,6 +730,47 @@ const CARDS=[
 {id:'migawari18',name:'身がわり氷',t:'罠',k:'通常',sp:34,sh:18,n:0,tx:'相手の攻撃宣言時に発動。攻撃を止め、デッキから『氷像』1体を墓地へ送る。'},
 {id:'yukidaruma',name:'見はり雪だるま',t:'罠',k:'通常',sp:35,sh:18,n:0,tx:'相手の攻撃宣言時に発動。攻撃を止める。こわされた時、墓地の、生贄0の『氷像』1体を出す。'},
 {id:'fuyunemuri',name:'冬のねむり',t:'罠',k:'通常',sp:36,sh:18,n:0,tx:'相手の攻撃宣言時に発動。ライフを1000はらい、相手モンスターすべてを、次の相手のターンまで動けなくする。'},
+// ---- 19弾「時計じかけの空」。絵は sprites-19.png(sh:19)。koku=刻限召喚(時の門で待つターン)。sou=双貌(攻撃表示の姿・守備表示の姿 [攻,守,絵])
+{id:'hikaridama',name:'時計塔の光玉',t:'モンスター',a:'光',f:'時計',w:'light',sp:0,sh:19,s:0,p:1900,g:700,n:0,tx:''},
+{id:'tatebanpei',name:'たてもちの番兵',t:'モンスター',a:'地',f:'時計',w:'rock',sp:1,sh:19,s:0,p:1100,g:2000,n:0,tx:''},
+{id:'tokeibachi',name:'時計ばち',t:'モンスター',a:'風',f:'時計',w:'wind',sp:2,sh:19,s:0,p:1800,g:900,n:0,tx:''},
+{id:'ikazuchidama',name:'いかずち玉',t:'モンスター',a:'風',f:'時計',w:'wind',sp:3,sh:19,s:0,p:1500,g:1000,n:0,tx:'場に出た時、自分の時の門の針を1つ進める。'},
+{id:'haretsudama',name:'はれつ玉',t:'モンスター',a:'火',f:'時計',w:'fire',sp:4,sh:19,s:0,p:1600,g:600,n:0,tx:'戦闘で破壊された時、相手に500ダメージを与える。'},
+{id:'tokiuzu',name:'時のうず',t:'モンスター',a:'闇',f:'時計',w:'dark',sp:5,sh:19,s:0,p:1300,g:1300,n:0,tx:'場に出た時、墓地の刻限モンスター1体を手札に加える。'},
+{id:'aouzu',name:'青いうずしお',t:'モンスター',a:'水',f:'時計',w:'bubble',sp:6,sh:19,s:0,p:1400,g:1500,n:0,tx:'場に出た時、相手の時の門の針を1つもどす。'},
+{id:'ishimai',name:'石のカタツムリ',t:'モンスター',a:'水',f:'時計',w:'bubble',sp:7,sh:19,s:0,p:700,g:2000,n:0,tx:'自分の時の門にモンスターがいる間、戦闘で破壊されない。'},
+{id:'shirobashira',name:'白い石柱',t:'モンスター',a:'光',f:'時計',w:'light',sp:8,sh:19,s:0,p:600,g:1900,n:0,tx:'自分が刻限召喚するたび、ライフを500回復する。'},
+{id:'tokiyomi',name:'時よみの老人',t:'モンスター',a:'闇',f:'時計',w:'dark',sp:9,sh:19,s:0,p:1100,g:1400,n:0,tx:'場に出た時、デッキから刻限モンスター1体を手札に加える。'},
+{id:'shokunin19',name:'時計職人',t:'モンスター',a:'地',f:'時計',w:'rock',sp:10,sh:19,s:0,p:1500,g:1300,n:0,tx:'場に出た時、手札の刻限モンスター1体を時の門に置ける。'},
+{id:'yoakechou',name:'夜明けの蝶',t:'モンスター',a:'風',f:'時計',w:'wind',sp:11,sh:19,s:0,p:1200,g:1000,n:0,tx:'戦闘で破壊された時、自分の時の門の針を1つ進める。'},
+{id:'kinryujin',name:'金色の竜人',t:'モンスター',a:'火',f:'時計',w:'fire',sp:12,sh:19,s:0,p:1600,g:1100,n:0,tx:'自分の時の門にモンスターがいる間、攻撃力は400アップする。'},
+{id:'kanetsukineko',name:'鐘つきネコ',t:'モンスター',a:'闇',f:'時計',w:'dark',sp:13,sh:19,s:0,p:1200,g:1200,n:0,tx:'自分が刻限召喚した時、1枚ドローする。(1ターンに1度)'},
+{id:'nozokidama',name:'のぞき玉',t:'モンスター',a:'水',f:'時計',w:'bubble',sp:14,sh:19,s:0,p:900,g:1800,n:0,tx:'リバース：相手モンスター1体を守備表示にする。'},
+{id:'shirokuro',name:'白黒の竜人',t:'モンスター',a:'光',f:'時計',w:'light',sp:39,sh:19,s:0,p:1800,g:800,n:0,sou:[[1800,800,39],[900,1900,40]],tx:'守りの姿の間、ほかの自分の『時計』の攻撃力は、200アップする。'},
+{id:'ishiban',name:'目ざめる石番',t:'モンスター',a:'地',f:'時計',w:'rock',sp:37,sh:19,s:0,p:1700,g:600,n:0,sou:[[1700,600,37],[600,2000,38]],tx:'攻めの姿になった時、相手モンスター1体の攻撃力は、300ダウンする。'},
+{id:'jinba19',name:'時計塔の人馬',t:'モンスター',a:'地',f:'時計',w:'rock',sp:15,sh:19,s:1,p:2500,g:1000,n:0,tx:''},
+{id:'daidaizou',name:'だいだい水晶の像',t:'モンスター',a:'火',f:'時計',w:'fire',sp:16,sh:19,s:1,p:1800,g:2300,n:0,tx:'自分が刻限召喚するたび、相手に500ダメージを与える。'},
+{id:'tokihebi',name:'むらさきの時ヘビ',t:'モンスター',a:'闇',f:'時計',w:'dark',sp:17,sh:19,s:1,p:2200,g:1500,n:0,tx:'戦闘で相手モンスターを破壊した時、自分の時の門の針を1つ進める。'},
+{id:'tokeitou',name:'時計塔の大巨人',t:'モンスター',a:'地',f:'時計',w:'rock',hr:'tokeitou',sp:18,sh:19,s:2,p:2600,g:2200,n:0,koku:2,tx:'刻限召喚した時、相手モンスター1体の攻撃力は、1000ダウンする。'},
+{id:'sunadokei',name:'砂時計の竜',t:'モンスター',a:'風',f:'時計',w:'wind',hr:'sunadokei',sp:19,sh:19,s:2,p:2300,g:1900,n:0,koku:2,tx:'時の門にいる間、モンスターが場に出るたび、攻撃力が200アップする。(600まで)'},
+{id:'yoaketenshi',name:'夜明けの天使',t:'モンスター',a:'光',f:'時計',w:'light',sp:20,sh:19,s:2,p:2400,g:2100,n:0,koku:2,tx:'刻限召喚した時、ライフを1000回復する。'},
+{id:'ginboshi19',name:'銀の大星',t:'モンスター',a:'水',f:'時計',w:'bubble',sp:21,sh:19,s:2,p:1900,g:2000,n:0,koku:2,tx:'刻限召喚した時、1枚ドローする。'},
+{id:'nagareboshi19',name:'むらさきの流れ星',t:'モンスター',a:'闇',f:'時計',w:'dark',sp:22,sh:19,s:2,p:2500,g:1300,n:0,koku:2,tx:'刻限召喚した時、相手に700ダメージを与える。'},
+{id:'soramusha',name:'空のよろい武者',t:'モンスター',a:'火',f:'時計',w:'fire',sp:23,sh:19,s:2,p:2800,g:1800,n:0,koku:2,tx:''},
+{id:'hiyoru',name:'太陽と月の王',t:'モンスター',a:'火',f:'時計',w:'fire',hr:'hiyoru',sp:41,sh:19,s:1,p:2400,g:1200,n:0,sou:[[2400,1200,41],[1200,2400,42]],tx:'攻めの姿になった時、相手に500ダメージ。守りの姿になった時、ライフを500回復する。'},
+{id:'susumuhari',name:'すすむ針',t:'魔法',k:'通常',sp:24,sh:19,n:0,tx:'自分の時の門の針を2つ進める。(1ターンに1枚)'},
+{id:'koguguubako',name:'時計職人の道具箱',t:'魔法',k:'通常',sp:25,sh:19,n:0,tx:'デッキから『時計』の刻限モンスター1体を手札に加える。(1ターンに1枚)'},
+{id:'makimodoshi',name:'まきもどし',t:'魔法',k:'通常',sp:26,sh:19,n:0,tx:'墓地の刻限モンスター1体を、時の門に置く。(1ターンに1枚)'},
+{id:'maboroshiono',name:'まぼろしのオノ',t:'魔法',k:'装備',sp:27,sh:19,n:0,tx:'『時計』に装備。攻撃力が500アップする。'},
+{id:'yoakekane',name:'夜明けの大鐘',t:'魔法',k:'永続',sp:28,sh:19,n:0,tx:'自分が刻限召喚するたび、相手モンスター1体の攻撃力は、500ダウンする。'},
+{id:'mojiban',name:'六色の文字盤',t:'魔法',k:'永続',sp:29,sh:19,n:0,tx:'自分の場のモンスターが3属性以上なら、自分の『時計』の攻撃力は300アップする。'},
+{id:'hikkurikaeshi',name:'ひっくりかえす砂時計',t:'魔法',k:'通常',sp:30,sh:19,n:0,tx:'モンスター1体の攻撃表示と守備表示を入れかえる。'},
+{id:'nejimakikagi',name:'金色のねじまわし',t:'魔法',k:'通常',sp:31,sh:19,n:0,tx:'自分の双貌モンスターの数だけドローする。(2枚まで・1ターンに1枚)'},
+{id:'tomattatokei',name:'とまった時計',t:'罠',k:'通常',sp:32,sh:19,n:0,tx:'相手の攻撃宣言時に発動。攻撃を止め、自分の時の門の針を1つ進める。'},
+{id:'tokisakeme',name:'時のさけめ',t:'罠',k:'通常',sp:33,sh:19,n:0,tx:'相手の攻撃宣言時に発動。攻撃を止め、手札の刻限モンスター1体を時の門に置ける。'},
+{id:'otoshidana',name:'時計塔の落とし戸',t:'罠',k:'通常',sp:34,sh:19,n:0,tx:'相手がモンスターを召喚・特殊召喚した時に発動。攻撃力を700下げる。'},
+{id:'tokibakudan',name:'時計ばくだん',t:'罠',k:'通常',sp:35,sh:19,n:0,tx:'相手の攻撃宣言時に発動。攻撃力を700下げる。こわされた時、相手に1000ダメージ。'},
+{id:'asuyakusoku',name:'あすへの約束',t:'罠',k:'通常',sp:36,sh:19,n:0,tx:'自分の『時計』が戦闘で破壊された時に発動。デッキから刻限モンスター1体を、時の門に置く。'},
 // ---- 構築デッキ限定(gd=どの弾のデッキか)。パック・ジェム・交換では出ない。1枚まで。大きい絵は tools/gentei.py、相棒は tools/gentei2.py(sprites-g.png)
 {id:'gaien',name:'鎧炎竜',t:'モンスター',a:'火',w:'lava',hr:'gaien',gd:1,lim:1,sp:6,sh:'g',s:2,p:2700,g:2200,n:0,tx:'場に出た時、自分のデッキか墓地の装備魔法1枚を、このカードに装備する。破壊される時、かわりに自分の装備カード1枚を墓地へ送れる。'},
 {id:'tsume',name:'火竜の爪',t:'魔法',k:'装備',gd:1,lim:1,sp:0,sh:'g',n:0,tx:'自分の火のモンスターに装備。攻撃力が500アップする。『溶岩トカゲ』なら、戦闘で相手を破壊するたび1枚ドローする。'},
@@ -765,13 +806,16 @@ const CARDS=[
 {id:'chiitourou',name:'小さな灯ろう',t:'モンスター',a:'光',f:'灯籠',w:'light',gd:16,lim:1,sp:33,sh:'g',s:0,p:1000,g:1500,n:0,tx:'墓地のこのカードは、黄泉召喚でもどす時、3体分になる。'},
 {id:'gekkou',name:'月影の夜公',t:'モンスター',a:'闇',f:'聖堂',w:'dark',hr:'gekkou',gd:17,lim:1,sp:37,sh:'g',s:1,p:2500,g:2000,n:0,ex:1,dai:[[1500,1400,35],[2000,1700,36],[2500,2000,37]],tx:'戦闘で相手モンスターを破壊した時、はらったライフの半分を回復する。'},
 {id:'tsukaikoumori',name:'使いのコウモリ',t:'モンスター',a:'闇',f:'聖堂',w:'dark',gd:17,lim:1,sp:38,sh:'g',s:0,p:1300,g:1000,n:0,tx:'このカードを代償召喚の生贄にする時、はらうライフは1000少なくなる。'},
-{id:'shirookami',name:'オーロラの白狼',t:'モンスター',a:'光',f:'氷像',w:'light',hr:'shirookami',gd:18,lim:1,sp:39,sh:'g',s:2,p:2400,g:1900,n:0,yo:4,tx:'黄泉召喚した時、もどしたモンスターが4属性以上なら、このターン2回攻撃できる。'},
+{id:'shirookami',name:'オーロラの白狼',t:'モンスター',a:'光',f:'氷像',w:'light',hr:'shirookami',gd:18,lim:1,sp:39,sh:'g',s:2,p:2000,g:2400,n:0,yo:4,tx:'黄泉召喚した時、もどしたモンスターが4属性以上なら、このターン2回攻撃できる。'},
 {id:'yukiookami',name:'雪おおかみの子',t:'モンスター',a:'地',f:'氷像',w:'claw',gd:18,lim:1,sp:40,sh:'g',s:0,p:1300,g:1100,n:0,tx:'手札から墓地へ行った時、デッキから黄泉モンスター1体を墓地へ送る。'},
+{id:'hoshitokei',name:'星時計の麒麟',t:'モンスター',a:'光',f:'時計',w:'light',hr:'hoshitokei',gd:19,lim:1,sp:41,sh:'g',s:2,p:2400,g:2000,n:0,koku:2,tx:'刻限召喚した時、デッキから刻限モンスター1体を、時の門に置く。'},
+{id:'hakushaku19',name:'時計じかけの伯爵',t:'モンスター',a:'火',f:'時計',w:'fire',gd:19,lim:1,sp:42,sh:'g',s:0,p:1400,g:1100,n:0,tx:'場に出た時、手札1枚をすてて、自分の時の門の針を2つ進められる。'},
 {id:'kooni',tok:true,name:'ちびあわ',t:'モンスター',a:'水',w:'bubble',sp:12,s:0,p:500,g:500,n:0,tx:''},
 ];
 // 控えのデッキから出るモンスター(錬成・集結・覚醒)
 for(const c of CARDS)if(c.re||c.sq||c.ak||c.hy||c.kh||c.sn||c.sho||c.fate)c.ex=true;
 const BY=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 // 運命召喚の姿: BY['id#表の数']。id は同じまま、攻守と絵だけが変わる(key=通信と控えで使う名前、b0=もとのカード)
+for(const c of CARDS)if(c.sou)c.forms=c.sou.map(([p,g,sp],n)=>{const x={...c,p,g,sp,hr:c.hr&&(n?c.hr+'2':c.hr),kao:n,key:c.id+'#'+n,b0:c};Object.defineProperty(BY,x.key,{value:x});return x});
 for(const c of CARDS)if(c.fate||c.dai){const f=(c.fate||c.dai).map(([p,g,sp],n)=>({...c,p,g,sp,hr:n>(c.dai?1:2)?c.hr:undefined,...(c.dai?{dn:n}:{fn:n}),key:c.id+'#'+n,b0:c}));c.forms=f;for(const x of f)Object.defineProperty(BY,x.key,{value:x})}
 if(typeof module!=='undefined')module.exports={CARDS,BY,SHEET};

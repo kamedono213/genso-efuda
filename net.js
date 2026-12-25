@@ -4,10 +4,10 @@ const loc=t=>typeof t==='string'?t.replace(/\u0001([01])/g,(_,i)=>+i===V?'あな
 const isMon=v=>v&&v.pos!==undefined&&v.owner!==undefined;
 const ser=v=>v==null||typeof v!=='object'?v??null:Array.isArray(v)?v.map(ser):v.tx!==undefined?{$d:v.key||v.id}:isMon(v)?{$m:v.u}:v.no!==undefined?{no:v.no,el:v.el,b:v.b?ser(v.b):undefined}:{$c:v.c.id,u:v.u,face:v.face};
 const des=(v,reg)=>v==null||typeof v!=='object'?loc(v):Array.isArray(v)?v.map(x=>des(x,reg)):v.$d?BY[v.$d]:v.$m?reg.get(v.$m):v.$c?{c:BY[v.$c],u:v.u,face:v.face}:{no:loc(v.no),el:v.el,b:v.b?des(v.b,reg):undefined};
-const FLAGS=['lp','summoned','magic','stop','nodir','traps','fought','main2','more','calls','gone','ren','syu','kak','hyo','kyo','wall','shin','gaku','maku','unmei','omoi','yomi','dai'];
-function snap(g){const L=a=>a.map(h=>h.c.id+'.'+h.u).join(),F=a=>a.map(m=>m&&{...m,c:m.c.key||m.c.id,un:m.un?.map(x=>({...x,c:x.c.key||x.c.id}))});return JSON.stringify({t:g.turn,a:g.active,x:g.moto?.()||0,P:g.P.map(p=>({o:p.did,f:FLAGS.map(k=>p[k]??0),d:L(p.deck),e:L(p.ex),h:L(p.hand),g:L(p.grave),m:F(p.mon),b:F(p.back)}))})}
+const FLAGS=['lp','summoned','magic','stop','nodir','traps','fought','main2','more','calls','gone','ren','syu','kak','hyo','kyo','wall','shin','gaku','maku','unmei','omoi','yomi','dai','toki'];
+function snap(g){const L=a=>a.map(h=>h.c.id+'.'+h.u).join(),F=a=>a.map(m=>m&&{...m,c:m.c.key||m.c.id,un:m.un?.map(x=>({...x,c:x.c.key||x.c.id}))});return JSON.stringify({t:g.turn,a:g.active,x:g.moto?.()||0,P:g.P.map(p=>({o:p.did,f:FLAGS.map(k=>p[k]??0),d:L(p.deck),e:L(p.ex),h:L(p.hand),g:L(p.grave),m:F(p.mon),b:F(p.back),w:p.gate&&{...p.gate,c:p.gate.c.id}}))})}
 function apply(g,s,reg){const o=JSON.parse(s),L=t=>t?t.split(',').map(x=>{const i=x.lastIndexOf('.');return{c:BY[x.slice(0,i)],u:+x.slice(i+1)}}):[],F=a=>a.map(m=>{if(!m)return null;const x=reg.get(m.u)||{};for(const k in x)if(!(k in m))delete x[k];Object.assign(x,m,{c:BY[m.c]});if(m.un)x.un=m.un.map(y=>({...y,c:BY[y.c]}));reg.set(m.u,x);return x});
- g.turn=o.t;g.active=o.a;g.src=o.x||null;o.P.forEach((q,i)=>{const p=g.P[i];FLAGS.forEach((k,j)=>p[k]=q.f[j]);p.did=q.o;p.deck=L(q.d);p.ex=L(q.e);p.hand=L(q.h);p.grave=L(q.g);p.mon=F(q.m);p.back=F(q.b)})}
+ g.turn=o.t;g.active=o.a;g.src=o.x||null;o.P.forEach((q,i)=>{const p=g.P[i];FLAGS.forEach((k,j)=>p[k]=q.f[j]);p.did=q.o;p.deck=L(q.d);p.ex=L(q.e);p.hand=L(q.h);p.grave=L(q.g);p.mon=F(q.m);p.back=F(q.b);p.gate=q.w?{...q.w,c:BY[q.w.c]}:null})}
 const THINK='相手が考えています';
 // opt は go と同じ形+ link(通信路)・host・game(何試合目)・foe.deck。終わると go と同じ {win,quit,again,st}
 async function goNet(opt){const{link,host}=opt;setup(opt,host?0:1);const say=m=>link.send({...m,n:opt.game});let off;
@@ -19,7 +19,7 @@ async function hostGame(opt,link,say,offs){const tag=opt.game;let dead=false,sen
  const ev=(k,a)=>{const s=snap(g);if(k==='draw'&&s===sent)return;say({k,a:ser(a),s:s===sent?undefined:s});sent=s};
  const from=(f)=>new Promise((res,rej)=>f(v=>v instanceof Over?rej(v):res(v)));
  const remote=async(k,a)=>{const id=++q;ev(k,[id,...a]);phase(THINK);const v=await from(r=>ask.set(id,r));ask.delete(id);if(dead)throw new Over();return v};
- g.ui={auto:false};for(const k of['draw','say','hit','show','fight','clash','reveal','turn','toss','tide','fuse','rally','awake','peel','haunt','remain','under','echo','voice','invade','rise','fate','coins','agaru','yomi','mill','daisho','pay','freeze','shatter'])g.ui[k]=async(...a)=>{if(dead)throw new Over();ev(k,a);const r=await ui[k](...a.map(loc));if(dead)throw new Over();return r};
+ g.ui={auto:false};for(const k of['draw','say','hit','show','fight','clash','reveal','turn','toss','tide','fuse','rally','awake','peel','haunt','remain','under','echo','voice','invade','rise','fate','coins','agaru','yomi','mill','daisho','pay','freeze','shatter','koku','tick','hiraku','kawaru'])g.ui[k]=async(...a)=>{if(dead)throw new Over();ev(k,a);const r=await ui[k](...a.map(loc));if(dead)throw new Over();return r};
  g.ui.yes=async(t,c,i)=>{if(dead)throw new Over();if(i!==V)return!!await remote('yes',[t,c]);ev('think',[]);const r=await ui.yes(loc(t),c,i);if(dead)throw new Over();return r};
  g.ui.pick=async(t,o,i)=>{if(dead)throw new Over();if(i!==V){const r=await remote('pick',[t,o]);return Number.isInteger(r)&&o[r]?r:0}ev('think',[]);const r=await ui.pick(loc(t),o.map(x=>x.no?{...x,no:loc(x.no)}:x),i);if(dead)throw new Over();return r};
  g.ui.over=async w=>{if(!link.dead)say({k:'over',a:[w],s:snap(g)});return ui.over(w)};
@@ -36,6 +36,7 @@ async function hostGame(opt,link,say,offs){const tag=opt.game;let dead=false,sen
    else if(c.c==='echo'){const f=g.echoes(p).find(f=>f.h.u===c.u&&f.a===find(c.a)&&f.g.c.id===[...p.hand,...p.grave].find(x=>x.u===c.g)?.c.id);if(f)await g.echo(p,f.h,f.a,f.g)}
    else if(c.c==='invade'){const f=g.invades(p).find(f=>f.h.u===c.u&&f.a===find(c.a)&&f.b===find(c.b));if(f)await g.invade(p,f.h,f.a,f.b)}
    else if(c.c==='fate'){const f=g.fates(p).find(f=>f.h.u===c.u&&f.a===find(c.a));if(f)await g.fate(p,f.h,f.a)}
+   else if(c.c==='koku'&&h&&g.canKoku(p,h))await g.koku(p,h);
    else if(c.c==='yomi'){const r=g.yomis(p).find(r=>r.h.c.id===c.id);if(r)await g.yomi(p,r.h)}
    else if(c.c==='daisho'){const f=g.dais(p).find(f=>f.h.u===c.u&&f.a===find(c.a));if(f&&c.n>=0&&c.n<=g.daiMax(p,f.a))await g.daisho(p,f.h,f.a,c.n|0)}
    else if(c.c==='peel'&&m&&g.ctrl(m)===p&&g.canPeel(p,m))await g.peel(p,m);
@@ -44,12 +45,12 @@ async function hostGame(opt,link,say,offs){const tag=opt.game;let dead=false,sen
    else if(c.c==='attack'&&m&&g.ctrl(m)===p&&g.canAttack(p,m)){const t=c.t?find(c.t):null,ts=g.targets(p);if(t?ts.includes(t):!ts.length||g.sneak(p,m))await g.attack(p,m,t)}}};
  await g.run(turn);return opt.res}
 function guestGame(opt,link,say,offs){const tag=opt.game;return new Promise(res=>{const reg=new Map(),q=[];let run=false,pend=null,done=false;
- const g=G=Object.assign(Object.create(Game.prototype),{C:CARDS,ui,ai:AI,rnd:Math.random,two:true,uid:1e9,turn:0,active:0,winner:null,P:[0,1].map(i=>({i,lp:START,deck:[],ex:[],ren:0,syu:0,kak:0,hyo:0,kyo:0,shin:0,hand:[],mon:Array(SLOTS).fill(null),back:Array(SLOTS).fill(null),grave:[]}))});window.G=g;
+ const g=G=Object.assign(Object.create(Game.prototype),{C:CARDS,ui,ai:AI,rnd:Math.random,two:true,uid:1e9,turn:0,active:0,winner:null,P:[0,1].map(i=>({i,lp:START,deck:[],ex:[],ren:0,syu:0,kak:0,hyo:0,kyo:0,shin:0,hand:[],mon:Array(SLOTS).fill(null),back:Array(SLOTS).fill(null),grave:[],gate:null}))});window.G=g;
  const over=async w=>{if(done)return;done=true;document.querySelector('#dlg').classList.remove('on');await ui.over(w);res(opt.res)};
  NET={quit(){quit=true;say({k:'quit'});over(1-V)}};offs(link.onEnd(()=>{if(!q.some(m=>m.k==='over'))over(V)}));
  // 操作は送るだけ。次の「go」が届いたら、また自分で動かせる
  const cmd=(c,o)=>new Promise(r=>{pend=r;say({k:'c',c,...o})});
- Object.assign(g,{summon:(p,h,face,of,at)=>cmd('summon',{u:h.u,face,of:of.map(m=>m.u),at}),magic:(p,h,a,at)=>cmd('magic',{u:h.u,at}),set:(p,h,at)=>cmd('set',{u:h.u,at}),fuse:(p,h,a,b)=>cmd('fuse',{u:h.u,a:a.u,b:b.u}),rally:(p,h,at)=>cmd('rally',{u:h.u,at}),awake:(p,h,a,b)=>cmd('awake',{u:h.u,a:a.u,b:b.u}),haunt:(p,h,a)=>cmd('haunt',{u:h.u,a:a.u}),echo:(p,h,a,x)=>cmd('echo',{u:h.u,a:a.u,g:x.u}),invade:(p,h,a,b)=>cmd('invade',{u:h.u,a:a.u,b:b.u}),yomi:(p,h)=>cmd('yomi',{id:h.c.id}),daisho:(p,h,a,n)=>cmd('daisho',{u:h.u,a:a.u,n}),fate:(p,h,a)=>cmd('fate',{u:h.u,a:a.u}),peel:(p,m)=>cmd('peel',{u:m.u}),flip:(p,m)=>cmd('flip',{u:m.u}),attack:(p,m,t)=>cmd('attack',{u:m.u,t:t?.u}),toMain2(p){p.main2=true;say({k:'c',c:'main2'})}});
+ Object.assign(g,{summon:(p,h,face,of,at)=>cmd('summon',{u:h.u,face,of:of.map(m=>m.u),at}),magic:(p,h,a,at)=>cmd('magic',{u:h.u,at}),set:(p,h,at)=>cmd('set',{u:h.u,at}),fuse:(p,h,a,b)=>cmd('fuse',{u:h.u,a:a.u,b:b.u}),rally:(p,h,at)=>cmd('rally',{u:h.u,at}),awake:(p,h,a,b)=>cmd('awake',{u:h.u,a:a.u,b:b.u}),haunt:(p,h,a)=>cmd('haunt',{u:h.u,a:a.u}),echo:(p,h,a,x)=>cmd('echo',{u:h.u,a:a.u,g:x.u}),invade:(p,h,a,b)=>cmd('invade',{u:h.u,a:a.u,b:b.u}),koku:(p,h)=>cmd('koku',{u:h.u}),yomi:(p,h)=>cmd('yomi',{id:h.c.id}),daisho:(p,h,a,n)=>cmd('daisho',{u:h.u,a:a.u,n}),fate:(p,h,a)=>cmd('fate',{u:h.u,a:a.u}),peel:(p,m)=>cmd('peel',{u:m.u}),flip:(p,m)=>cmd('flip',{u:m.u}),attack:(p,m,t)=>cmd('attack',{u:m.u,t:t?.u}),toMain2(p){p.main2=true;say({k:'c',c:'main2'})}});
  const go=async()=>{while(q.length&&!done){const m=q.shift();if(m.s)apply(g,m.s,reg);const a=des(m.a||[],reg);
   if(m.k==='go'){if(pend){const r=pend;pend=null;r()}else human(g,g.P[V]).then(()=>{if(!done)say({k:'c',c:'end'})},()=>{})}
   else if(m.k==='think'){draw();phase(THINK)}
