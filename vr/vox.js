@@ -4,7 +4,7 @@ const imgs={},geos={};
 export const img=src=>imgs[src]??=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 export const got={};// 読みおわった絵(すぐ使う)
 export const load=async src=>{got[src]=await img(src);return got[src]};
-export const hrFile=c=>`images/${c.hr===1?'haryu-dot':c.hr}.png`;
+export const hrFile=c=>HRF(c.hr);
 export const artOf=c=>c.hr?[hrFile(c)]:[SHEET[c.sh||0][0]];
 // カードの絵を、キャンバスに出す
 export function drawArt(ctx,c,x,y,w,h){ctx.imageSmoothingEnabled=false;if(c.hr){const i=got[hrFile(c)];if(i)ctx.drawImage(i,0,0,i.height,i.height,x,y,w,h);return}const[f]=SHEET[c.sh||0],i=got[f];if(i)ctx.drawImage(i,c.sp%16*96,(c.sp/16|0)*96,96,96,x,y,w,h)}

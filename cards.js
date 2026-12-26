@@ -6,7 +6,8 @@
 // 効果の強さで引く: 小さい効果 -100〜300 / 中くらい -300〜600 / 強い・守り役 -700以上。効果つきは同じ生贄の数の効果なしを超えない
 // デッキの比率: モンスター19(生贄0=15・1=3・2=1) 魔法14 罠7。同じカードは3枚まで。n:0は控え
 // 絵の表。[ファイル, たての数]。1〜4弾は1枚、5弾からは弾ごとに1枚(sh:弾)。使う時に初めて読むので、弾がふえても最初は重くならない
-const NSP=16,SHEET={0:['sprites.png?v=11',10],5:['sprites-5.png?v=1',3],6:['sprites-6.png?v=1',3],7:['sprites-7.png?v=2',3],8:['sprites-8.png?v=1',3],9:['sprites-9.png?v=1',3],10:['sprites-10.png?v=1',3],11:['sprites-11.png?v=1',3],12:['sprites-12.png?v=1',3],13:['sprites-13.png?v=1',3],14:['sprites-14.png?v=1',3],15:['sprites-15.png?v=1',4],16:['sprites-16.png?v=1',3],17:['sprites-17.png?v=1',3],18:['sprites-18.png?v=1',3],19:['sprites-19.png?v=1',3],20:['sprites-20.png?v=1',3],21:['sprites-21.png?v=1',3],g:['sprites-g21.png?v=1',4]},sheet=c=>SHEET[c.sh||0];
+// 神の絵を新しくした時、前の絵の控え(sw.js は絵の控えを先に出す)に当たらないよう、ファイル名の後ろに2を付けた
+const HRF=h=>`images/${h===1?'haryu-dot':h+(/^(guren|meidoku|soukai)shin$/.test(h)?'2':'')}.png`,NSP=16,SHEET={0:['sprites.png?v=11',10],5:['sprites-5.png?v=1',3],6:['sprites-6.png?v=1',3],7:['sprites-7.png?v=2',3],8:['sprites-8.png?v=1',3],9:['sprites-9.png?v=1',3],10:['sprites-10.png?v=1',3],11:['sprites-11.png?v=1',3],12:['sprites-12.png?v=1',3],13:['sprites-13.png?v=1',3],14:['sprites-14.png?v=1',3],15:['sprites-15.png?v=1',4],16:['sprites-16.png?v=1',3],17:['sprites-17.png?v=1',3],18:['sprites-18.png?v=1',3],19:['sprites-19.png?v=1',3],20:['sprites-20.png?v=1',3],21:['sprites-21.png?v=1',3],g:['sprites-g21b.png?v=1',4]},sheet=c=>SHEET[c.sh||0];
 const spStyle=c=>{const[f,R]=sheet(c);return`${c.sh?`background-image:url(${f});`:''}background-size:${NSP*100}% ${R*100}%;background-position:${c.sp%NSP/(NSP-1)*100}% ${(c.sp/NSP|0)/(R-1)*100}%`};
 const CARDS=[
 {id:'ryu',name:'雷雲の翼竜',t:'モンスター',a:'風',w:'zap',sp:0,s:2,p:2800,g:2400,n:1,tx:'自分の墓地が10枚以上なら、生贄1体で召喚できる。場に出た時、相手のモンスターを2体まで手札に戻す。'},
@@ -908,4 +909,4 @@ const BY=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 // 運命召喚の姿: BY['id#表の数']。id は同じまま、攻守と絵だけが変わる(key=通信と控えで使う名前、b0=もとのカード)
 for(const c of CARDS)if(c.sou)c.forms=c.sou.map(([p,g,sp],n)=>{const x={...c,p,g,sp,hr:c.hr&&(n?c.hr+'2':c.hr),kao:n,key:c.id+'#'+n,b0:c};Object.defineProperty(BY,x.key,{value:x});return x});
 for(const c of CARDS)if(c.fate||c.dai){const f=(c.fate||c.dai).map(([p,g,sp],n)=>({...c,p,g,sp,hr:n>(c.dai?1:2)?c.hr:undefined,...(c.dai?{dn:n}:{fn:n}),key:c.id+'#'+n,b0:c}));c.forms=f;for(const x of f)Object.defineProperty(BY,x.key,{value:x})}
-if(typeof module!=='undefined')module.exports={CARDS,BY,SHEET};
+if(typeof module!=='undefined')module.exports={CARDS,BY,SHEET,HRF};
