@@ -1,6 +1,6 @@
 // VRの試作の入口: 画面・VRのはじまりと終わり・コントローラー。戦いは battle.js
 import * as THREE from './lib/three.module.js';
-import{load,artOf,drawArt}from'./vox.js';
+import{load,artOf,drawArt,monster}from'./vox.js';
 import{ME,FOE}from'./decks.js';
 import{battle}from'./battle.js';
 import{LIFT}from'./arena.js';
@@ -33,7 +33,7 @@ const ok=await(navigator.xr?.isSessionSupported?.('immersive-vr').catch(()=>fals
 if(ok)btn.disabled=false;else say('このページは、Meta Quest のブラウザで開くと遊べます。');
 btn.onclick=async()=>{if(ses)return;btn.disabled=true;try{const me=cardsOf(pick.me.deck),foe=cardsOf(pick.foe.deck);
   const s=navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});// 押した時にすぐ頼む(先に待つと断られる)
-  ses=await s;await Promise.all([...new Set([...me,...foe,...CARDS.filter(c=>c.tok)].flatMap(artOf))].map(load));await R.xr.setSession(ses);R.xr.setReferenceSpace(R.xr.getReferenceSpace().getOffsetReferenceSpace(new XRRigidTransform({x:0,y:-LIFT,z:0})));document.body.classList.add('in-xr');say('');
+  ses=await s;await Promise.all([...new Set([...me,...foe,...CARDS.filter(c=>c.tok)].flatMap(artOf))].map(load));for(const c of new Set([...me,...foe]))if(c.god)monster(c)/* 神は点が多いので、先に立体を作っておく */;await R.xr.setSession(ses);R.xr.setReferenceSpace(R.xr.getReferenceSpace().getOffsetReferenceSpace(new XRRigidTransform({x:0,y:-LIFT,z:0})));document.body.classList.add('in-xr');say('');
   ses.addEventListener('end',()=>{B?.stop();B=null;ses=null;SE.music('');document.body.classList.remove('in-xr');btn.disabled=false});
   B=battle(app,{me,foe,who:pick.foe,miss:pick.foe.miss})}catch(e){ses?.end?.().catch?.(()=>{});ses=null;btn.disabled=false;say('はじめられませんでした。もう一度おしてください。');console.warn(e)}};
 R.setAnimationLoop((t,f)=>{const now=t/1000,dt=Math.min(.05,Math.max(.001,now-lastT));lastT=now;if(!ses||!B)return;read();B.update(dt,now);R.render(scene,cam);if(Q.has('iwer'))window.VI={calls:R.info.render.calls,tri:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures}});

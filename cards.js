@@ -897,9 +897,9 @@ const CARDS=[
 {id:'shinjuushi',name:'真珠のウミウシ',t:'モンスター',a:'水',f:'深海',w:'bubble',gd:20,lim:1,sp:44,sh:'g',s:0,p:1300,g:1200,n:0,tx:'場に出た時、手札の生贄0の双貌モンスター1体を場に出せる。'},
 {id:'yuusha',name:'暁の勇者',t:'モンスター',a:'光',w:'light',hr:'yuusha',gd:21,lim:1,sp:45,sh:'g',s:2,p:2500,g:2000,n:0,tx:'戦闘で相手モンスターを破壊した時、墓地の生贄0のモンスター1体を守備表示で場に出す。'},
 {id:'hatamochi',name:'暁の旗持ち',t:'モンスター',a:'火',w:'fire',gd:21,lim:1,sp:46,sh:'g',s:0,p:1400,g:1300,n:0,tx:'場に出た時、手札の生贄0のモンスター1体を、守備表示で場に出せる。'},
-{id:'gurenshin',name:'紅蓮神',t:'モンスター',a:'火',f:'神',w:'lava',hr:'gurenshin',gd:21,lim:1,god:1,sp:47,sh:'g',s:3,p:2900,g:2500,n:0,tx:'3体を生贄にして召喚する。召喚した時、相手モンスターをすべて破壊する。3回やぶられるまで場に残る。'},
-{id:'meidokushin',name:'冥毒神',t:'モンスター',a:'闇',f:'神',w:'poison',hr:'meidokushin',gd:21,lim:1,god:2,sp:48,sh:'g',s:3,p:2600,g:2800,n:0,tx:'3体を生贄にして召喚する。召喚した時と自分のターンの始めに、相手モンスターすべてに毒を付ける。3回やぶられるまで場に残る。'},
-{id:'soukaishin',name:'蒼海神',t:'モンスター',a:'水',f:'神',w:'bubble',hr:'soukaishin',gd:21,lim:1,god:3,sp:49,sh:'g',s:3,p:2800,g:2600,n:0,tx:'3体を生贄にして召喚する。召喚した時、相手の場のカードをすべて手札にもどす。3回やぶられるまで場に残る。'},
+{id:'gurenshin',name:'紅蓮神',t:'モンスター',a:'火',f:'神',w:'lava',hr:'gurenshin',kei:['kuma','iwao'],gd:21,lim:1,god:1,sp:47,sh:'g',s:3,p:2900,g:2500,n:0,tx:'3体を生贄にして召喚する。召喚した時、相手モンスターをすべて破壊する。3回やぶられるまで場に残る。'},
+{id:'meidokushin',name:'冥毒神',t:'モンスター',a:'闇',f:'神',w:'poison',hr:'meidokushin',kei:['dokuhebi','dokuouja'],gd:21,lim:1,god:2,sp:48,sh:'g',s:3,p:2600,g:2800,n:0,tx:'3体を生贄にして召喚する。召喚した時と自分のターンの始めに、相手モンスターすべてに毒を付ける。3回やぶられるまで場に残る。'},
+{id:'soukaishin',name:'蒼海神',t:'モンスター',a:'水',f:'神',w:'bubble',hr:'soukaishin',kei:['rangei'],gd:21,lim:1,god:3,sp:49,sh:'g',s:3,p:2800,g:2600,n:0,tx:'3体を生贄にして召喚する。召喚した時、相手の場のカードをすべて手札にもどす。3回やぶられるまで場に残る。'},
 {id:'kooni',tok:true,name:'ちびあわ',t:'モンスター',a:'水',w:'bubble',sp:12,s:0,p:500,g:500,n:0,tx:''},
 ];
 // 控えのデッキから出るモンスター(錬成・集結・覚醒)
