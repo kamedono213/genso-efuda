@@ -37,7 +37,7 @@ const NS=PACK_SERIES.length,deckOf=d=>({id:'my-'+d.id,name:d.name,face:BY[d.hero
 let MINE=mine();const openN=()=>{let n=1;while(n<NS&&actions.setOpen(n+1))n++;return n};const trial=n=>[HAJIME,...STARTER_DECKS.filter(d=>d.expansion===n).map(d=>({id:d.id,name:d.name,face:d.hero,deck:d.deck})),...cpusOf(n).filter(p=>p.champion).map(p=>({id:'try-'+p.id,name:p.deckName,face:p.face,deck:p.deck})),...(n===1?SAMPLE.slice(0,1):n===21?SAMPLE.slice(1):[])],foes=n=>[...cpusOf(n),...(n===21?GODS:[])];
 const pick={auto:!MINE[0],me:MINE[0]||HAJIME,foe:cpusOf(1)[0],n:1};
 $('#back').innerHTML=furi('もとのゲームにもどる');
-$('#how').innerHTML=[['🏠','はじめは、自分の家。右手のAを長くおすと、地図へ'],['👉','光で指して、人さし指のトリガーで決める。床を指すと、そこへ移る'],['✊','カード・デッキ・売り物は、にぎって持てる'],['🃏','対戦では、カードを場へポイッと投げる'],['🔄','カードを持ったまま、A(左手はX)か人さし指のボタンで、攻撃と守備(裏)を切りかえ'],['⚔️','モンスターをにぎって、相手へ投げると攻撃'],['✨','左の金の山が光ったら、おすと特別な召喚。モンスターを仲間に重ねてもできる'],['🕹️','右スティックで、向きをかえる'],['✋','金の棒をつかむと、手札や板を好きな場所へ動かせる'],['⏱️','対戦では、右手のAを長くおすと、ターン終了']].map(([i,t])=>`<li><b>${i}</b><span>${furi(t)}</span></li>`).join('');
+$('#how').innerHTML=[['🏠','はじめは、自分の家。まどの前の机でデッキを直したり、モンスターを出して遊んだりできる。右手のAを長くおすと、地図へ'],['👉','光で指して、人さし指のトリガーで決める。床を指すと、そこへ移る'],['✊','カード・デッキ・売り物は、にぎって持てる'],['🃏','対戦では、カードを場へポイッと投げる'],['🔄','カードを持ったまま、A(左手はX)か人さし指のボタンで、攻撃と守備(裏)を切りかえ'],['⚔️','モンスターをにぎって、相手へ投げると攻撃'],['✨','左の金の山が光ったら、おすと特別な召喚。モンスターを仲間に重ねてもできる'],['🕹️','右スティックで、向きをかえる'],['✋','金の棒をつかむと、手札や板を好きな場所へ動かせる'],['⏱️','対戦では、右手のAを長くおすと、ターン終了']].map(([i,t])=>`<li><b>${i}</b><span>${furi(t)}</span></li>`).join('');
 // 本体と同じ決まりで、その相手と本番の対戦ができるか
 const canWin=p=>{const done=Object.keys(getSave().cpuWinCounts);return actions.setOpen(p.set)&&(p.god?isGodOpen(done):isCpuPersonaUnlocked(p.id,{clearedCpuIds:done}))};
 const isMine=()=>pick.me.id.startsWith('my-');
