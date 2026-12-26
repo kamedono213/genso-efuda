@@ -17,7 +17,7 @@ main{max-width:620px;margin:0 auto;padding:18px 16px 30px;display:grid;gap:16px;
 <div id="xr"></div>
 <script>
 // 版の番号。VRのファイルを変えたら、かならず1つ上げる(全部の部品をこの番号つきで読むので、古い控えがまざらない)
-window.VRV=57;
+window.VRV=58;
 for(const f of['cards','engine','furi','se'])document.write(`<script src="${f}.js?v=${VRV}"><\/script>`);
 {const m=document.createElement('script');m.type='importmap';m.textContent=JSON.stringify({imports:Object.fromEntries(['main','battle','vox','ui','arena','decks','prefs','voice','grave','gaze','kind','fx','fight','cry'].map(f=>[`./vr/${f}.js`,`./vr/${f}.js?v=${VRV}`]))});document.head.append(m)}
 </script>
