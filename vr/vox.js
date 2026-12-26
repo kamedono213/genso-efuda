@@ -1,5 +1,6 @@
 // ドット絵を、厚みのある立体(点=小さな箱)にする。ふちはうすく、体の真ん中ほどふくらむ
 import * as THREE from './lib/three.module.js';
+import{kindOf,moveOf,faceOf}from'./kind.js';
 const imgs={},geos={};
 export const img=src=>imgs[src]??=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src+'?v='+window.VRV});
 export const got={};// 読みおわった絵(すぐ使う)
@@ -29,9 +30,19 @@ export function voxGeo(c,fr=0,thin=0){const key=(c.hr||(c.sh||0)+'/'+c.sp)+':'+f
    if(dx===1)quad([X+1,Y,b],[X+1,Y,a],[X+1,Y+1,a],[X+1,Y+1,b],n,e);else if(dx===-1)quad([X,Y,a],[X,Y,b],[X,Y+1,b],[X,Y+1,a],n,e);else if(dy===-1)quad([X,Y+1,b],[X+1,Y+1,b],[X+1,Y+1,a],[X,Y+1,a],n,e);else quad([X,Y,a],[X+1,Y,a],[X+1,Y,b],[X,Y,b],n,e)}}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.scale(1/N,1/N,1/N);
  g.userData={lo:(N-1-hi)/N,hi:(N-lo)/N,l:l/N-.5,r:(r+1)/N-.5,empty:!pos.length,pal:P.filter(Boolean)};return geos[key]=g}
+// ---- 体のしなり。骨の無いドット絵を、足ぶみ・はばたき・うねり・かがみ・のび・ひねりで動かす
+// a: 足ぶみ,その位相,うねり,はばたき  b: かがみ,のび,ひねり,白い光  k: 頭の向き,足の高さ,頭の高さ,くずれ
+const RIG=`{float yy=clamp((transformed.y-rk.y)/max(.05,rk.z-rk.y),0.,1.),fx=abs(rk.x)>.5?transformed.x*rk.x:0.,zs=transformed.z>0.?1.:-1.;
+ float lw=1.-smoothstep(.0,.42,yy),st=sin(ra.y+zs*1.57+transformed.x*5.);transformed.x+=ra.x*st*lw*.075;transformed.y+=ra.x*max(0.,cos(ra.y+zs*1.57+transformed.x*5.))*lw*.05;
+ transformed.z+=ra.z*sin(transformed.x*8.+yy*4.-ra.y)*.075;transformed.y+=ra.z*sin(transformed.x*7.-ra.y)*.03*yy;
+ float ww=smoothstep(.12,.46,abs(transformed.x))*smoothstep(.25,.65,yy);transformed.y+=ra.w*sin(ra.y)*ww*.17;transformed.z+=ra.w*cos(ra.y)*ww*.16;
+ float s2=yy*yy;if(abs(rk.x)>.5){transformed.x+=rk.x*(rb.x*s2*.42+rb.y*max(0.,fx+.12)*(.4+.6*yy));}else{transformed.z+=(rb.x*.42+rb.y*.3)*s2;}transformed.y-=abs(rb.x)*s2*.12;
+ float an=rb.z*yy,sn=sin(an),cs=cos(an);transformed.xz=mat2(cs,-sn,sn,cs)*transformed.xz;}`;
+export function rigUp(m,R){m.onBeforeCompile=s=>{Object.assign(s.uniforms,R);s.vertexShader='uniform vec4 ra,rb,rk;varying vec3 vRp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRp=transformed;'+RIG);
+  s.fragmentShader='uniform vec4 rb,rk;uniform vec3 rc;varying vec3 vRp;\n'+s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nif(rk.w>0.){vec3 q=floor(vRp*38.);float n=fract(sin(dot(q,vec3(12.9,78.2,37.7)))*43758.5)*.6+vRp.y*.4;if(n<rk.w)discard;if(n<rk.w+.09)gl_FragColor.rgb=rc;}gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(rc,vec3(1.),.7),rb.w);')};m.customProgramCacheKey=()=>'rig1';return m}
 const SIZE=c=>c.god?7:c.s>1||c.ex||c.hr?(c.s>1||c.ex?1.95:1.7):c.s?1.35:.92;
 // 1体の立体。body(息)・wing(はばたき)・glow(光)
-export function monster(c){const g=new THREE.Group(),S=SIZE(c),rig=new THREE.Group();g.add(rig);const mat=new THREE.MeshLambertMaterial({vertexColors:true}),parts=[];
+export function monster(c){const g=new THREE.Group(),S=SIZE(c),rig=new THREE.Group();g.add(rig);const R={ra:{value:new THREE.Vector4()},rb:{value:new THREE.Vector4()},rk:{value:new THREE.Vector4(0,0,1,0)},rc:{value:new THREE.Color(1,.8,.4)}},mat=rigUp(new THREE.MeshLambertMaterial({vertexColors:true}),R),parts=[];
  const base=voxGeo(c,0),foot=base.userData.lo;const add=(geo,m=mat)=>{if(geo.userData.empty)return null;const q=new THREE.Mesh(geo,m);q.position.y=-foot;rig.add(q);parts.push(q);return q};
- if(c.hr){g.userData.wing=add(voxGeo(c,1,1));g.userData.tail=add(voxGeo(c,2));add(voxGeo(c,3));const gm=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.6});const q=add(voxGeo(c,4,1),gm);if(q){q.scale.z=5.2;q.material.depthWrite=false}g.userData.glow=gm}else add(base);
- rig.scale.setScalar(S);Object.assign(g.userData,{rig,mat,S,h:(base.userData.hi-foot)*S,w:(base.userData.r-base.userData.l)*S,pal:base.userData.pal,parts});return g}
+ if(c.hr){g.userData.wing=add(voxGeo(c,1,1));g.userData.tail=add(voxGeo(c,2));add(voxGeo(c,3));const gm=rigUp(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.6}),R);const e=voxGeo(c,4,1);if(!e.userData.z5){e.userData.z5=1;if(!e.userData.empty)e.scale(1,1,5.2)}/* のばすのは形のほう(動きまでのびないように) */const q=add(e,gm);if(q)q.material.depthWrite=false;g.userData.glow=gm}else add(base);
+ R.rk.value.set(faceOf(c),foot,base.userData.hi,0);rig.scale.setScalar(S);Object.assign(g.userData,{R,f:faceOf(c),kind:kindOf(c),move:moveOf(c),rig,mat,S,h:(base.userData.hi-foot)*S,w:(base.userData.r-base.userData.l)*S,pal:base.userData.pal,parts});return g}

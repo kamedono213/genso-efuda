@@ -5,6 +5,7 @@ import{ME,FOE}from'./decks.js';
 import{battle}from'./battle.js';
 import{listen,has as hasVoice}from'./voice.js';
 import{set,keep}from'./prefs.js';
+import{cries}from'./cry.js';
 const $=q=>document.querySelector(q),Q=new URLSearchParams(location.search);
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(1);R.setSize(innerWidth,innerHeight);R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');R.xr.setFoveation(1);R.outputColorSpace=THREE.SRGBColorSpace;$('#xr').append(R.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(80,innerWidth/innerHeight,.05,90);cam.position.set(0,1.6,0);scene.add(cam);
@@ -35,7 +36,7 @@ await Promise.all([...arts].map(load));rows();
 const btn=$('#vr'),say=t=>$('#msg').innerHTML=furi(t);btn.innerHTML=furi('VRではじめる');
 const ok=await(navigator.xr?.isSessionSupported?.('immersive-vr').catch(()=>false)??false);
 if(ok)btn.disabled=false;else say('このページは、Meta Quest のブラウザで開くと遊べます。');
-btn.onclick=async()=>{if(ses)return;btn.disabled=true;try{const me=cardsOf(pick.me.deck),foe=cardsOf(pick.foe.deck);
+btn.onclick=async()=>{if(ses)return;btn.disabled=true;(app.cries??=cries()).open();try{const me=cardsOf(pick.me.deck),foe=cardsOf(pick.foe.deck);
   const s=navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});// 押した時にすぐ頼む(先に待つと断られる)
   ses=await s;ses.addEventListener('end',()=>{if(sessionStorage.getItem('mrvr_up')){sessionStorage.removeItem('mrvr_up');renew()}});await Promise.all([...new Set([...me,...foe,...CARDS.filter(c=>c.tok)].flatMap(artOf))].map(load));for(const c of new Set([...me,...foe]))if(c.god)monster(c)/* 神は点が多いので、先に立体を作っておく */;await R.xr.setSession(ses);R.xr.getReferenceSpace().addEventListener?.('reset',()=>app.onReset?.());document.body.classList.add('in-xr');say('');
   ses.addEventListener('end',()=>{B?.stop();B=null;ses=null;app.onReset=null;SE.music('');document.body.classList.remove('in-xr');btn.disabled=false});
