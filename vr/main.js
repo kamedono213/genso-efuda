@@ -27,7 +27,7 @@ export const app={THREE,R,scene,cam,hands,ray,buzz,headCam:()=>R.xr.getCamera(),
 // ---- 入口の画面
 const pick={me:ME[0],foe:FOE[0]};
 $('#t1').innerHTML=furi('自分のデッキ');$('#t2').innerHTML=furi('相手');$('#back').innerHTML=furi('もとのゲームにもどる');
-$('#how').innerHTML=[['✊','カードをにぎって、場へ投げる。手首をひっくり返すと、裏でふせる'],['👉','モンスターをにぎって、相手へ投げると攻撃'],['👆','光で指して、人さし指のトリガーでもえらべる'],['👀','1秒見つめると、大きく見える'],['🕹️','スティックで、見る高さ・向き・近さをかえる'],['⏱️','左右のスティックを、いっしょに1秒おしこむとターン終了']].map(([i,t])=>`<li><b>${i}</b><span>${furi(t)}</span></li>`).join('');
+$('#how').innerHTML=[['✊','カードをにぎって、場へ投げる。手首をひっくり返すと、裏でふせる'],['👉','モンスターをにぎって、相手へ投げると攻撃'],['👆','光で指して、人さし指のトリガーでもえらべる'],['🕹️','左スティックで歩く。右スティックで、見る角度と向きをかえる'],['✋','金の棒をつかむと、手札や板を好きな場所へ動かせる'],['⏱️','左右のスティックを、いっしょに1秒おしこむとターン終了']].map(([i,t])=>`<li><b>${i}</b><span>${furi(t)}</span></li>`).join('');
 const rows=()=>{for(const[k,l]of[['me',ME],['foe',FOE]]){const E=$('#'+k);E.innerHTML='';for(const d of l){const b=document.createElement('button');b.className=pick[k]===d?'on':'';b.dataset.id=d.id;const c=document.createElement('canvas');c.width=c.height=144;drawArt(c.getContext('2d'),BY[d.face],0,0,144,144);b.append(c);b.insertAdjacentHTML('beforeend',`<span>${furi(d.name)}${d.stars?'<br>'+'★'.repeat(d.stars):''}</span>`);b.onclick=()=>{pick[k]=d;rows()};E.append(b)}}};
 const cardsOf=d=>Object.entries(d).map(([id,n])=>({...BY[id],n}));
 let ses=null,B=null,lastT=0;

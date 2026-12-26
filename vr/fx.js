@@ -8,7 +8,7 @@ export const FX={fire:[0xffe27a,0xff8a1e,0xd8300e],lava:[0xffe27a,0xff6a1a,0x7a1
 const wmap={claw:ROCK,spike:ROCK,bite:ROCK,tackle:ROCK,rock:ROCK};
 export const fxOf=c=>FX[c.w]||wmap[c.w]||{火:FX.fire,水:FX.bubble,風:FX.wind,光:FX.light,闇:FX.dark,地:ROCK}[c.a]||GOLD;
 export const elOf=c=>({火:FX.fire,水:FX.bubble,風:FX.wind,光:FX.light,闇:FX.dark,地:ROCK})[c.a]||GOLD;
-const box=new THREE.BoxGeometry(1,1,1),cone=new THREE.ConeGeometry(.5,1,5).translate(0,.5,0),ball=new THREE.IcosahedronGeometry(1,1),flat=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),tube=new THREE.CylinderGeometry(1,1,1,12,1,true).translate(0,.5,0),beamG=new THREE.CylinderGeometry(1,1,1,24,1,true).translate(0,.5,0);
+const PG=new THREE.PlaneGeometry(1,1),DG=new THREE.DodecahedronGeometry(.5,0),/* 使いまわす(毎回作ると、残ってたまる) */box=new THREE.BoxGeometry(1,1,1),cone=new THREE.ConeGeometry(.5,1,5).translate(0,.5,0),ball=new THREE.IcosahedronGeometry(1,1),flat=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),tube=new THREE.CylinderGeometry(1,1,1,12,1,true).translate(0,.5,0),beamG=new THREE.CylinderGeometry(1,1,1,24,1,true).translate(0,.5,0);
 // 三日月(両はしが細い)
 const moonG=(()=>{const n=18,p=[],ix=[];for(let i=0;i<=n;i++){const k=i/n,a=-1.15+k*2.3,w=Math.sin(k*Math.PI)*.2;p.push(Math.cos(a)*(1-w)-.6,Math.sin(a)*(1-w),0,Math.cos(a)-.6,Math.sin(a),0);if(i<n){const j=i*2;ix.push(j,j+1,j+2,j+2,j+1,j+3)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);return g})();
 export function effects(root,T,eye){
@@ -26,7 +26,7 @@ export function effects(root,T,eye){
  const beam=(p,c,r,h,ms)=>{const m=new THREE.Mesh(beamG,add(gt,c));m.position.copy(p);return run(m,ms,k=>{const e=out(Math.min(1,k*2.2));m.scale.set(r*(1.15-.35*k),Math.max(.01,h*e),r*(1.15-.35*k));m.material.opacity=k<.55?.62:.62*(1-(k-.55)/.45)})};
  const ring=(p,c,r,ms)=>{const m=new THREE.Mesh(flat,add(rt,c));m.position.copy(p);m.position.y+=.04;return run(m,ms,k=>{m.scale.setScalar(.2+r*2*out(k));m.rotation.y=k*2;m.material.opacity=1-k})};
  // 空中に立つ輪(見る人の方を向く)
- const wave0=(p,c,r,ms)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),add(rt,c));m.position.copy(p);m.lookAt(root.localToWorld(eye()));return run(m,ms,k=>{m.scale.setScalar(.1+r*2*out(k));m.material.opacity=1-k})};
+ const wave0=(p,c,r,ms)=>{const m=new THREE.Mesh(PG,add(rt,c));m.position.copy(p);m.lookAt(root.localToWorld(eye()));return run(m,ms,k=>{m.scale.setScalar(.1+r*2*out(k));m.material.opacity=1-k})};
  // 強い光のまたたき
  const flash=(p,c,r,ms=160)=>{const m=new THREE.Mesh(ball,plain(c,.9));m.position.copy(p);return run(m,ms,k=>{m.scale.setScalar(r*(.4+.6*out(k)));m.material.opacity=.85*(1-k)})};
  // ひっかき・剣: 三日月が走る
@@ -47,7 +47,7 @@ export function effects(root,T,eye){
  // うずまき(竜巻・水柱)
  const twist=(p,cols,r,h,ms)=>T.play(ms,k=>{for(let i=0;i<5;i++){const y=Math.random(),a=k*26+y*7+i*1.257,R=r*(.3+y*.7);burst(new V3(p.x+Math.cos(a)*R,y*h,p.z+Math.sin(a)*R),cols,1,2.2,.05*(1+r),{g:-1,life:.35,dir:new V3(-Math.sin(a),.35,Math.cos(a)),spread:.1,w:.03,h:.03})}});
  // 岩を持ち上げて、投げつける
- const rocks=(a,b,s,n=5,ms=560,c=0x8a7a68)=>{const m=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.5,0),new THREE.MeshLambertMaterial({color:c,flatShading:true,transparent:true}),n),L=[...Array(n)].map((_,i)=>[a.x+Math.cos(i*2.4)*.55*s,a.z+Math.sin(i*2.4)*.55*s,.18+Math.random()*.2,Math.random()*5,i*.06]);m.frustumCulled=false;return run(m,ms,k=>{L.forEach(([x,z,r,t,d],i)=>{const u=Math.min(1,k/.5),f=Math.max(0,Math.min(1,(k-.5-d)/.24)),y=.15+out(u)*(a.y+.35*s+i*.05);ob.position.set(x+(b.x-x)*f,y+(b.y-y)*f,z+(b.z-z)*f);ob.rotation.set(t+k*9,t+k*6,0);ob.scale.setScalar(f>=1?.001:r*s*Math.min(1,k*6));ob.updateMatrix();m.setMatrixAt(i,ob.matrix)});m.instanceMatrix.needsUpdate=true}).then(()=>m.geometry.dispose())};
+ const rocks=(a,b,s,n=5,ms=560,c=0x8a7a68)=>{const m=new THREE.InstancedMesh(DG,new THREE.MeshLambertMaterial({color:c,flatShading:true,transparent:true}),n),L=[...Array(n)].map((_,i)=>[a.x+Math.cos(i*2.4)*.55*s,a.z+Math.sin(i*2.4)*.55*s,.18+Math.random()*.2,Math.random()*5,i*.06]);m.frustumCulled=false;return run(m,ms,k=>{L.forEach(([x,z,r,t,d],i)=>{const u=Math.min(1,k/.5),f=Math.max(0,Math.min(1,(k-.5-d)/.24)),y=.15+out(u)*(a.y+.35*s+i*.05);ob.position.set(x+(b.x-x)*f,y+(b.y-y)*f,z+(b.z-z)*f);ob.rotation.set(t+k*9,t+k*6,0);ob.scale.setScalar(f>=1?.001:r*s*Math.min(1,k*6));ob.updateMatrix();m.setMatrixAt(i,ob.matrix)});m.instanceMatrix.needsUpdate=true}).then(()=>m.geometry.dispose())};
  // 光のたて。hold=受け止めた broken=われた
  const shG=new THREE.CircleGeometry(1,6),shE=new THREE.RingGeometry(.9,1,6);
  const shield=(p,to,c,s,ms)=>{const g=new THREE.Group(),m=new THREE.Mesh(shG,plain(c,.3)),e=new THREE.Mesh(shE,plain(0xffffff,.95));g.add(m,e);g.position.copy(p);root.add(g);{const e=eye().sub(p).setY(0).normalize();g.lookAt(root.localToWorld(p.clone().addScaledVector(to,.75).addScaledVector(e,.6)))}let gone=false;const q={g,hit:()=>{m.material.opacity=.85},end:()=>{if(gone)return;gone=true;T.play(ms||200,k=>{g.scale.setScalar(s*(1+.15*k));m.material.opacity=.3*(1-k);e.material.opacity=1-k}).then(q.free)},free:()=>{root.remove(g);m.material.dispose();e.material.dispose()},
