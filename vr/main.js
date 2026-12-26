@@ -2,7 +2,8 @@
 import * as THREE from './lib/three.module.js';
 import{load,artOf,drawArt,monster}from'./vox.js';
 import{ME}from'./decks.js';
-import{cpusOf,GODS,PACK_SERIES,STARTER_DECKS,toBattle,getSave,validateDeck}from'./data.js';
+import{shop}from'./shop.js';
+import{refresh,cpusOf,GODS,PACK_SERIES,STARTER_DECKS,toBattle,getSave,validateDeck}from'./data.js';
 import{battle}from'./battle.js';
 import{listen,has as hasVoice}from'./voice.js';
 import{set,keep}from'./prefs.js';
@@ -27,8 +28,8 @@ export const buzz=(h,v=.4,ms=40)=>{try{h?.src?.gamepad?.hapticActuators?.[0]?.pu
 export const app={THREE,R,scene,cam,hands,ray,buzz,headCam:()=>R.xr.getCamera(),end:()=>ses?.end(),update:()=>{sessionStorage.setItem('mrvr_up','1');ses?.end()},listen:hasVoice?listen:null,ver:window.VRV,onReset:null};
 // ---- 入口の画面
 // 自分のデッキは、本体の保存から読むだけ(VRからはまだ書きこまない)。おためしは、その弾の構築デッキと王者のデッキ
-const NS=PACK_SERIES.length,SV=getSave(),MINE=SV.decks.filter(d=>validateDeck(d.cardCounts,SV.collection).valid).sort((a,b)=>(b.id===SV.activeDeckId)-(a.id===SV.activeDeckId)).map(d=>({id:'my-'+d.id,name:d.name,face:BY[d.heroCardId]?d.heroCardId:'kuma',deck:d.cardCounts})),SAMPLE=ME.filter(d=>d.id!=='hajime'),HAJIME=ME.find(d=>d.id==='hajime');
-let SETN=1;const trial=n=>[...(MINE.length||n>1?[]:[HAJIME]),...STARTER_DECKS.filter(d=>d.expansion===n).map(d=>({id:d.id,name:d.name,face:d.hero,deck:d.deck})),...cpusOf(n).filter(p=>p.champion).map(p=>({id:'try-'+p.id,name:p.deckName,face:p.face,deck:p.deck})),...(n===1?SAMPLE.slice(0,1):n===21?SAMPLE.slice(1):[])],foes=n=>[...cpusOf(n),...(n===21?GODS:[])];
+const NS=PACK_SERIES.length,mine=()=>(SV=>SV.decks.filter(d=>validateDeck(d.cardCounts,SV.collection).valid).sort((a,b)=>(b.id===SV.activeDeckId)-(a.id===SV.activeDeckId)))(getSave()).map(d=>({id:'my-'+d.id,name:d.name,face:BY[d.heroCardId]?d.heroCardId:'kuma',deck:d.cardCounts})),SAMPLE=ME.filter(d=>d.id!=='hajime'),HAJIME=ME.find(d=>d.id==='hajime');
+let MINE=mine(),SETN=1;const trial=n=>[...(MINE.length||n>1?[]:[HAJIME]),...STARTER_DECKS.filter(d=>d.expansion===n).map(d=>({id:d.id,name:d.name,face:d.hero,deck:d.deck})),...cpusOf(n).filter(p=>p.champion).map(p=>({id:'try-'+p.id,name:p.deckName,face:p.face,deck:p.deck})),...(n===1?SAMPLE.slice(0,1):n===21?SAMPLE.slice(1):[])],foes=n=>[...cpusOf(n),...(n===21?GODS:[])];
 const pick={me:MINE[0]||HAJIME,foe:cpusOf(1)[0]};
 $('#t1').innerHTML=furi('自分のデッキ');$('#t2').innerHTML=furi('相手');$('#back').innerHTML=furi('もとのゲームにもどる');
 $('#how').innerHTML=[['✊','カードをにぎって、場へポイッと投げる'],['🔄','カードを持ったまま、A(左手はX)か人さし指のボタンで、攻撃と守備(裏)を切りかえ'],['👉','モンスターをにぎって、相手へ投げると攻撃'],['✨','左の金の山が光ったら、おすと特別な召喚。モンスターを仲間に重ねてもできる'],['👆','光で指して、人さし指のトリガーでもえらべる'],['🕹️','左スティックで歩く。右スティックで、見る角度と向きをかえる'],['✋','金の棒をつかむと、手札や板を好きな場所へ動かせる'],['⏱️','右手のAを長くおすと、ターン終了']].map(([i,t])=>`<li><b>${i}</b><span>${furi(t)}</span></li>`).join('');
@@ -41,12 +42,13 @@ const arts=new Set(['images/card-back.png','images/atk.svg','images/def.svg']);f
 await Promise.all([...arts].map(load));rows();
 const btn=$('#vr'),say=t=>$('#msg').innerHTML=furi(t);btn.innerHTML=furi('VRではじめる');
 const ok=await(navigator.xr?.isSessionSupported?.('immersive-vr').catch(()=>false)??false);
-if(ok)btn.disabled=false;else say('このページは、Meta Quest のブラウザで開くと遊べます。');
-btn.onclick=async()=>{if(ses)return;btn.disabled=true;(app.cries??=cries()).open();try{const me=toBattle(pick.me.deck),foe=toBattle(pick.foe.deck);
+const sb=$('#shop');sb.innerHTML='🛒 '+furi('カードショップ');const lock=v=>{btn.disabled=sb.disabled=v};
+if(ok)lock(false);else say('このページは、Meta Quest のブラウザで開くと遊べます。');
+const start=async kind=>{if(ses)return;lock(true);(app.cries??=cries()).open();try{const me=toBattle(pick.me.deck),foe=toBattle(pick.foe.deck);
   const s=navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});// 押した時にすぐ頼む(先に待つと断られる)
-  ses=await s;ses.addEventListener('end',()=>{if(sessionStorage.getItem('mrvr_up')){sessionStorage.removeItem('mrvr_up');renew()}});await Promise.all(allArt([...me,...foe]).map(load));for(const c of new Set([...me,...foe]))if(c.god)monster(c)/* 神は点が多いので、先に立体を作っておく */;await R.xr.setSession(ses);R.xr.getReferenceSpace().addEventListener?.('reset',()=>app.onReset?.());document.body.classList.add('in-xr');say('');
-  ses.addEventListener('end',()=>{B?.stop();B=null;ses=null;app.onReset=null;SE.music('');document.body.classList.remove('in-xr');btn.disabled=false});
-  B=battle(app,{me,foe,who:pick.foe,miss:pick.foe.miss})}catch(e){ses?.end?.().catch?.(()=>{});ses=null;btn.disabled=false;say('はじめられませんでした。もう一度おしてください。');console.warn(e)}};
+  ses=await s;ses.addEventListener('end',()=>{if(sessionStorage.getItem('mrvr_up')){sessionStorage.removeItem('mrvr_up');renew()}});if(kind!=='shop'){await Promise.all(allArt([...me,...foe]).map(load));for(const c of new Set([...me,...foe]))if(c.god)monster(c)/* 神は点が多いので、先に立体を作っておく */}await R.xr.setSession(ses);R.xr.getReferenceSpace().addEventListener?.('reset',()=>app.onReset?.());document.body.classList.add('in-xr');say('');
+  ses.addEventListener('end',()=>{B?.stop();B=null;ses=null;app.onReset=null;SE.music('');document.body.classList.remove('in-xr');lock(false);refresh();MINE=mine();const o=MINE.find(d=>d.id===pick.me.id);if(o)pick.me=o;rows()});
+  B=kind==='shop'?shop(app):battle(app,{me,foe,who:pick.foe,miss:pick.foe.miss})}catch(e){ses?.end?.().catch?.(()=>{});ses=null;lock(false);say('はじめられませんでした。もう一度おしてください。');console.warn(e)}};btn.onclick=()=>start('battle');sb.onclick=()=>start('shop');
 R.setAnimationLoop((t,f)=>{const now=t/1000,dt=Math.min(.05,Math.max(.001,now-lastT));lastT=now;if(!ses||!B)return;read(dt);B.update(dt,now);R.render(scene,cam);if(Q.has('iwer'))window.VI={calls:R.info.render.calls,tri:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures}});
 if(Q.has('iwer'))window.VAPP=app;
 // ---- 🔄こうしん: 新しい版があるかを見て、控えを全部すててから開きなおす
