@@ -11,17 +11,19 @@ main{max-width:620px;margin:0 auto;padding:18px 16px 30px;display:grid;gap:16px;
 #shop{font-family:inherit;font-weight:800;font-size:20px;line-height:2;color:#fff3d0;background:#8c2438;border:4px solid #ffcf6a;border-radius:14px;padding:10px;cursor:pointer}#shop:disabled{opacity:.5}
 #vr{font-family:inherit;font-weight:800;font-size:24px;line-height:1.9;background:linear-gradient(#ffcf5a,#d28a1c);color:#2a1600;border:3px solid #ffe9a8;border-radius:14px;padding:10px;cursor:pointer}#vr:disabled{filter:grayscale(1);opacity:.55}
 #msg{font-size:16px;line-height:2;color:#ffb49a;margin:0}ol{text-align:left;list-style:none;margin:0;padding:10px 14px;background:#211b32;border-radius:12px;font-size:16px;line-height:2}li{display:flex;gap:10px;align-items:baseline}li b{font-size:22px;flex:none;width:30px;text-align:center}#upd,#mic{font-family:inherit;font-weight:700;font-size:17px;line-height:2;color:inherit;background:#33294f;border:3px solid #8573b4;border-radius:12px;padding:6px 18px;min-height:52px;cursor:pointer;justify-self:center}#mic.on,#upd.on{background:#c98a22;border-color:#ffe6a0;color:#2a1600}#voice{display:grid;gap:8px;justify-items:center}#voice[hidden]{display:none}#voice p{margin:0;line-height:1.9}#heard{font-size:22px;font-weight:800;min-height:1.9em}#heard.ok{color:#9aff9a}#heard.ng{color:#ffb49a}#vnote{font-size:13px;color:#b9aed8}a{color:#a9c8ff}
+#id{background:#211b32;border:3px solid #4c4168;border-radius:14px;padding:10px 12px;display:grid;gap:8px;font-size:16px;line-height:2}#id.ok{border-color:#4fae7a}#id.wait{border-color:#e0a040}#id.fork{border-color:#ff7a6a}#id b{font-size:18px;color:#ffe9a8}#id p{margin:0;line-height:1.9}#id .in{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#id input{flex:1 1 180px;min-width:0;font:inherit;font-size:20px;padding:6px 12px;min-height:52px;border-radius:10px;border:3px solid #8573b4;background:#fff;color:#1a1424}#id button,#set4 button{font-family:inherit;font-weight:700;font-size:17px;line-height:2;min-height:52px;color:inherit;background:#33294f;border:3px solid #8573b4;border-radius:12px;padding:4px 16px;cursor:pointer}#id button.g{background:#c98a22;border-color:#ffe6a0;color:#2a1600}#id button:disabled{opacity:.5}#set4{display:grid;gap:10px}#prize{margin:0;font-size:16px;line-height:2;color:#c9bfe6}#prize.on{color:#ffd46a;font-weight:800;font-size:19px}.row button.lock{opacity:.62}.row button.lock::before{content:"🔒";float:left;font-size:20px;line-height:1}
 #xr{position:fixed;inset:0;display:none!important}.in-xr #xr{display:block!important;z-index:9}.in-xr main{visibility:hidden}
 </style></head><body>
 <main><h1>モンレリVR<small id="ver"></small></h1>
-<h2 id="t1"></h2><div class="row" id="me"></div><div id="set3"><button id="sp">◀</button><b id="st"></b><button id="sn">▶</button></div><h2 id="t3"></h2><div class="row" id="try"></div><h2 id="t2"></h2><div class="row" id="foe"></div>
-<button id="vr" disabled></button><button id="shop" disabled></button><p id="msg"></p><ol id="how"></ol><div id="voice"><button id="mic"></button><p id="heard"></p><p id="vnote"></p></div><button id="upd"></button><p><a href="./" id="back"></a>　<a href="credits.md">クレジット</a></p></main>
+<div id="id"></div>
+<h2 id="t1"></h2><div class="row" id="me"></div><div id="set3"><button id="sp">◀</button><b id="st"></b><button id="sn">▶</button></div><h2 id="t3"></h2><div class="row" id="try"></div><h2 id="t2"></h2><div class="row" id="foe"></div><p id="prize"></p>
+<button id="vr" disabled></button><button id="shop" disabled></button><p id="msg"></p><ol id="how"></ol><div id="set4"><button id="stp"></button></div><div id="voice"><button id="mic"></button><p id="heard"></p><p id="vnote"></p></div><button id="upd"></button><p><a href="./" id="back"></a>　<a href="credits.md">クレジット</a></p></main>
 <div id="xr"></div>
 <script>
 // 版の番号。VRのファイルを変えたら、かならず1つ上げる(全部の部品をこの番号つきで読むので、古い控えがまざらない)
-window.VRV=60;
-for(const f of['cards','engine','furi','se'])document.write(`<script src="${f}.js?v=${VRV}"><\/script>`);
-{const m=document.createElement('script');m.type='importmap';m.textContent=JSON.stringify({imports:Object.fromEntries(['main','battle','vox','ui','arena','decks','prefs','voice','grave','gaze','kind','fx','fight','cry','rite','data','shop','open'].map(f=>[`./vr/${f}.js`,`./vr/${f}.js?v=${VRV}`]))});document.head.append(m)}
+window.VRV=61;
+for(const f of['cards','engine','furi','se','kazoe'])document.write(`<script src="${f}.js?v=${VRV}"><\/script>`);
+{const m=document.createElement('script');m.type='importmap';m.textContent=JSON.stringify({imports:Object.fromEntries(['main','battle','vox','ui','arena','decks','prefs','voice','grave','gaze','kind','fx','fight','cry','rite','data','shop','open','id','hold'].map(f=>[`./vr/${f}.js`,`./vr/${f}.js?v=${VRV}`]))});document.head.append(m)}
 </script>
 <script>
 // ?iwer=1 は パソコンで点検する時だけ(部品は公開していない)

@@ -2,7 +2,7 @@
 import * as THREE from './lib/three.module.js';
 import{kindOf,moveOf,faceOf}from'./kind.js';
 const imgs={},geos={};
-export const img=src=>imgs[src]??=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src+'?v='+window.VRV});
+export const img=src=>imgs[src]??=new Promise(r=>{let n=0;/* 通信がとぎれた時は、少し待って3回まで取り直す */const go=()=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>++n<3?setTimeout(go,600*n):r(null);i.src=src+'?v='+window.VRV};go()});
 export const got={};// 読みおわった絵(すぐ使う)
 export const load=async src=>{got[src]=await img(src);return got[src]};
 export const hrFile=c=>HRF(c.hr);

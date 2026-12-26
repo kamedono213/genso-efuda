@@ -971,6 +971,8 @@ class Game{
  async finish(p){for(const q of this.P)for(const m of this.mons(q)){if(m.tmp){m.up-=m.tmp;m.tmp=0}if(m.gtmp){m.gup-=m.gtmp;m.gtmp=0}
    if(m.until&&this.turn>=m.until){this.leave(q,m);this.toGrave(m);await this.say(`${m.c.name}は墓地へ戻った`);continue}
    if(m.backAt&&this.turn>=m.backAt){const o=this.P[m.back];q.mon[q.mon.indexOf(m)]=null;m.backAt=0;m.back=undefined;const i=this.near(o.mon);if(i>=0)o.mon[i]=m;else{this.shed(m);this.toGrave(m);for(const r of this.P)r.back.forEach((b,j)=>{if(b&&b.eq===m.u){r.back[j]=null;r.grave.push({c:b.c,u:b.u})}})}await this.say(`${m.c.name}は元の場所へ帰った`)}}
+  // 潮騎士: 出したターンの終わりに、持ち主が選べば手札へ帰る(表の時だけ)。手札の上限はこの後に数える
+  for(const q of this.P)for(const m of this.mons(q).filter(m=>m.face&&m.c.id==='ushio'&&m.born===this.turn)){if(this.ctrl(m)!==q)continue;const o=this.P[m.owner];if(await this.yes(o,`「${m.c.name}」を手札に戻しますか?`,m.c,()=>this.ai.modoru(this,q,m)))await this.toHand(q,m)}
   while(p.hand.length>HAND_MAX){const h=await this.pick(p,`手札は${HAND_MAX}枚まで。捨てるカードを選ぶ`,[...p.hand],()=>this.ai.worst(this,p));p.hand.splice(p.hand.indexOf(h),1);p.grave.push(h);await this.sent(p,h)}}
  async run(human){try{for(const p of this.P)this.draw(p,5);if(this.star){const p=this.P[1],i=p.deck.findIndex(h=>h.c.id===this.star);if(i>=0){const[h]=p.deck.splice(i,1);p.deck.unshift(p.hand.pop());p.hand.push(h)}}await this.ui.draw();let i=this.first??(this.rnd()<.5?0:1);await this.ui.toss?.(i);for(;;){const p=this.P[i];await this.begin(p);if(this.human(p))await human(this,p);else await this.ai.play(this,p);await this.finish(p);i=1-i}}catch(e){if(!(e instanceof Over))throw e}await this.ui.over(this.winner);return this.winner}
 }
@@ -985,6 +987,8 @@ class Game{
  P.moto=function(){const a=this.src,b=this.trp;return!b||a&&a.n>b.n?a:b}}
 const AI={
  val(h){return h.c.t==='モンスター'?h.c.p-(h.c.s*300):h.c.t==='魔法'?1700:1400},
+ // 潮騎士を手札へ帰すか: 残すとこわされそうで、帰しても守りが空いて負けない時だけ
+ modoru(g,p,m){const l=g.mons(g.foe(p)).map(x=>x.face?g.atk(x):1500).sort((a,b)=>b-a),n=g.mons(p).length-1;return p.hand.length<HAND_MAX&&n>0&&(!l.length||l[0]>(m.pos==='atk'?m.c.p:m.c.g))&&l.slice(n).reduce((a,b)=>a+b,0)+1900<p.lp},
  // 出した時の本当の攻撃力(仲間や、このターンに起きたことで上がる分も数える)
  pot(g,p,c){const f=g.foe(p),o=g.mons(p).filter(m=>m.face);return c.p+({ushio:400,shirokuma:f.gone===g.turn?700:0,harisen:f.hand.length>=4?500:0,kabuto:o.some(m=>m.c.a==='風')?500:0,koakuma:o.some(m=>m.c.f==='からくり')?500:0,kihei:p.lp<f.lp?500:0,sasori:Math.min(600,300*g.sick().length),dokuhebi:g.mons(f).some(m=>m.face&&!m.poison)?g.toxin():0,harapeko:f.grave.length?400:0,kazaboshi:o.some(m=>m.c.ak)?500:0,nejinezu:600,kaentoka:100*Math.min(5,p.grave.filter(x=>x.c.f==='谷の竜').length),hinotamasei:o.some(m=>m.c.a==='水')?500:0,suishotengu:o.some(m=>m.c.a==='地')?500:0,suishokyojin:200*new Set([...o,...p.grave].filter(x=>x.c.t==='モンスター').map(x=>x.c.a).concat('地').filter(a=>'火水風地'.includes(a))).size,zenkame:o.some(m=>m.c.f==='おもちゃ')?500:0,renketsu:300*Math.min(3,o.filter(m=>m.c.f==='おもちゃ').length)}[c.id]||0)},
  // 生贄にして出す価値があるか: 相手の一番強い子に今の場では勝てない/出た時の力が効く/弱い子を生贄にできる

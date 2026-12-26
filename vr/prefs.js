@@ -1,7 +1,7 @@
 // VRだけの設定(本体のセーブとは別の名前。本体の記録にはさわらない)
 // 版2(v56)から: 見つめるは はじめ切。見る場所は段でなく view={e:目の高さ,d:盤の真ん中までの遠さ,x:横,az:まわる角度}。pos=板の置き場所
-const K='mrvr_set',NO=2,D={no:NO,view:null,hand:null,pos:{},gaze:0,gt:1,mic:0};
-export const set={...D,pos:{}};try{const o=JSON.parse(localStorage.getItem(K)||'{}');if((o.no||1)<2){delete o.gaze;for(const k of['el','di','az'])delete o[k]}Object.assign(set,o,{no:NO})}catch{}
+const K='mrvr_set',NO=2,D={no:NO,view:null,hand:null,pos:{},gaze:0,gt:1,mic:0,/* 対戦で見る場所の動き 1=少しずつカクッと */step:0};
+export const set={...D,pos:{}};try{const o=JSON.parse(localStorage.getItem(K)||'{}');if((o.no||1)<2){delete o.gaze;for(const k of['el','di','az'])delete o[k]}delete o.warp;/* 左スティックで横へずらした分は、もう直せないので真ん中へ */if(o.view)o.view.x=0;Object.assign(set,o,{no:NO})}catch{}
 set.gt=Math.min(2,Math.max(0,set.gt|0));if(!set.pos||typeof set.pos!=='object')set.pos={};
 export const HAND={az:-60,y:1.04,r:.95};
 export const keep=()=>{try{localStorage.setItem(K,JSON.stringify(set))}catch{}};
