@@ -1,7 +1,7 @@
 // ドット絵を、厚みのある立体(点=小さな箱)にする。ふちはうすく、体の真ん中ほどふくらむ
 import * as THREE from './lib/three.module.js';
 const imgs={},geos={};
-export const img=src=>imgs[src]??=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+export const img=src=>imgs[src]??=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src+'?v='+window.VRV});
 export const got={};// 読みおわった絵(すぐ使う)
 export const load=async src=>{got[src]=await img(src);return got[src]};
 export const hrFile=c=>HRF(c.hr);

@@ -5,17 +5,22 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#15121f;color:#f3ecdc;font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
 main{max-width:620px;margin:0 auto;padding:18px 16px 30px;display:grid;gap:16px;text-align:center}h1{margin:0;font-size:26px;color:#ffd46a}h1 small{font-size:15px;color:#c9bfe6;margin-left:8px}
-.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.row button{background:#241e36;border:3px solid #4c4168;border-radius:12px;color:inherit;font:700 16px/2 inherit;padding:8px 4px;min-height:132px;cursor:pointer}.row button.on{border-color:#ffd46a;background:#3a2f5a}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.row button{background:#241e36;border:3px solid #4c4168;border-radius:12px;color:inherit;font-family:inherit;font-weight:700;font-size:16px;line-height:2;padding:8px 4px;min-height:132px;cursor:pointer}.row button.on{border-color:#ffd46a;background:#3a2f5a}
 .row canvas{width:88px;height:88px;image-rendering:pixelated;display:block;margin:0 auto}h2{margin:0;font-size:17px;line-height:2}rt{font-size:.5em}
-#vr{font:800 24px/1.9 inherit;background:linear-gradient(#ffcf5a,#d28a1c);color:#2a1600;border:3px solid #ffe9a8;border-radius:14px;padding:10px;cursor:pointer}#vr:disabled{filter:grayscale(1);opacity:.55}
-#msg{font-size:16px;line-height:2;color:#ffb49a;margin:0}ol{text-align:left;margin:0;padding:12px 14px 12px 38px;background:#211b32;border-radius:12px;font-size:16px;line-height:2.1}a{color:#a9c8ff}
+#vr{font-family:inherit;font-weight:800;font-size:24px;line-height:1.9;background:linear-gradient(#ffcf5a,#d28a1c);color:#2a1600;border:3px solid #ffe9a8;border-radius:14px;padding:10px;cursor:pointer}#vr:disabled{filter:grayscale(1);opacity:.55}
+#msg{font-size:16px;line-height:2;color:#ffb49a;margin:0}ol{text-align:left;list-style:none;margin:0;padding:10px 14px;background:#211b32;border-radius:12px;font-size:16px;line-height:2}li{display:flex;gap:10px;align-items:baseline}li b{font-size:22px;flex:none;width:30px;text-align:center}#upd,#mic{font-family:inherit;font-weight:700;font-size:17px;line-height:2;color:inherit;background:#33294f;border:3px solid #8573b4;border-radius:12px;padding:6px 18px;min-height:52px;cursor:pointer;justify-self:center}#mic.on,#upd.on{background:#c98a22;border-color:#ffe6a0;color:#2a1600}#voice{display:grid;gap:8px;justify-items:center}#voice[hidden]{display:none}#voice p{margin:0;line-height:1.9}#heard{font-size:22px;font-weight:800;min-height:1.9em}#heard.ok{color:#9aff9a}#heard.ng{color:#ffb49a}#vnote{font-size:13px;color:#b9aed8}a{color:#a9c8ff}
 #xr{position:fixed;inset:0;display:none!important}.in-xr #xr{display:block!important;z-index:9}.in-xr main{visibility:hidden}
 </style></head><body>
-<main><h1>モンスターレリック<small>VR 試作</small></h1>
+<main><h1>モンレリVR<small id="ver"></small></h1>
 <h2 id="t1"></h2><div class="row" id="me"></div><h2 id="t2"></h2><div class="row" id="foe"></div>
-<button id="vr" disabled></button><p id="msg"></p><ol id="how"></ol><p><a href="./" id="back"></a>　<a href="credits.md">クレジット</a></p></main>
+<button id="vr" disabled></button><p id="msg"></p><ol id="how"></ol><div id="voice"><button id="mic"></button><p id="heard"></p><p id="vnote"></p></div><button id="upd"></button><p><a href="./" id="back"></a>　<a href="credits.md">クレジット</a></p></main>
 <div id="xr"></div>
-<script src="cards.js"></script><script src="engine.js"></script><script src="furi.js"></script><script src="se.js"></script>
+<script>
+// 版の番号。VRのファイルを変えたら、かならず1つ上げる(全部の部品をこの番号つきで読むので、古い控えがまざらない)
+window.VRV=54;
+for(const f of['cards','engine','furi','se'])document.write(`<script src="${f}.js?v=${VRV}"><\/script>`);
+{const m=document.createElement('script');m.type='importmap';m.textContent=JSON.stringify({imports:Object.fromEntries(['main','battle','vox','ui','arena','decks','prefs','voice','grave','gaze'].map(f=>[`./vr/${f}.js`,`./vr/${f}.js?v=${VRV}`]))});document.head.append(m)}
+</script>
 <script>
 // ?iwer=1 は パソコンで点検する時だけ(部品は公開していない)
 (new URLSearchParams(location.search).has('iwer')?import('./vr/lib/iwer.module.js').then(m=>{const d=new m.XRDevice(m.metaQuest3);d.installRuntime({forceInstall:true});d.stereoEnabled=new URLSearchParams(location.search).has('st');window.xrDevice=d}):Promise.resolve()).then(()=>import('./vr/main.js'))
