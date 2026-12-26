@@ -1,0 +1,12 @@
+// 部屋を組む部品。箱をまとめて1つの形にする(1回で描ける)。店・家・地図・バトルエリアで同じ物を使う
+import * as THREE from './lib/three.module.js';
+export const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=k=>k*k*(3-2*k),out=k=>1-Math.pow(1-k,3),C3=h=>new THREE.Color(h);
+export const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
+export const builder=()=>{const pos=[],nor=[],col=[],uv=[],idx=[];const WH=[.995,.004,.995,.004];
+  const quad=(a,b,c,d,n,k,u=WH)=>{const i=pos.length/3;pos.push(...a,...b,...c,...d);for(let j=0;j<4;j++){nor.push(...n);col.push(k.r,k.g,k.b)}uv.push(u[0],u[1],u[2],u[1],u[2],u[3],u[0],u[3]);idx.push(i,i+1,i+2,i,i+2,i+3);return i};
+  // m=置き場所(Matrix4) fr=おもての絵 fc=おもての色
+  const box=(x,y,z,w,h,d,c,{fr,fc,m,rx=0,ry=0,rz=0}={})=>{const M=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),V(1,1,1));if(m)M.premultiply(m);const N=new THREE.Matrix3().getNormalMatrix(M),k=c.isColor?c:C3(c),P=(a,b,e)=>V(a*w/2,b*h/2,e*d/2).applyMatrix4(M).toArray(),Q=(a,b,e)=>V(a,b,e).applyMatrix3(N).toArray(),s=pos.length/3;
+   quad(P(-1,-1,1),P(1,-1,1),P(1,1,1),P(-1,1,1),Q(0,0,1),fr?C3(fc??0xffffff):k,fr);quad(P(1,-1,1),P(1,-1,-1),P(1,1,-1),P(1,1,1),Q(1,0,0),k);quad(P(-1,-1,-1),P(-1,-1,1),P(-1,1,1),P(-1,1,-1),Q(-1,0,0),k);quad(P(-1,1,1),P(1,1,1),P(1,1,-1),P(-1,1,-1),Q(0,1,0),k);if(h<.2||y>1)quad(P(-1,-1,-1),P(1,-1,-1),P(1,-1,1),P(-1,-1,1),Q(0,-1,0),k);return[s,pos.length/3]};
+  const mesh=mat=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return new THREE.Mesh(g,mat)};return{quad,box,mesh}};
+/** 時間で進む約束。part.update(dt) を毎コマ呼ぶ */
+export const clock=()=>{const S=new Set();let dead=false;const tw=(ms,f)=>new Promise(ok=>{if(!dead)S.add({t:0,ms:Math.max(1,ms*(window.VSPD??1)),f,ok})}),wait=ms=>tw(ms,()=>{});return{tw,wait,play:tw,later:(ms,f)=>wait(ms).then(f),stop(){dead=true;S.clear()},update(dt){for(const w of[...S]){w.t+=dt*1000;const k=Math.min(1,w.t/w.ms);try{w.f(k)}catch(e){console.warn(e);window.VERR=String(e.stack||e);S.delete(w);w.ok();continue}if(k>=1){S.delete(w);w.ok()}}}}};

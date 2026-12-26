@@ -17,7 +17,7 @@ const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,out=k=>1-Math.pow(1-k,3);
 const faces={};let backT=null;
 const cvTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 const tcol=c=>c.t==='モンスター'?AC[c.a]||'#777':c.t==='魔法'?'#1f8f86':'#a83a78';
-function paint(x,c,W,H){rr(x,0,0,W,H,16);x.fillStyle='#1b1526';x.fill();rr(x,6,6,W-12,H-12,12);x.fillStyle=tcol(c);x.fill();x.fillStyle='rgba(12,8,22,.72)';x.fillRect(14,14,W-28,44);let s=30;x.font=`800 ${s}px ${FONT}`;while(x.measureText(c.name).width>W-40&&s>14){s--;x.font=`800 ${s}px ${FONT}`}text(x,c.name,W/2,36-s*.62,{size:s,align:'center',ruby:false});
+export function paint(x,c,W,H){rr(x,0,0,W,H,16);x.fillStyle='#1b1526';x.fill();rr(x,6,6,W-12,H-12,12);x.fillStyle=tcol(c);x.fill();x.fillStyle='rgba(12,8,22,.72)';x.fillRect(14,14,W-28,44);let s=30;x.font=`800 ${s}px ${FONT}`;while(x.measureText(c.name).width>W-40&&s>14){s--;x.font=`800 ${s}px ${FONT}`}text(x,c.name,W/2,36-s*.62,{size:s,align:'center',ruby:false});
  x.fillStyle='#241c36';x.fillRect(14,62,W-28,W-28);drawArt(x,c,20,68,W-40,W-40);const y=W+40;x.fillStyle='rgba(12,8,22,.78)';x.fillRect(14,y,W-28,H-y-14);
  if(c.t==='モンスター'){text(x,'攻'+c.p,24,y+2,{size:33,color:'#ffd9a0',ruby:false});text(x,'守'+c.g,W-24,y+2,{size:33,color:'#bfe0ff',align:'right',ruby:false});if(kindName(c))text(x,kindName(c)+(c.koku||c.yo||''),W/2,y+38,{size:25,align:'center',ruby:false,color:'#ffe07a'});else if(c.s)for(let i=0;i<c.s;i++){x.fillStyle='#ffd46a';x.beginPath();x.arc(W/2+(i-(c.s-1)/2)*22,y+58,8,0,7);x.fill()}else text(x,c.a,W/2,y+40,{size:24,align:'center',ruby:false})}else text(x,c.t+(c.k&&c.k!=='通常'?'・'+c.k:''),W/2,y+16,{size:30,align:'center',ruby:false})}
 // 先攻を決めるコイン。表=自分の付けているコイン(青いふち) 裏=赤いふち
@@ -29,6 +29,14 @@ const EDGE=new THREE.MeshLambertMaterial({color:0xb89a5c}),matF={},bm=t=>matF[t.
 const UB=new THREE.BoxGeometry(.9,1,.7),HM=new THREE.MeshBasicMaterial({visible:false}),HE=new THREE.PlaneGeometry(.186,.263);
 const SG={};export const slab=(w,d,c,hid)=>{let g=SG[w+'/'+d];if(!g){g=SG[w+'/'+d]=new THREE.BoxGeometry(w,w*1.453,d);g.clearGroups();g.addGroup(0,24,0);g.addGroup(24,6,1);g.addGroup(30,6,2)/* ふち4面を1回で描く */}return new THREE.Mesh(g,[EDGE,bm(c?face(c):back()),bm(back())])};// +z がおもて
 const blobTex=()=>cvTex(64,64,x=>{const q=x.createRadialGradient(32,32,4,32,32,31);q.addColorStop(0,'rgba(0,0,0,.62)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,64,64)});
+
+/** カードのくわしい説明(大きなカードと、効果の全文)。m=場に出ている時の今の数字 */
+export function cardInfo(x,c,W,H,m=null){x.save();x.translate(24,26);x.scale(1.16,1.16);paint(x,c,256,372);x.restore();const X=344,ww=W-X-26;let y=18;
+  if(c.t==='モンスター'){const a=m?m.atk:c.p,g=m?m.def:c.g,cl=(v,o)=>v>o?'#9aff9a':v<o?'#ff9a8a':'#fff';text(x,'攻',X,y,{size:34,color:'#ffd9a0',ruby:false});text(x,a,X+42,y-6,{size:46,color:cl(a,c.p),ruby:false});text(x,'守',X+ww/2,y,{size:34,color:'#bfe0ff',ruby:false});text(x,g,X+ww/2+42,y-6,{size:46,color:cl(g,c.g),ruby:false});y+=62}
+  else{text(x,c.t+(c.k?'・'+c.k:''),X,y,{size:34,color:'#ffd46a',ruby:false});y+=58}
+  if(m&&m.pos==='def'){text(x,'守備表示',X,y-8,{size:24,color:'#a9d4ff'});y+=44}
+  const nd=needT(c);if(nd){y=text(x,nd,X,y-10,{size:23,maxW:ww,lh:1.65,color:'#ffe07a'})+8}
+  const T=c.tx||'とくべつな力はないが、力が強い。',mm=document.createElement('canvas').getContext('2d');let z=42;while(z>20&&text(mm,T,0,0,{size:z,maxW:ww,lh:1.72})>H-y-24)z--;text(x,T,X,y,{size:z,maxW:ww,lh:1.72})}
 
 export function battle(app,o){const{scene}=app,base=new THREE.Group(),root=new THREE.Group(),me=new THREE.Group(),A=arena();scene.add(base);base.add(root,me);root.add(A.g);me.add(perch());scene.fog=new THREE.Fog(0x241a3a,14,46);
  const SP=()=>window.VSPD??1;let dead=false,G=null,MY=false,busy=true,SEL=null,resolveTurn=null,fail=null,T=0,hov=null,ended=false;
@@ -79,12 +87,7 @@ export function battle(app,o){const{scene}=app,base=new THREE.Group(),root=new T
  const info=mk('info',.94,.56,860);info.mesh.visible=false;let infoC=null;
  /* 問いの板が出ている間は、板のとなり(板が真ん中の時は上)に出す。だから、重ならない */const askD=()=>{const m=ask.p.mesh.position,a=Math.atan2(m.x,-m.z)*57.3;return ask.p.name==='menu'&&Math.abs(a)>14?{a,s:a<0?1:-1,r:Math.hypot(m.x,m.z),w:Math.atan(ask.p.w/2/Math.hypot(m.x,m.z))*57.3}:null};const infoAsk=()=>{const on=!!ask&&!cfg;info.bar.visible=!on;if(!on||!info.mesh.visible)return;const D=askD();if(D){const r=1.2,a=(D.a+D.s*(fan?fan.sd:D.w+22.5))/57.3,y=fan?fan.y+.46:Math.max(1.5,Math.min(1.9,ask.p.mesh.position.y));info.mesh.position.set(Math.sin(a)*r,y,-Math.cos(a)*r);info.mesh.rotation.set(TILT(y,r),-a,0,'YXZ');info.mesh.scale.setScalar(1);return}const p=ask.p,m=p.mesh.position,k=p.name==='grid'?.78:.92,r=Math.hypot(m.x,m.z),a=Math.atan2(m.x,-m.z),f=fan?.34:0;let y=m.y+p.h/2+f+.28*k+.03;if(y>2.4)y=m.y-p.h/2-.28*k-.1;info.mesh.position.set(Math.sin(a)*(r+.03),y,-Math.cos(a)*(r+.03));info.mesh.rotation.set(TILT(y,r),-a,0,'YXZ');info.mesh.scale.setScalar(k)};
  const dI=(c,m,az=30)=>{const sm=!ask&&(SEL||fan?.ok);if(sm)az=Math.sign(az||1)*38;const k=c?(ask&&!cfg?'?':sm?'!':'')+(c.key||c.id)+(m?G.atk(m)+'/'+G.def(m)+m.pos:''):null;if(k===infoC)return;const was=infoC;infoC=k;info.mesh.visible=!!c;if(!c)return;const K=sm?.84:1;info.mesh.scale.setScalar(K);place(info,az,1.64,1.12);if(!was)play(130,q=>info.mesh.scale.setScalar(K*(.75+.25*out(q))));
-  info.draw((x,W,H)=>{info.bg();x.save();x.translate(24,26);x.scale(1.16,1.16);paint(x,c,256,372);x.restore();const X=344,ww=W-X-26;let y=18;
-   if(c.t==='モンスター'){const a=m?G.atk(m):c.p,g=m?G.def(m):c.g,cl=(v,o)=>v>o?'#9aff9a':v<o?'#ff9a8a':'#fff';text(x,'攻',X,y,{size:34,color:'#ffd9a0',ruby:false});text(x,a,X+42,y-6,{size:46,color:cl(a,c.p),ruby:false});text(x,'守',X+ww/2,y,{size:34,color:'#bfe0ff',ruby:false});text(x,g,X+ww/2+42,y-6,{size:46,color:cl(g,c.g),ruby:false});y+=62}
-   else{text(x,c.t+(c.k?'・'+c.k:''),X,y,{size:34,color:'#ffd46a',ruby:false});y+=58}
-   if(m&&m.pos==='def'){text(x,'守備表示',X,y-8,{size:24,color:'#a9d4ff'});y+=44}
-   const nd=needT(c);if(nd){y=text(x,nd,X,y-10,{size:23,maxW:ww,lh:1.65,color:'#ffe07a'})+8}
-   const T=c.tx||'とくべつな力はないが、力が強い。',mm=document.createElement('canvas').getContext('2d');let z=42;while(z>20&&text(mm,T,0,0,{size:z,maxW:ww,lh:1.72})>H-y-24)z--;text(x,T,X,y,{size:z,maxW:ww,lh:1.72})})};
+  info.draw((x,W,H)=>{info.bg();cardInfo(x,c,W,H,m&&{atk:G.atk(m),def:G.def(m),pos:m.pos})})};
  // ---- えらぶ窓。返すのは番号(やめるは -1)
  // 窓は重ねられる(罠を聞かれている間でも、やめる窓を上に出せる)。いちばん上だけ見えて、押せる
  let ST={};const KZ=KAZOE(()=>G,()=>0,k=>ST[k]=(ST[k]||0)+1);let NO=null,cfg=false,ask=null,asks=[];const top=()=>{ask=asks.at(-1)||null;for(const a of asks)a.p.mesh.visible=a===ask},push=a=>{const i=asks.findIndex(x=>x.quit);i>=0&&!a.quit?asks.splice(i,0,a):asks.push(a);top();return a},rm=a=>{asks=asks.filter(x=>x!==a);drop(a.p);top()};
@@ -235,7 +238,7 @@ export function battle(app,o){const{scene}=app,base=new THREE.Group(),root=new T
   yes:async(t,c,pi)=>{sync();se('trap');return await menu(t,c,'',['発動する','発動しない'],{cancel:false,az:-23,y:1.8,r:1.22})===0},
   over:async w=>{if(dead)return;busy=true;MY=false;ended=true;sync();SE.music('');se(w===0?'win':'lose');await banner(w===0?'勝利！':'敗北…',w===0?'#ffd46a':'#a9b4ff',1900);// ごほうびと進み具合。計算と保存は本体の物(main.js の prize)
    const R=o.fin?.(w===0,ST);if(R){se('coin');for(let i=0;i<4;i++)later(i*110,()=>{se('coin');burst(new THREE.Vector3((Math.random()-.5)*2,1.4,-1.6),[0xffd84a,0xfff0a8,0xffffff],18,1.6,.04,{up:1.6})});for(const n of R.news){if(dead)return;se('big');await banner(n[0],n[1],1700)}}
-   if(dead)return;const r=await menu(w===0?'あなたの勝ち！':'あなたの負け',null,R?`${R.first?`今日はじめての勝ち ＋${R.first}\n`:''}もっているコイン ${R.total}${R.wear?`\n新しい服 ${R.wear}つ`:''}`:'れんしゅう(ごほうびはありません)',['もう1回','おわる'],{cancel:false,az:0,y:1.5,coin:R?.coins||0,more:R?(R.wear?1:0)+(R.first?1:0):0});r===0?start():app.end()}};
+   if(dead)return;const r=await menu(w===0?'あなたの勝ち！':'あなたの負け',null,R?`${R.first?`今日はじめての勝ち ＋${R.first}\n`:''}もっているコイン ${R.total}${R.wear?`\n新しい服 ${R.wear}つ`:''}`:'れんしゅう(ごほうびはありません)',['もう1回','相手をえらぶ','地図へ'],{cancel:false,az:0,y:1.5,coin:R?.coins||0,more:R?(R.wear?1:0)+(R.first?1:0):0});r===0?start():app.go(r===1?'area':'map')}};
  {const L=rites({root,me,EF,A,tw,wait,play,later,se,sync,uOf,mid,GY,gates,num,god:godOn,buzz:buzzAll,deckAt:i=>i?deckF:deckP,lifeAt:i=>i?new THREE.Vector3(0,2.9,-7.6):root.worldToLocal(me.localToWorld(new THREE.Vector3(.4,1.1,-1))),handAt:(h,i)=>{const q=handM.get(h?.u);return q?root.worldToLocal(q.g.getWorldPosition(new THREE.Vector3())):GY[i].g.position.clone().setY(.6)}});/* 演出の間は、説明の板をかくす。ボタンで早送り */for(const k in L)F0[k]=async(...a)=>{duel++;try{await L[k](...a)}finally{if(!--duel)FF=1}}}
  // 数え(ミッションと実績)は、本体と同じ部品(kazoe.js)
  const ui=new Proxy(F0,{get:(f,k)=>{const g=k in f?f[k]:k==='auto'||k==='then'||typeof k==='symbol'?undefined:async()=>{sync()},c=g&&KZ.C[k];return c?(...a)=>{try{c(...a)}catch(e){console.warn(e);window.VERR=String(e.stack||e)}return g(...a)}:g}});
@@ -311,7 +314,7 @@ export function battle(app,o){const{scene}=app,base=new THREE.Group(),root=new T
   let b=null,bd=9;for(const t of X.l){const v=t==='life'?lifeBox:units.get(t.u)?.box;if(!v)continue;const a=v.getWorldPosition(W1).sub(o).normalize().angleTo(d)*57.3-(X.t===t?2.5:0)-(t==='life'?5:0);if(a<(t==='life'?14:11)&&a<bd){bd=a;b=t}}if(b!==X.t&&b)app.buzz(h,.35,25);X.t=b;if(b){if(h.V.length()<1.1||!X.last)X.last=b;X.lt=T}
   const e=b==='life'?lifeBox.position.clone():b?units.get(b.u).box.position.clone():aim||root.worldToLocal(o.clone().addScaledVector(d,5));arc(h.i,mid(X.q),e,b?(X.at.includes(b)?0xff5a3a:0x7affc0):0xffc08a,T,.7)}
  const turnCard=(h,X)=>{if(!two(X.q.h))return;X.flip=!X.flip;se('flip');app.buzz(h,.45,40)};
- async function quit(){if(asks.some(a=>a.quit))return;ask?.cancel?.();const r=await menu('対戦をやめますか？(負けになります)',null,'',['つづける','やめる'],{cancel:false,az:18,q:true});if(r===1)app.end()}
+ async function quit(){if(asks.some(a=>a.quit))return;ask?.cancel?.();const r=await menu('対戦をやめますか？(負けになります)',null,'',['つづける','やめる'],{cancel:false,az:18,q:true});if(r===1)app.go('area')}
  // ---- 設定
  // 開いている間は、くわしい表示の見本も出す(金の棒で、置き場所をかえられる)
  const infoZ=n=>{info.mesh.renderOrder=n;info.bar.traverse(m=>m.renderOrder=n+1)};const home=()=>{set.pos={};set.hand=null;layHand();for(const p of panels)if(p.def&&MOV.has(p.name))place(p,...p.def);infoC=null;keep()};
