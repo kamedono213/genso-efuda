@@ -15,11 +15,11 @@ const hands=[0,1].map(i=>{const ray=R.xr.getController(i),grip=R.xr.getControlle
  const line=new THREE.Mesh(new THREE.BoxGeometry(.004,.004,1).translate(0,0,-.5),new THREE.MeshBasicMaterial({color:0xfff0b0,transparent:true,opacity:.75}));ray.add(line);
  const dot=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),new THREE.MeshBasicMaterial({color:0xffd23c,depthTest:false}));dot.renderOrder=20;scene.add(dot);
  const body=new THREE.Mesh(new THREE.BoxGeometry(.04,.03,.13),new THREE.MeshLambertMaterial({color:0x6b5a98}));grip.add(body);
- const h={i,ray,line,dot,src:null,on:false,trig:0,sq:0,b:false,down:false,up:false,back:false,gd:false,gu:false,x:0,y:0,st:false,mic:false,V:new THREE.Vector3(),L:null};ray.addEventListener('connected',e=>{h.src=e.data;h.on=true});ray.addEventListener('disconnected',()=>{h.src=null;h.on=false});return h});
-// down/up=トリガー gd/gu=にぎるボタン back=B(Y) mic=A(X)をおしている間 st=スティックのおしこみ x,y=スティック
+ const h={i,ray,line,dot,src:null,on:false,trig:0,sq:0,b:false,down:false,up:false,back:false,gd:false,gu:false,x:0,y:0,st:false,mic:false,V:new THREE.Vector3(),P:new THREE.Vector3(),L:null};ray.addEventListener('connected',e=>{h.src=e.data;h.on=true});ray.addEventListener('disconnected',()=>{h.src=null;h.on=false});return h});
+// down/up=トリガー gd/gu=にぎるボタン back=B(Y) a=A(X)をおしている間 ad=おした時 mic=左手のX st=スティックのおしこみ x,y=スティック
 const HP=new THREE.Vector3();
-const read=dt=>{for(const h of hands){const g=h.src?.gamepad,B=g?.buttons||[],v=k=>B[k]?.value||(B[k]?.pressed?1:0),t=v(0),q=v(1),b=!!B[5]?.pressed;h.down=h.trig<=.5&&t>.5;h.up=h.trig>.5&&t<=.5;h.gd=h.sq<=.5&&q>.5;h.gu=h.sq>.5&&q<=.5;h.trig=t;h.sq=q;h.back=b&&!h.b;h.b=b;h.mic=!!B[4]?.pressed;h.st=!!B[3]?.pressed;const A=g?.axes||[];h.x=A[2]||0;h.y=A[3]||0;
- h.ray.getWorldPosition(HP);if(h.L)h.V.lerp(HP.clone().sub(h.L).divideScalar(dt),.45);h.L=HP.clone();h.line.visible=h.on;h.dot.visible=false}};
+const read=dt=>{for(const h of hands){const g=h.src?.gamepad,B=g?.buttons||[],v=k=>B[k]?.value||(B[k]?.pressed?1:0),t=v(0),q=v(1),b=!!B[5]?.pressed;h.down=h.trig<=.5&&t>.5;h.up=h.trig>.5&&t<=.5;h.gd=h.sq<=.5&&q>.5;h.gu=h.sq>.5&&q<=.5;h.trig=t;h.sq=q;h.back=b&&!h.b;h.b=b;{const a=!!B[4]?.pressed;h.ad=a&&!h.a;h.a=a;h.mic=a&&h.src?.handedness==='left'}h.st=!!B[3]?.pressed;const A=g?.axes||[];h.x=A[2]||0;h.y=A[3]||0;
+ h.ray.getWorldPosition(HP);if(h.L)h.V.lerp(HP.clone().sub(h.L).divideScalar(dt),.45);/* 直前の、いちばん速い動き(はなすのが少しおくれても、投げたと分かる) */h.P.multiplyScalar(Math.exp(-dt*8));if(h.V.lengthSq()>h.P.lengthSq())h.P.copy(h.V);h.L=HP.clone();h.line.visible=h.on;h.dot.visible=false}};
 const V=new THREE.Vector3(),D=new THREE.Vector3(),q4=new THREE.Quaternion(),rc=new THREE.Raycaster();
 const ray=h=>{h.ray.getWorldPosition(V);h.ray.getWorldQuaternion(q4);rc.set(V,D.set(0,0,-1).applyQuaternion(q4));rc.far=30;return rc};
 export const buzz=(h,v=.4,ms=40)=>{try{h?.src?.gamepad?.hapticActuators?.[0]?.pulse?.(v,ms)}catch{}};
@@ -27,7 +27,7 @@ export const app={THREE,R,scene,cam,hands,ray,buzz,headCam:()=>R.xr.getCamera(),
 // ---- 入口の画面
 const pick={me:ME[0],foe:FOE[0]};
 $('#t1').innerHTML=furi('自分のデッキ');$('#t2').innerHTML=furi('相手');$('#back').innerHTML=furi('もとのゲームにもどる');
-$('#how').innerHTML=[['✊','カードをにぎって、場へ投げる。手首をひっくり返すと、裏でふせる'],['👉','モンスターをにぎって、相手へ投げると攻撃'],['👆','光で指して、人さし指のトリガーでもえらべる'],['🕹️','左スティックで歩く。右スティックで、見る角度と向きをかえる'],['✋','金の棒をつかむと、手札や板を好きな場所へ動かせる'],['⏱️','左右のスティックを、いっしょに1秒おしこむとターン終了']].map(([i,t])=>`<li><b>${i}</b><span>${furi(t)}</span></li>`).join('');
+$('#how').innerHTML=[['✊','カードをにぎって、場へポイッと投げる'],['🔄','カードを持ったまま、A(左手はX)か人さし指のボタンで、攻撃と守備(裏)を切りかえ'],['👉','モンスターをにぎって、相手へ投げると攻撃'],['👆','光で指して、人さし指のトリガーでもえらべる'],['🕹️','左スティックで歩く。右スティックで、見る角度と向きをかえる'],['✋','金の棒をつかむと、手札や板を好きな場所へ動かせる'],['⏱️','右手のAを長くおすと、ターン終了']].map(([i,t])=>`<li><b>${i}</b><span>${furi(t)}</span></li>`).join('');
 const rows=()=>{for(const[k,l]of[['me',ME],['foe',FOE]]){const E=$('#'+k);E.innerHTML='';for(const d of l){const b=document.createElement('button');b.className=pick[k]===d?'on':'';b.dataset.id=d.id;const c=document.createElement('canvas');c.width=c.height=144;drawArt(c.getContext('2d'),BY[d.face],0,0,144,144);b.append(c);b.insertAdjacentHTML('beforeend',`<span>${furi(d.name)}${d.stars?'<br>'+'★'.repeat(d.stars):''}</span>`);b.onclick=()=>{pick[k]=d;rows()};E.append(b)}}};
 const cardsOf=d=>Object.entries(d).map(([id,n])=>({...BY[id],n}));
 let ses=null,B=null,lastT=0;
@@ -54,5 +54,5 @@ const look=async()=>{if(ses)return;try{const v=await newest();if(v&&+v>+window.V
 // ---- 🎤声のためし。マイクの「ゆるす」を、VRに入る前にすませる
 {const m=$('#mic'),o=$('#heard');let L=null;if(!hasVoice){$('#voice').hidden=true}else{m.innerHTML='🎤 '+furi('声のためし');const idle=()=>{L=null;m.classList.remove('on')};
  m.onclick=()=>{if(L){L.stop();return}o.className='';o.innerHTML=furi('「ターン終了」と言ってみよう');let ok=false;m.classList.add('on');L=listen({text:(t,f)=>{o.textContent='「'+t+'」'},hit:()=>{ok=true;o.className='ok';o.textContent='⭕ '+o.textContent;SE.play('win')},err:t=>{o.className='ng';o.innerHTML='❌ '+furi(t)},end:()=>{if(!ok&&!o.className&&o.textContent.startsWith('「')&&!/言/.test(o.textContent))o.textContent='❓ '+o.textContent;idle()}});if(!L)idle()};
- $('#vnote').innerHTML=furi('VRの中では、A(左手はX)のボタンをおしている間だけ聞きます。声は、文字にするためにブラウザーの会社へ送られることがあります')}}
+ $('#vnote').innerHTML=furi('VRの中では、左手のXボタンをおしている間だけ聞きます。声は、文字にするためにブラウザーの会社へ送られることがあります')}}
 window.VREADY=true;
