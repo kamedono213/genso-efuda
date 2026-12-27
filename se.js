@@ -1,4 +1,4 @@
-// 効果音とBGM。mp3はデジモンカード、合成音はデュエマアプリの作りを流用。BGMは魔王魂(https://maou.audio/)
+// 効果音とBGM。mp3はデジモンカード、合成音はデュエマアプリの作りを流用。BGMは credits.md の3つの作者
 const SE=(()=>{let ctx=null;const buf={},V='?v=7',on={se:get('ge_se'),bgm:get('ge_bgm')},vol={se:num('ge_vse',.7),bgm:num('ge_vbgm',.35)};
  function num(k,d){try{const v=localStorage.getItem(k);return v===null?d:+v}catch{return d}}
  function get(k){try{return localStorage.getItem(k)!=='0'}catch{return true}}
@@ -11,16 +11,26 @@ const SE=(()=>{let ctx=null;const buf={},V='?v=7',on={se:get('ge_se'),bgm:get('g
  // シュルルルル(細かい音を並べて、へる時は下がり・ふえる時は上がる)→ピコン!
  function roll(sec,up){const n=Math.round(sec/.034);for(let i=0;i<n;i++){const k=i/n,f=up?700*Math.pow(2.2,k):1500*Math.pow(.45,k);tone(f*(i%2?1.12:1),.03,'square',.035,i*.034);if(i%2===0)tone(f*2.02,.022,'triangle',.03,i*.034)}
   tone(1319,.09,'triangle',.2,sec+.02);tone(1976,.4,'triangle',.22,sec+.1);tone(3952,.25,'sine',.05,sec+.1)}
- // ---- BGM(魔王魂)。場面ごとに何曲かあり、順番をまぜて、ひと回りするまで同じ曲は出さない。使う曲だけを、その時に読む
- // 新しい曲が届いたら、下の表に名前を足すだけでよい(自作ゲーム/_BGM倉庫/曲一覧.md)。表に無い場面: pinch・kami は今の曲のまま、win・lose は音なし
- const BG={title:'acoustic35',home:'acoustic35',shop:'acoustic35',deck:'acoustic35',ruin:'acoustic35',town:'fantasy12',
-  battle:'cyber44 fantasy12 8bit25',boss:'cyber44 fantasy12 8bit25',kami:'fantasy12'};
+ // ---- BGM(PeriTune・甘茶の音楽工房・Kevin MacLeod)。モンレリだけの38曲。場面ごとに順番をまぜて、ひと回りするまで同じ曲は出さない。使う曲だけを、その時に読む
+ // 曲を足す時は、下の表に名前を足すだけでよい(自作ゲーム/_BGM倉庫/曲一覧.md)。ほかのゲームの曲は使わない
+ const BG={title:'peri_overworld peri_overworld4',
+  home:'peri_market peri_harvest peri_pastorale amacha_inishienohiseki',
+  shop:'peri_tavern kevin_village_consort peri_bazaar',
+  deck:'peri_strategy4 peri_strategy',
+  town:'peri_overworld5 peri_seanchas',
+  ruin:'peri_lost_place2 peri_labyrinth peri_solemnity2 kevin_enter_the_maze',
+  battle:'peri_fight peri_fight2 peri_battlefield peri_battlefield2 peri_raid amacha_kiheisen amacha_ryuukihei kevin_the_descent kevin_crossing_the_chasm amacha_icarusnotsuiraku',
+  boss:'peri_dramatic peri_dramatic3 kevin_death_and_axes',
+  kami:'peri_valiant peri_epicbattle',
+  pinch:'peri_crisis peri_dramatic4',
+  win:'peri_strategy2 kevin_mighty_and_meek',
+  lose:'peri_deep_woods amacha_akinoayumi'};
  for(const k in BG)BG[k]=BG[k].split(' ');
- const SLOW={kami:.78}; // ゆっくり低く鳴らす場面
+ const SLOW={}; // ゆっくり低く鳴らす場面
  // 終わりに音の無い所がある曲(秒)。その分だけ早く、つぎの曲へ進む
  const TL={};
  const bgm=new Audio();let scene='',cur='',f=1,ft=0,rests=false,pre=null,left={};try{left=JSON.parse(localStorage.getItem('ge_bag')||'{}')||{}}catch{}
- const lv=()=>{bgm.volume=Math.min(1,Math.max(0,vol.bgm*.6*f))},okay=()=>!!scene&&on.bgm&&vol.bgm>0&&!rests&&!document.hidden;
+ const lv=()=>{bgm.volume=Math.min(1,Math.max(0,vol.bgm*f))},okay=()=>!!scene&&on.bgm&&vol.bgm>0&&!rests&&!document.hidden;
  // つぎの曲をのぞく(take で取る)。残りが無くなったら、まぜなおす。今の曲とは続けない
  const next=(k,take)=>{let l=Array.isArray(left[k])?left[k].filter(x=>BG[k].includes(x)):[];if(!l.length||(l.length===1&&l[0]===cur&&BG[k].length>1)){l=[...BG[k]];for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}}if(l[0]===cur&&l.length>1)l.push(l.shift());const n=l[0];if(take)l.shift();left[k]=l;if(take)try{localStorage.setItem('ge_bag',JSON.stringify(left))}catch{}return n};
  // 音の大きさをなめらかに変える(iPhoneは大きさを変えられないので、そのまま切りかわる)
