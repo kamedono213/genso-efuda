@@ -1,7 +1,7 @@
 // 戦いの中の数え(ミッションと実績に使う)。本体(ui.js)とVR(vr/battle.js)が、同じこの部品で数える。
 // g()=いまの試合 v()=自分の番号 add(名前)=1つ足す。wrap(ui) で、見せ方の呼び出しに数えを付ける。毒だけは、画面をかき直すたびに poison() で見る
 const KAZOE=(g,v,add)=>{let last=null,poi=new Map();const me=i=>i===v(),mine=m=>g().ctrl(m)?.i===v(),flag=k=>{try{localStorage[k]=1}catch{}};
- const KAN=['kuma','nushi','arumi','suiran','shippu','tenrin','taisho','kougetsu','gesshoku','seishin','watabake','gaga','enchoryu','senju','oocho','roou','kinryu','hasha','kawaryu','kotsuryu','tokeitou','sangogame','monryu'];
+ const KAN=['kuma','nushi','arumi','suiran','shippu','tenrin','taisho','kougetsu','gesshoku','seishin','watabake','gaga','enchoryu','senju','oocho','roou','kinryu','hasha','kawaryu','kotsuryu','tokeitou','sangogame','monryu','kamihami','uminoou'];
  const C={
  say:t=>{if(t==='もう1度召喚できる'&&me(g().active))add('twice')},
  hit:i=>{if(g().P[i].lp<=0&&!me(i)&&last?.id==='kuma')add('kumafin')},
@@ -13,6 +13,8 @@ const KAZOE=(g,v,add)=>{let last=null,poi=new Map();const me=i=>i===v(),mine=m=>
  agaru:(m,c,i)=>{if(me(i))add('agaru')},
  yomi:(c,i)=>{if(me(i)){flag('ge_yo');add('yomi')}},
  hiraku:(c,i)=>{if(me(i))add('kokugen')},
+ gattai:(l,c,i)=>{if(me(i)){flag('ge_gt');add('gattai')}},
+ tane:i=>{if(me(i)){flag('ge_ta');add('tane')}},
  kawaru:(m,c,i)=>{if(me(i)){flag('ge_so');add('sou');const G=g();if(G.s20?.t!==G.turn)G.s20={t:G.turn,n:0};if(++G.s20.n===2)add('sou2')}},
  freeze:(m,i)=>{if(me(i))add('freeze')},
  shatter:(m,i)=>{if(me(i))add('shatter')},
