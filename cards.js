@@ -7,7 +7,7 @@
 // デッキの比率: モンスター19(生贄0=15・1=3・2=1) 魔法14 罠7。同じカードは3枚まで。n:0は控え
 // 絵の表。[ファイル, たての数]。1〜4弾は1枚、5弾からは弾ごとに1枚(sh:弾)。使う時に初めて読むので、弾がふえても最初は重くならない
 // 神の絵を新しくした時、前の絵の控え(sw.js は絵の控えを先に出す)に当たらないよう、ファイル名の後ろに2を付けた
-const HRF=h=>`images/${h===1?'haryu-dot':h+(/^(guren|meidoku|soukai)shin$/.test(h)?'2':'')}.png`,NSP=16,SHEET={0:['sprites.png?v=11',10],5:['sprites-5.png?v=1',3],6:['sprites-6.png?v=1',3],7:['sprites-7.png?v=2',3],8:['sprites-8.png?v=1',3],9:['sprites-9.png?v=1',3],10:['sprites-10.png?v=1',3],11:['sprites-11.png?v=1',3],12:['sprites-12.png?v=1',3],13:['sprites-13.png?v=1',3],14:['sprites-14.png?v=1',3],15:['sprites-15.png?v=1',4],16:['sprites-16.png?v=1',3],17:['sprites-17.png?v=1',3],18:['sprites-18.png?v=1',3],19:['sprites-19.png?v=1',3],20:['sprites-20.png?v=1',3],21:['sprites-21.png?v=1',3],g:['sprites-g21b.png?v=1',4]},sheet=c=>SHEET[c.sh||0];
+const HRF=h=>`images/${h===1?'haryu-dot':h+(/^(guren|meidoku|soukai)shin$/.test(h)?'2':'')}.png`,NSP=16,SHEET={0:['sprites.png?v=12',10],5:['sprites-5.png?v=1',3],6:['sprites-6.png?v=1',3],7:['sprites-7.png?v=2',3],8:['sprites-8.png?v=1',3],9:['sprites-9.png?v=1',3],10:['sprites-10.png?v=1',3],11:['sprites-11.png?v=1',3],12:['sprites-12.png?v=1',3],13:['sprites-13.png?v=1',3],14:['sprites-14.png?v=1',3],15:['sprites-15.png?v=1',4],16:['sprites-16.png?v=1',3],17:['sprites-17.png?v=1',3],18:['sprites-18.png?v=1',3],19:['sprites-19.png?v=1',3],20:['sprites-20.png?v=1',3],21:['sprites-21.png?v=1',3],g:['sprites-g21b.png?v=1',4]},sheet=c=>SHEET[c.sh||0];
 const spStyle=c=>{const[f,R]=sheet(c);return`${c.sh?`background-image:url(${f});`:''}background-size:${NSP*100}% ${R*100}%;background-position:${c.sp%NSP/(NSP-1)*100}% ${(c.sp/NSP|0)/(R-1)*100}%`};
 const CARDS=[
 {id:'ryu',name:'雷雲の翼竜',t:'モンスター',a:'風',w:'zap',sp:0,s:2,p:2800,g:2400,n:1,tx:'自分の墓地が10枚以上なら、生贄1体で召喚できる。場に出た時、相手のモンスターを2体まで手札に戻す。'},
@@ -123,7 +123,7 @@ const CARDS=[
 {id:'takara',name:'沈没船の宝',t:'魔法',k:'通常',sp:111,n:0,tx:'自分の場にモンスターがいない時に発動できる。2枚ドローする。'},
 {id:'koorizuke',name:'氷漬け',t:'魔法',k:'通常',sp:112,n:0,tx:'相手の表のモンスター1体は、次の相手のターン、動けない。1枚ドローする。'},
 {id:'gyakuryu',name:'逆流',t:'罠',k:'通常',sp:113,n:0,tx:'攻撃力1800以上の相手モンスターの攻撃宣言時に、500ライフを払って発動できる。そのモンスターを手札に戻す。'},
-{id:'uzushio',name:'渦潮',t:'罠',k:'通常',sp:114,n:0,tx:'相手が生贄召喚した時に発動。そのモンスターを手札に戻す。'},
+{id:'uzushio',name:'渦潮',t:'罠',k:'通常',sp:114,n:0,tx:'相手が生贄召喚した時に発動。相手のモンスターをすべて手札に戻す。'},
 {id:'koorinotate',name:'氷の盾',t:'罠',k:'通常',sp:115,n:0,tx:'相手の攻撃宣言時に発動。攻撃を止め、そのモンスターは次の相手のターンも動けない。'},
 {id:'sakanami',name:'逆波',t:'罠',k:'カウンター',sp:116,n:0,tx:'相手が魔法カードを発動した時、自分の表のモンスター1体を手札に戻して発動できる。その発動を無効にする。'},
 {id:'ooune',name:'大うねり',t:'罠',k:'通常',sp:117,n:0,tx:'相手の直接攻撃の時に発動。相手の攻撃表示モンスターを、攻撃力の高い順に2体まで手札に戻す。'},
@@ -163,7 +163,7 @@ const CARDS=[
 {id:'taiboku',name:'大木たおし',t:'魔法',k:'通常',sp:151,n:0,tx:'相手の守備表示モンスターをすべて破壊する。'},
 {id:'ikari',name:'森の怒り',t:'魔法',k:'通常',sp:152,n:0,tx:'相手のモンスターが自分より多い時に発動。相手の一番強い表のモンスターを破壊し、ライフを500回復する。'},
 {id:'konoha',name:'木の葉隠れ',t:'罠',k:'通常',sp:153,n:0,tx:'相手の攻撃宣言時に発動。攻撃を止めて守備表示にする。自分の場に風か地のモンスターがいれば1枚ドローする。'},
-{id:'kuzushi',name:'錬成くずし',t:'罠',k:'通常',sp:154,n:0,tx:'相手が錬成召喚した時に発動。そのモンスターを控えに戻す。'},
+{id:'kuzushi',name:'錬成くずし',t:'罠',k:'通常',sp:154,n:0,tx:'相手が錬成召喚した時に発動。そのモンスターを破壊する。'},
 {id:'tsuru',name:'つる草のわな',t:'罠',k:'通常',sp:155,n:0,tx:'相手がモンスターを表で召喚した時に発動。守備表示にし、次の相手のターンも動けなくする。'},
 {id:'kago',name:'風の加護',t:'罠',k:'カウンター',sp:156,n:0,tx:'自分の場に風のモンスターがいて、相手が罠カードを発動した時に発動。その発動を無効にする。'},
 {id:'ochiba',name:'落ち葉の寝床',t:'罠',k:'通常',sp:157,n:0,tx:'自分のモンスターが戦闘で破壊された時に発動。そのモンスターを手札に戻し、1枚ドローする。'},

@@ -13,7 +13,7 @@ export class Panel{constructor(name,w,h,px=900){this.name=name;this.w=w;this.h=h
  get W(){return this.cv.width}get H(){return this.cv.height}
  draw(f){if(f)this.f=f;this.btns=[];this.c.clearRect(0,0,this.W,this.H);this.f?.(this.c,this.W,this.H,this);this.tex.needsUpdate=true}
  bg(){const c=this.c;rr(c,6,6,this.W-12,this.H-12,26);c.fillStyle='rgba(30,24,46,.95)';c.fill();c.lineWidth=9;c.strokeStyle='#c9973c';c.stroke();c.lineWidth=2;c.strokeStyle='#ffe6a0';c.stroke()}
- button(id,x,y,w,h,t,{main=false,size=44}={}){const c=this.c,on=this.hov===id;rr(c,x,y,w,h,18);c.fillStyle=main?(on?'#ffd977':'#c98a22'):on?'#6b5a98':'#443766';c.fill();c.lineWidth=on?10:5;c.strokeStyle=on?'#fff6d0':main?'#ffe6a0':'#8573b4';c.stroke();text(c,t,x+w/2,y+h/2-size*1.02,{size,align:'center',maxW:w-16,color:main?'#2a1600':'#fff'});this.btns.push({id,x,y,w,h})}
+ button(id,x,y,w,h,t,{main=false,size=44,fill,line}={}){const c=this.c,on=this.hov===id;rr(c,x,y,w,h,18);c.fillStyle=main?(on?'#ffd977':'#c98a22'):on?'#6b5a98':fill||'#443766';c.fill();c.lineWidth=on?10:5;c.strokeStyle=on?'#fff6d0':main?'#ffe6a0':line||'#8573b4';c.stroke();text(c,t,x+w/2,y+h/2-size*1.02,{size,align:'center',maxW:w-16,color:main?'#2a1600':'#fff'});this.btns.push({id,x,y,w,h})}
  at(uv){const x=uv.x*this.W,y=(1-uv.y)*this.H;return this.btns.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||null}
  hover(id){if(this.hov!==id){this.hov=id;this.draw()}}
  btnWorld(id){const b=this.btns.find(q=>q.id===id);if(!b)return null;this.mesh.updateWorldMatrix(true,false);return new THREE.Vector3(((b.x+b.w/2)/this.W-.5)*this.w,(.5-(b.y+b.h/2)/this.H)*this.h,0).applyMatrix4(this.mesh.matrixWorld)}

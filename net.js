@@ -30,7 +30,7 @@ async function hostGame(opt,link,say,offs){const tag=opt.game;let dead=false,sen
    if(c.c==='summon'&&h&&g.canSummon(p,h)){const of=c.of.map(find).filter(x=>x&&g.offer(p).includes(x));if(new Set(of).size===g.need(p,h.c))await g.summon(p,h,!!c.face,of,c.at)}
    else if(c.c==='magic'&&(h?g.canMagic(p,h.c):b&&g.canBack(p,b)))await g.magic(p,h||b,undefined,c.at);
    else if(c.c==='set'&&h&&g.canSet(p,h))await g.set(p,h,c.at);
-   else if(c.c==='fuse'){const a=find(c.a),b=find(c.b),f=g.fusions(p).find(f=>f.h.u===c.u&&a!==b&&[f.a,f.b].includes(a)&&[f.a,f.b].includes(b));if(f)await g.fuse(p,f.h,a,b)}
+   else if(c.c==='fuse'){const a=find(c.a),b=find(c.b),f=g.fusions(p).find(f=>f.h.u===c.u&&a!==b&&[f.a,f.b].includes(a)&&[f.a,f.b].includes(b));if(f)await g.fuse(p,f.h,a,b,p.hand.find(h=>h.u===c.x))}
    else if(c.c==='awake'){const a=find(c.a),b=find(c.b),f=g.awakens(p).find(f=>f.h.u===c.u&&(a===b?f.a===a&&f.b===a:[f.a,f.b].includes(a)&&[f.a,f.b].includes(b)));if(f)await g.awake(p,f.h,a,b)}
    else if(c.c==='haunt'){const f=g.haunts(p).find(f=>f.h.u===c.u&&f.a===find(c.a));if(f)await g.haunt(p,f.h,f.a)}
    else if(c.c==='echo'){const f=g.echoes(p).find(f=>f.h.u===c.u&&f.a===find(c.a)&&f.g.c.id===[...p.hand,...p.grave].find(x=>x.u===c.g)?.c.id);if(f)await g.echo(p,f.h,f.a,f.g)}
@@ -50,7 +50,7 @@ function guestGame(opt,link,say,offs){const tag=opt.game;return new Promise(res=
  NET={quit(){quit=true;say({k:'quit'});over(1-V)}};offs(link.onEnd(()=>{if(!q.some(m=>m.k==='over'))over(V)}));
  // 操作は送るだけ。次の「go」が届いたら、また自分で動かせる
  const cmd=(c,o)=>new Promise(r=>{pend=r;say({k:'c',c,...o})});
- Object.assign(g,{summon:(p,h,face,of,at)=>cmd('summon',{u:h.u,face,of:of.map(m=>m.u),at}),magic:(p,h,a,at)=>cmd('magic',{u:h.u,at}),set:(p,h,at)=>cmd('set',{u:h.u,at}),fuse:(p,h,a,b)=>cmd('fuse',{u:h.u,a:a.u,b:b.u}),rally:(p,h,at)=>cmd('rally',{u:h.u,at}),awake:(p,h,a,b)=>cmd('awake',{u:h.u,a:a.u,b:b.u}),haunt:(p,h,a)=>cmd('haunt',{u:h.u,a:a.u}),echo:(p,h,a,x)=>cmd('echo',{u:h.u,a:a.u,g:x.u}),invade:(p,h,a,b)=>cmd('invade',{u:h.u,a:a.u,b:b.u}),koku:(p,h)=>cmd('koku',{u:h.u}),yomi:(p,h)=>cmd('yomi',{id:h.c.id}),daisho:(p,h,a,n)=>cmd('daisho',{u:h.u,a:a.u,n}),fate:(p,h,a)=>cmd('fate',{u:h.u,a:a.u}),peel:(p,m)=>cmd('peel',{u:m.u}),flip:(p,m)=>cmd('flip',{u:m.u}),attack:(p,m,t)=>cmd('attack',{u:m.u,t:t?.u}),toMain2(p){p.main2=true;say({k:'c',c:'main2'})}});
+ Object.assign(g,{summon:(p,h,face,of,at)=>cmd('summon',{u:h.u,face,of:of.map(m=>m.u),at}),magic:(p,h,a,at)=>cmd('magic',{u:h.u,at}),set:(p,h,at)=>cmd('set',{u:h.u,at}),fuse:(p,h,a,b,x)=>cmd('fuse',{u:h.u,a:a.u,b:b.u,x:x?.u}),rally:(p,h,at)=>cmd('rally',{u:h.u,at}),awake:(p,h,a,b)=>cmd('awake',{u:h.u,a:a.u,b:b.u}),haunt:(p,h,a)=>cmd('haunt',{u:h.u,a:a.u}),echo:(p,h,a,x)=>cmd('echo',{u:h.u,a:a.u,g:x.u}),invade:(p,h,a,b)=>cmd('invade',{u:h.u,a:a.u,b:b.u}),koku:(p,h)=>cmd('koku',{u:h.u}),yomi:(p,h)=>cmd('yomi',{id:h.c.id}),daisho:(p,h,a,n)=>cmd('daisho',{u:h.u,a:a.u,n}),fate:(p,h,a)=>cmd('fate',{u:h.u,a:a.u}),peel:(p,m)=>cmd('peel',{u:m.u}),flip:(p,m)=>cmd('flip',{u:m.u}),attack:(p,m,t)=>cmd('attack',{u:m.u,t:t?.u}),toMain2(p){p.main2=true;say({k:'c',c:'main2'})}});
  const go=async()=>{while(q.length&&!done){const m=q.shift();if(m.s)apply(g,m.s,reg);const a=des(m.a||[],reg);
   if(m.k==='go'){if(pend){const r=pend;pend=null;r()}else human(g,g.P[V]).then(()=>{if(!done)say({k:'c',c:'end'})},()=>{})}
   else if(m.k==='think'){draw();phase(THINK)}
