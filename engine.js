@@ -824,7 +824,7 @@ class Game{
   if(this.dead(f).length>1&&await this.trap(f,'kirimichi',`${m.c.name}が攻撃してきました。罠カードを発動しますか?`,pw)){this.under(f,2);if(f.deck.length)this.draw(f);await this.say('霧で、攻撃は止まった');return}}
   if(await this.trap(f,'kumo',`${m.c.name}が攻撃してきました。罠カードを発動しますか?`)){await this.poisonAll(p,[m]);await this.say('攻撃は止まった');return}
   const q=`${m.c.name}が攻撃してきました。罠カードを発動しますか?`,pow=()=>this.atk(m)>=1800;
-  if(!t&&await this.trap(f,'ooune',q)){for(const x of this.mons(p).filter(x=>x.face&&x.pos==='atk').sort((a,b)=>this.atk(b)-this.atk(a)).slice(0,2))await this.toHand(p,x);await this.say('攻撃したモンスターは波にのまれた');return}
+  {const L=()=>this.mons(p).filter(x=>x.face&&x.pos==='atk');if(await this.trap(f,'ooune',q,()=>!t||L().length>1||this.atk(m)>=1800)){{const o=L();if(o.length)await this.toHand(p,o.reduce((a,b)=>this.atk(b)>this.atk(a)?b:a))}if(this.ctrl(m)!==p){await this.say('攻撃したモンスターは波にのまれた');return}}}
   if(!t&&f.mon.includes(null)&&f.hand.some(h=>h.c.t==='モンスター'&&!h.c.s)&&await this.trap(f,'hanebashi',q)){const o=f.hand.filter(h=>h.c.t==='モンスター'&&!h.c.s),x=await this.pick(f,'場に出すモンスター',o,()=>this.ai.best(this,f,o));f.hand.splice(f.hand.indexOf(x),1);this.drop(f,x.c);await this.say(`${x.c.name}が飛び出した`);await this.flush();return}
   if(!t&&await this.trap(f,'fukikae',q)){await this.damage(p,this.atk(m)>>1);return}
   if(await this.trap(f,'konoha',q,()=>pow()&&!this.sneak(p,m))){await this.guard(m);if(f.deck.length&&this.mons(f).some(x=>x.face&&'風地'.includes(x.c.a)))this.draw(f);await this.say('攻撃は止まった');return}
