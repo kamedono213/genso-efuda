@@ -6,8 +6,8 @@ import{Panel,text,rr}from'./ui.js';
 import{load,artOf,drawArt}from'./vox.js';
 import{paint,slab,cardInfo}from'./battle.js';
 import{CASE}from'./case.js';
-import{slot,getSave,refresh,actions,validateDeck,deckOrder,byLevel,maxOf,DECK_SIZE,EX_MAX,EVERY_CARD,EX_KINDS,exKind,byExKind,MAX_DECKS,syncNow}from'./data.js';
-const BW=1.2,BH=.76,CW=.094,CH=CW*1.453,RY=.142,TILT=-.96,MAXN=60,THK=.0011;
+import{slot,getSave,refresh,actions,validateDeck,deckOrder,byLevel,maxOf,DECK_SIZE,EX_MAX,trimEx,EVERY_CARD,EX_KINDS,exKind,byExKind,MAX_DECKS,syncNow}from'./data.js';
+const BW=1.2,BH=.76,CW=.094,CH=CW*1.453,RY=.142,TILT=-.96,MAXN=60,THK=.0011,EXP=.115;
 const AC=9,AR=8,AW=200,AH=290;// カードの絵を1まいにまとめた紙。さいごの1マスは裏
 const isEx=id=>!!BY[id]?.ex,count=l=>l.reduce((a,i)=>(a[i]=(a[i]||0)+1,a),{}),same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 /* 直しかけのデッキ。記録(本)ごとに分ける */const KEY=()=>'ge_desk'+slot();
@@ -23,7 +23,7 @@ export function desk(app,W,{at,HC,tw,wait,se,EF,decks,bring,back,fresh:newDeck})
   G.add(b.mesh(new THREE.MeshLambertMaterial({vertexColors:true})))}
  const felt=new THREE.Mesh(new THREE.PlaneGeometry(BW,BH),new THREE.MeshLambertMaterial({map:cvs(600,380,(c,w,h)=>{c.fillStyle='#24503e';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,224,122,.55)';c.lineWidth=4;c.strokeRect(9,9,w-18,h-18)})}));felt.position.z=-.005;B.add(felt);
  // 控えの場所(むらさき)
- const exM=new THREE.Mesh(new THREE.PlaneGeometry(BW-.04,CH+.012),new THREE.MeshBasicMaterial({transparent:true,map:cvs(1160,148,(c,w,h)=>{rr(c,2,2,w-4,h-4,16);c.fillStyle='rgba(90,58,154,.55)';c.fill();c.lineWidth=4;c.strokeStyle='rgba(200,168,255,.8)';c.stroke();text(c,'控え',w/2,34,{size:52,align:'center',color:'rgba(214,190,255,.55)'})})}));B.add(exM);
+ const exM=new THREE.Mesh(new THREE.PlaneGeometry(BW-.04,CH+.012),new THREE.MeshBasicMaterial({transparent:true,map:cvs(1160,148,(c,w,h)=>{rr(c,2,2,w-4,h-4,16);c.fillStyle='rgba(90,58,154,.55)';c.fill();c.lineWidth=4;c.strokeStyle='rgba(200,168,255,.8)';c.stroke();/* 5つの枠 */const K=w/(BW-.04);c.setLineDash([12,8]);for(let i=0;i<EX_MAX;i++){rr(c,(.005+i*EXP)*K,8,CW*K,h-16,10);c.fillStyle='rgba(40,22,84,.6)';c.fill();c.stroke()}c.setLineDash([]);text(c,'控え',(.02+EX_MAX*EXP)*K,34,{size:52,color:'rgba(214,190,255,.75)'})})}));B.add(exM);
  // ---- カード: 全部を1つの形で描く(1回で描ける)
  const cv=document.createElement('canvas');cv.width=AC*AW;cv.height=AR*AH;const cx=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
  const NC=AC*AR-1,cellId=Array(NC).fill(null),paintCell=(i,f)=>{const X=i%AC*AW,Y=(i/AC|0)*AH;cx.save();cx.clearRect(X,Y,AW,AH);cx.translate(X,Y);cx.scale(AW/256,AH/372);f(cx);cx.restore();tex.needsUpdate=true};
@@ -48,7 +48,7 @@ export function desk(app,W,{at,HC,tw,wait,se,EF,decks,bring,back,fresh:newDeck})
  const sortBy=k=>{const at='火水風地光闇',f=k==='lv'?byLevel:(a,b)=>{const x=BY[a],y=BY[b],r=c=>c.t==='モンスター'?0:c.t==='魔法'?1:2;return r(x)-r(y)||(x.t==='モンスター'?at.indexOf(x.a)-at.indexOf(y.a):0)||String(x.k||'').localeCompare(String(y.k||''))||byLevel(a,b)};apply([...LIST].sort(f));se('draw');commit()};
  // ならぶ所。gap=つかんでいるカードを入れる所(ほかのカードがよける)
  const grid=n=>{const c=Math.max(10,Math.ceil(n/4));return{c,p:Math.min(.115,(BW-.05-CW)/(c-1))}};
- const slot=(i,n)=>{const{c,p}=grid(n);return V((i%c-(c-1)/2)*p,BH/2-.078-(i/c|0)*RY,.002+(i%c)*.0007)},EY=BH/2-.078-4*RY-.006,exSlot=(i,n)=>{const p=Math.min(.115,(BW-.05-CW)/Math.max(1,n-1));return V(-(BW/2-.025-CW/2)+i*p,EY,.002+i*.0007)};
+ const slot=(i,n)=>{const{c,p}=grid(n);return V((i%c-(c-1)/2)*p,BH/2-.078-(i/c|0)*RY,.002+(i%c)*.0007)},EY=BH/2-.078-4*RY-.006,exSlot=i=>{const p=EXP;return V(-(BW/2-.025-CW/2)+i*p,EY,.002+i*.0007)};
  const S={p:V(0,-.02,.03),q:new THREE.Quaternion(),mess:1,into:0};
  const I0=new THREE.Quaternion(),e0=new THREE.Euler(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(),P0=V(),P1=V(),inv=new THREE.Matrix4(),YA=V(0,1,0),TL=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.38,0,0)),FL=new THREE.Quaternion();
  const aimCards=()=>{const M=main(),E=exs();if(mode==='stack'||mode==='in'){const n=cards.length;cards.forEach((c,i)=>{c.tp.set(c.j[0]*.05*S.mess,c.j[1]*.05*S.mess,(n-i)*THK).applyQuaternion(S.q).add(S.p);c.tq.copy(S.q).multiply(q0.setFromEuler(e0.set(0,0,c.j[2]*.7*S.mess)))});return}
@@ -90,7 +90,7 @@ export function desk(app,W,{at,HC,tw,wait,se,EF,decks,bring,back,fresh:newDeck})
  const look=()=>{const on=!!l;CH0.mesh.visible=!on;BAR.mesh.visible=CNT.mesh.visible=on&&mode!=='in';TP.mesh.visible=on&&mode!=='in'&&mode!=='list';LP.mesh.visible=mode==='list';mesh.visible=on&&mode!=='list';exM.visible=on&&mode==='spread';exM.position.set(0,EY,-.002);if(on){dBar();dCnt();if(mode==='list')dList()}else dPick();fresh=true};
  // ---- 出す・しまう
  const stagger=ms=>cards.forEach((c,i)=>c.dl=i*ms/1000);
- const put=async q=>{if(l||busy)return false;busy=true;refresh();const own=getSave().decks.find(d=>d.id===q.d.own.id);if(!own){busy=false;return false}l=q;l.held=true;l.desk=true;orig=deckOrder(own);base=JSON.stringify(own.cardCounts);hist=[];ask=err='';let list=orig.slice();try{const s=JSON.parse(localStorage[KEY()]||'null');/* 前に、とちゅうでVRが切れた時の続き。元のデッキが変わっていなければ使う */if(s?.id===own.id&&s.base===base&&Array.isArray(s.list)&&s.list.every(i=>BY[i])){list=s.list;hist.push(orig.slice())}}catch{}
+ const put=async q=>{if(l||busy)return false;busy=true;refresh();const own=getSave().decks.find(d=>d.id===q.d.own.id);if(!own){busy=false;return false}l=q;l.held=true;l.desk=true;orig=deckOrder(own);base=JSON.stringify(own.cardCounts);hist=[];ask=err='';let list=orig.slice();try{const s=JSON.parse(localStorage[KEY()]||'null');/* 前に、とちゅうでVRが切れた時の続き。元のデッキが変わっていなければ使う */if(s?.id===own.id&&s.base===base&&Array.isArray(s.list)&&s.list.every(i=>BY[i])){list=s.list;if(list.filter(isEx).length>EX_MAX){const n=trimEx(count(list));list=list.filter(i=>n[i]-->0)}hist.push(orig.slice())}}catch{}
    CH0.mesh.visible=false;await Promise.all(list.flatMap(i=>artOf(BY[i])).map(load));await bring(l,G,cAt);if(dead)return;l.g.userData.empty=false;await tw(260,k=>l.g.userData.open(ease(k)));if(dead)return;l.g.userData.empty=true;l.g.userData.open(1);cards=[];ghosts=[];const from=B.worldToLocal(G.localToWorld(cAt.clone().add(V(0,.1,0))));LIST=list.slice();kept=list.slice();cards=list.map(i=>mk(i,from));mode='spread';stagger(12);boxList();bt=bi=0;for(const b of BP)b.i=-1;dTab();look();se('flip');void wait(200).then(()=>!dead&&se('flip'));if(hist.length)store();ready=true;busy=false;return true};
  const why=()=>{const c=count(LIST),v=validateDeck(c,getSave().collection);return v.valid?'':v.errors[0]};
  const bad=t=>{err=t;shake=1;se('crack');for(const h of app.hands)app.buzz(h,.7,130);look()};

@@ -78,10 +78,10 @@ export function home(app,K){const{scene,hands}=app,W=new THREE.Group();scene.add
  const openFile=async(n,h)=>{const p=picks.find(q=>q.userData.p.k==='file'&&q.userData.p.n===n).userData.p;if(!isOpen(n)){se('crack');app.buzz(h,.7,120);return}if(FI){FI.f.stop();FI.p.hide(false);FI=null}p.hide(true);se('draw');app.buzz(h,.5,40);const e=W.worldToLocal(HC.clone()),f=V(0,0,-1).applyQuaternion(HQ).applyQuaternion(W.quaternion.clone().invert());FI={n,p,f:binder(app,W,{set:n,eye:e,yaw:Math.atan2(-f.x,-f.z),tw,wait,se,done:()=>{const q=FI;FI=null;q?.f.stop();q?.p.hide(false);se('tap')}}),at:e}};
  const WK=walker(app,W,{R,H,COL,HC,HQ,tw,wait,se,at:[0,.95,0]});
  void(async()=>{const S=getSave();await Promise.all([load('images/card-back.png'),...PACK_SERIES.filter(p=>isOpen(p.expansion)).flatMap(p=>artOf(BY[p.show.hero])).map(load),...S.decks.flatMap(d=>artOf(BY[d.heroCardId]||BY.kuma)).map(load)]);if(dead)return;books();decks();DK.look();await cases(0);if(dead)return;ready=true})().catch(e=>{console.warn(e);window.VERR=String(e.stack||e)});
- SE.music('bgm/acoustic35');
+ SE.music('home');
  const update=(dt,t)=>{T=t;CK.update(dt);const hc=app.headCam();hc.getWorldPosition(HC);hc.getWorldQuaternion(HQ);WK.turn();const held=HX.some(Boolean)||DK.hold||DK.busy||PT.hold||!!FI?.f.hold||!!FI?.f.turning;/* 机で直している途中は、出ない(直した分が消えないように)。長くおしたら、机の数の板がゆれて知らせる */{const a=hands.some(h=>h.a&&h.src?.handedness==='right');aT=a&&DK.dirty&&!held?aT+dt:0;if(aT>.5){aT=-9;DK.nudge()}}WK.hold(dt,ready&&!held&&!DK.dirty);DK.update(dt,t);PT.update(dt,t);EF.update(dt);WK.frame(t);TV.update(dt,t);
   // まだ見ていないお祝いがあれば、手が空いた時にテレビが点く
-  if(ready&&!held&&!FI&&!DK.active&&!TV.busy&&!WK.warping){idle+=dt;if(idle>1.4){idle=0;if(TV.auto())SE.music('')}}else idle=0;if(muted!==TV.on){muted=TV.on;SE.music(TV.on?'':'bgm/acoustic35')}
+  if(ready&&!held&&!FI&&!DK.active&&!TV.busy&&!WK.warping){idle+=dt;if(idle>1.4){idle=0;if(TV.auto())SE.rest(true)}}else idle=0;if(muted!==TV.on){muted=TV.on;SE.rest(TV.on)}
   if(FI&&W.worldToLocal(P0.copy(HC)).distanceTo(FI.at)>1.1&&!FI.f.hold)FI.f.close();
   const actT=HX.some(X=>X?.p.k==='deck');ring.scale.setScalar(1+.1*Math.sin(t*(actT?8:3)));beam.material.opacity=actT?.4+.15*Math.sin(t*8):.16;
   for(const l of L){l.sh=Math.max(0,l.sh-dt*1.6);if(!l.held&&l.d.on&&l.g.parent===DS){l.g.userData.open(.4+.04*Math.sin(t*2));if(l.g.position.distanceTo(STP)<.01)l.g.rotation.y=Math.sin(t*.7)*.35}l.pl.position.x=slot(l.i).x+Math.sin(t*46)*.014*l.sh}
