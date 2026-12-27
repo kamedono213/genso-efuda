@@ -6,11 +6,11 @@ import{Panel,text,rr}from'./ui.js';
 import{load,artOf,drawArt}from'./vox.js';
 import{paint,slab,cardInfo}from'./battle.js';
 import{CASE}from'./case.js';
-import{getSave,refresh,actions,validateDeck,deckOrder,byLevel,maxOf,DECK_SIZE,EX_MAX,EVERY_CARD,EX_KINDS,exKind,byExKind,MAX_DECKS,syncNow}from'./data.js';
+import{slot,getSave,refresh,actions,validateDeck,deckOrder,byLevel,maxOf,DECK_SIZE,EX_MAX,EVERY_CARD,EX_KINDS,exKind,byExKind,MAX_DECKS,syncNow}from'./data.js';
 const BW=1.2,BH=.76,CW=.094,CH=CW*1.453,RY=.142,TILT=-.96,MAXN=60,THK=.0011;
 const AC=9,AR=8,AW=200,AH=290;// カードの絵を1まいにまとめた紙。さいごの1マスは裏
 const isEx=id=>!!BY[id]?.ex,count=l=>l.reduce((a,i)=>(a[i]=(a[i]||0)+1,a),{}),same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
-const KEY='ge_desk';
+/* 直しかけのデッキ。記録(本)ごとに分ける */const KEY=()=>'ge_desk'+slot();
 export function desk(app,W,{at,HC,tw,wait,se,EF,decks,bring,back,fresh:newDeck}){
  const G=new THREE.Group();G.position.set(at[0],0,at[1]);G.rotation.y=Math.PI;W.add(G);
  const B=new THREE.Group();B.position.set(-.2,1.018,.489);B.rotation.x=TILT;G.add(B);
@@ -41,7 +41,7 @@ export function desk(app,W,{at,HC,tw,wait,se,EF,decks,bring,back,fresh:newDeck})
  const mk=(id,p,q)=>({id,u:uid++,p:p?p.clone():boxP.clone(),q:q?q.clone():new THREE.Quaternion(),s:1,dl:0,tp:V(),tq:new THREE.Quaternion(),j:[Math.random()-.5,Math.random()-.5,Math.random()-.5],sh:0});
  /** カードの列を入れかえる。同じカードは今の場所から動き、増えた物は箱から来て、減った物は箱へもどる */
  const apply=(list,from=null)=>{const pool=[...cards],out=[];for(const id of list){const i=pool.findIndex(c=>c.id===id);if(i>=0)out.push(...pool.splice(i,1));else{const f=from&&from.id===id&&!from.used?(from.used=1,from):null;out.push(mk(id,f?.p,f?.q))}}for(const c of pool){c.ghost=.45;ghosts.push(c)}cards=out;LIST=list.slice();fresh=true};
- const store=()=>{try{if(l&&!same(kept,orig))localStorage[KEY]=JSON.stringify({id:l.d.own.id,base,list:kept});else if(l)localStorage.removeItem(KEY)}catch{}};
+ const store=()=>{try{if(l&&!same(kept,orig))localStorage[KEY()]=JSON.stringify({id:l.d.own.id,base,list:kept});else if(l)localStorage.removeItem(KEY())}catch{}};
  /** 手が空いたら、1手として覚える */
  const commit=()=>{if(HX.some(X=>X?.k==='card'))return;if(!same(kept,LIST)){hist.push(kept);if(hist.length>60)hist.shift();kept=LIST.slice();store()}err='';ask='';look()};
  const undo=()=>{if(!hist.length)return se('crack');apply(hist.pop());kept=LIST.slice();store();err='';ask='';se('flip');look()};
@@ -90,11 +90,11 @@ export function desk(app,W,{at,HC,tw,wait,se,EF,decks,bring,back,fresh:newDeck})
  const look=()=>{const on=!!l;CH0.mesh.visible=!on;BAR.mesh.visible=CNT.mesh.visible=on&&mode!=='in';TP.mesh.visible=on&&mode!=='in'&&mode!=='list';LP.mesh.visible=mode==='list';mesh.visible=on&&mode!=='list';exM.visible=on&&mode==='spread';exM.position.set(0,EY,-.002);if(on){dBar();dCnt();if(mode==='list')dList()}else dPick();fresh=true};
  // ---- 出す・しまう
  const stagger=ms=>cards.forEach((c,i)=>c.dl=i*ms/1000);
- const put=async q=>{if(l||busy)return false;busy=true;refresh();const own=getSave().decks.find(d=>d.id===q.d.own.id);if(!own){busy=false;return false}l=q;l.held=true;l.desk=true;orig=deckOrder(own);base=JSON.stringify(own.cardCounts);hist=[];ask=err='';let list=orig.slice();try{const s=JSON.parse(localStorage[KEY]||'null');/* 前に、とちゅうでVRが切れた時の続き。元のデッキが変わっていなければ使う */if(s?.id===own.id&&s.base===base&&Array.isArray(s.list)&&s.list.every(i=>BY[i])){list=s.list;hist.push(orig.slice())}}catch{}
+ const put=async q=>{if(l||busy)return false;busy=true;refresh();const own=getSave().decks.find(d=>d.id===q.d.own.id);if(!own){busy=false;return false}l=q;l.held=true;l.desk=true;orig=deckOrder(own);base=JSON.stringify(own.cardCounts);hist=[];ask=err='';let list=orig.slice();try{const s=JSON.parse(localStorage[KEY()]||'null');/* 前に、とちゅうでVRが切れた時の続き。元のデッキが変わっていなければ使う */if(s?.id===own.id&&s.base===base&&Array.isArray(s.list)&&s.list.every(i=>BY[i])){list=s.list;hist.push(orig.slice())}}catch{}
    CH0.mesh.visible=false;await Promise.all(list.flatMap(i=>artOf(BY[i])).map(load));await bring(l,G,cAt);if(dead)return;l.g.userData.empty=false;await tw(260,k=>l.g.userData.open(ease(k)));if(dead)return;l.g.userData.empty=true;l.g.userData.open(1);cards=[];ghosts=[];const from=B.worldToLocal(G.localToWorld(cAt.clone().add(V(0,.1,0))));LIST=list.slice();kept=list.slice();cards=list.map(i=>mk(i,from));mode='spread';stagger(12);boxList();bt=bi=0;for(const b of BP)b.i=-1;dTab();look();se('flip');void wait(200).then(()=>!dead&&se('flip'));if(hist.length)store();ready=true;busy=false;return true};
  const why=()=>{const c=count(LIST),v=validateDeck(c,getSave().collection);return v.valid?'':v.errors[0]};
  const bad=t=>{err=t;shake=1;se('crack');for(const h of app.hands)app.buzz(h,.7,130);look()};
- const stow=async saved=>{busy=true;ready=false;mode='in';S.mess=Math.min(S.mess,.6);INF.mesh.visible=false;look();const c=B.worldToLocal(G.localToWorld(cAt.clone().add(V(0,.24,0)))),d=B.worldToLocal(G.localToWorld(cAt.clone().add(V(0,.02,0)))),up=B.quaternion.clone().invert(),p=S.p.clone(),q=S.q.clone();fresh=true;await tw(300,k=>{const e=ease(k);S.p.lerpVectors(p,c,e);S.q.slerpQuaternions(q,up,e);S.mess*=.9;fresh=true});if(dead)return;await tw(240,k=>{S.p.lerpVectors(c,d,ease(k));S.mess=0;fresh=true});if(dead)return;cards=[];ghosts=[];mesh.visible=false;l.g.userData.empty=false;se('set');await tw(260,k=>l.g.userData.open(1-ease(k)));if(dead)return;const q0=l;l=null;mode='none';localStorage.removeItem(KEY);if(saved){const w=W.worldToLocal(q0.g.getWorldPosition(V()));EF.ring(w,0xffe07a,.4,420);EF.burst(w,[0xffe27a,0xffffff,0x7affd0],30,1.3,.017,{up:1});se('win');for(const h of app.hands)app.buzz(h,.5,80)}q0.desk=false;look();await back(q0,saved);busy=false;if(!dead)look()};
+ const stow=async saved=>{busy=true;ready=false;mode='in';S.mess=Math.min(S.mess,.6);INF.mesh.visible=false;look();const c=B.worldToLocal(G.localToWorld(cAt.clone().add(V(0,.24,0)))),d=B.worldToLocal(G.localToWorld(cAt.clone().add(V(0,.02,0)))),up=B.quaternion.clone().invert(),p=S.p.clone(),q=S.q.clone();fresh=true;await tw(300,k=>{const e=ease(k);S.p.lerpVectors(p,c,e);S.q.slerpQuaternions(q,up,e);S.mess*=.9;fresh=true});if(dead)return;await tw(240,k=>{S.p.lerpVectors(c,d,ease(k));S.mess=0;fresh=true});if(dead)return;cards=[];ghosts=[];mesh.visible=false;l.g.userData.empty=false;se('set');await tw(260,k=>l.g.userData.open(1-ease(k)));if(dead)return;const q0=l;l=null;mode='none';localStorage.removeItem(KEY());if(saved){const w=W.worldToLocal(q0.g.getWorldPosition(V()));EF.ring(w,0xffe07a,.4,420);EF.burst(w,[0xffe27a,0xffffff,0x7affd0],30,1.3,.017,{up:1});se('win');for(const h of app.hands)app.buzz(h,.5,80)}q0.desk=false;look();await back(q0,saved);busy=false;if(!dead)look()};
  const save=(force=false)=>{refresh();const id=l.d.own.id,own=getSave().decks.find(d=>d.id===id);if(!own)return bad('このデッキは、なくなっています');const w=why();if(w)return bad(w);if(!force&&JSON.stringify(own.cardCounts)!==base){ask='fork';se('tap');return look()}
    if(!same(LIST,orig)||force){const c=count(LIST),hero=c[own.heroCardId]?own.heroCardId:LIST.find(i=>BY[i].t==='モンスター');actions.updateDeck(id,{cardCounts:c,order:LIST.join(' '),heroCardId:hero});void syncNow()}void stow(true)};
  const quit=()=>{if(!same(kept,orig)&&!ask){ask='quit';se('tap');return look()}cards.length&&apply(orig);ghosts=[];void stow(false)};

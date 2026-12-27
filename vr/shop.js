@@ -5,7 +5,7 @@ import{got,load,artOf,drawArt,monster}from'./vox.js';
 import{Panel,text,sprite,rr}from'./ui.js';
 import{effects,fxOf,GOLD}from'./fx.js';
 import{opening}from'./open.js';
-import{actions,getSave,refresh,GOODS,STARTER_DECKS,PACK_SERIES,PACK_PRICE,PACK10_PRICE,STARTER_DECK_PRICE,RATE_SR,RATE_VR,idsOf,cpusOf,satisfied,syncNow,cloud,unsent,onCloud}from'./data.js';
+import{slot,actions,getSave,refresh,GOODS,STARTER_DECKS,PACK_SERIES,PACK_PRICE,PACK10_PRICE,STARTER_DECK_PRICE,RATE_SR,RATE_VR,idsOf,cpusOf,satisfied,syncNow,cloud,unsent,onCloud}from'./data.js';
 import{cloudLine}from'./id.js';
 import{V,cl,ease,out,C3,cvs,builder,clock}from'./build.js';
 import{walker}from'./walk.js';
@@ -134,7 +134,7 @@ export function shop(app,{onEnd}={}){const{scene,hands}=app,W=new THREE.Group(),
  const drop=(h,X)=>{HX[h.i]=null;TIP[h.i].mesh.visible=false;tipKey[h.i]='';const g=W.worldToLocal(X.g.position.clone()),near=Math.hypot(Math.max(0,Math.abs(g.x)-1.2),g.z+1.05)<.62&&g.y>.6,hit=ray(h,[trayPk]),v=h.P.clone().applyQuaternion(W.quaternion.clone().invert()),to=TR.clone().sub(g).setY(0).normalize(),sp=Math.hypot(v.x,v.z),thr=sp>.9&&v.setY(0).normalize().dot(to)>.72;near||hit||thr?place(h,X):backTo(X)};
  const clearCart=()=>{const l=cart;cart=[];for(const c of l){c.pk?.removeFromParent();backTo({q:c.q,g:c.g,s:c.s})}rp()};
  // ---- お会計。買う処理は1つずつ本体のもの。カードはこの時すぐ保存される(とちゅうで閉じても消えない)
- const pay=async()=>{if(busy)return;busy=true;refresh();const t=total();if(t>getSave().coins){busy=false;mode='cart';return say('コインが足りません')}/* 書きこむ前の控え(1つ前の記録をまるごと) */try{if(localStorage.ge_save)localStorage.mrvr_bak=localStorage.ge_save}catch{}const packs=[],gots=[];
+ const pay=async()=>{if(busy)return;busy=true;refresh();const t=total();if(t>getSave().coins){busy=false;mode='cart';return say('コインが足りません')}/* 書きこむ前の控え(1つ前の記録をまるごと) */try{const v=localStorage.getItem('ge_save'+slot());if(v)localStorage.setItem('mrvr_bak'+slot(),v)}catch{}const packs=[],gots=[];
   for(const c of cart){if(c.q.k==='pack'){const owned=new Set(Object.keys(getSave().collection)),r=actions.buyPacks(c.q.set,c.n);if(r)for(const p of r.packs)packs.push({q:c.q,cards:p,owned})}else if(c.q.k==='sdeck'){const r=actions.buyStarterDeck(c.q.id);if(r)gots.push(c.q.name+'のデッキ'+(r.added?'':'(カードだけ)'))}else if(actions.buyGoods(c.q.id))gots.push(`${KN[c.q.k]}「${c.q.name}」`)}
   void syncNow();coinN=getSave().coins;const l=cart;cart=[];mode='ok';note=gots.length?gots.join('、'):packs.length+'パックを開けよう';hop=3;rp();
   // コインが、手もとからレジへ飛ぶ
