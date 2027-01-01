@@ -18,7 +18,7 @@ h2{margin:0;font-size:17px;line-height:2}rt{font-size:.5em}
 <div id="xr"></div>
 <script>
 // 版の番号。VRのファイルを変えたら、かならず1つ上げる(全部の部品をこの番号つきで読むので、古い控えがまざらない)
-window.VRV=73;
+window.VRV=74;
 for(const f of['cards','engine','furi','se','kazoe'])document.write(`<script src="${f}.js?v=${VRV}"><\/script>`);
 {const m=document.createElement('script');m.type='importmap';m.textContent=JSON.stringify({imports:Object.fromEntries(['main','battle','vox','ui','arena','decks','prefs','voice','grave','gaze','kind','fx','fight','cry','rite','data','shop','open','id','hold','build','walk','case','home','town','area','tv','file','desk','pets','food','books'].map(f=>[`./vr/${f}.js`,`./vr/${f}.js?v=${VRV}`]).concat([['./tv/list.js','./tv/list.js?v='+VRV]]))});document.head.append(m)}
 </script>
