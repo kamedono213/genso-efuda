@@ -157,11 +157,13 @@ export function pets(app,W,{R,COL,TK,CB,FZ,HC,HQ,EF,tw,se,wait,gifted}){
   // 手がじかにさわる: なでる
   h.ray.getWorldPosition(P0);const hp=W.worldToLocal(P0.clone());for(const q of SH.picks)if(hp.distanceTo(q.getWorldPosition(P1).applyMatrix4(iW()))<.15){fh=q.userData.food;h.line.visible=false;if(h.gd||h.down)grab(h,fh,h.gd?'g':'t');return true}
   for(const p of L)if(p.item&&hp.distanceTo(p.item.position)<.13){h.line.visible=false;receive(h,p);return true}
+  /* ボールに手がとどけば、そばの子よりボールが先 */const hb=()=>{if(h.down||h.gd){bh=h;h.bb=h.gd?'g':'t';se('draw');app.buzz(h,.4,30)}return true};if(!bh&&hp.distanceTo(ball.position)<.14){h.line.visible=false;return hb()}
   for(const p of L){if(p.held)continue;const c=P1.copy(p.g.position).setY(p.g.position.y+p.h*.6);if(hp.distanceTo(c)<Math.max(.17,p.w*.55)){h.line.visible=false;if(h.gd||h.down){take(h,p,false,h.gd?'g':'t');return true}if(h.V.length()>.08)stroke(p,h,dt);return true}}
-  const r=app.ray(h);r.far=6;const x=r.intersectObjects([...L.filter(p=>!p.held).map(p=>p.pk),...L.filter(p=>p.item).map(p=>p.iPk),CP.mesh,bPk,...SH.picks,...FL.filter(f=>!f.by).map(f=>f.pk)],false)[0];if(!x)return false;
+  const r=app.ray(h);r.far=6;const xs=r.intersectObjects([...L.filter(p=>!p.held).map(p=>p.pk),...L.filter(p=>p.item).map(p=>p.iPk),CP.mesh,bPk,...SH.picks,...FL.filter(f=>!f.by).map(f=>f.pk)],false);let x=xs[0];if(!x)return false;
+  /* 子の体に重なったボールは、光がボールを通れば、ボールが先 */if(x.object.userData.pet){const b=xs.find(q=>q.object===bPk);if(b&&b.distance-x.distance<.5&&xs.every(q=>q.distance>b.distance||q===b||q.object.userData.pet))x=b}
   if(x.object===CP.mesh){if(x.distance>2.4)return false;dot(h,x);const b=CP.at(x.uv);if(b){hv=b.id;if(h.down||h.gd){const k=b.id[0],v=b.id.slice(1);if(k==='a'){tab=v;pg=0;se('tap');list();draw()}else if(k==='p'){pg+=v==='+'?1:-1;se('flip');draw()}else void pull(v,h,h.gd?'g':'t')}}return true}
   dot(h,x);if(x.object.userData.food){fh=x.object.userData.food;if(h.down||h.gd)grab(h,fh,h.gd?'g':'t');return true}if(x.object.userData.fl){const f=x.object.userData.fl;if(h.down||h.gd){unFL(f);FX[h.i]={id:f.id,m:f.m,btn:h.gd?'g':'t'};se('draw')}return true}
-  if(x.object===bPk){if(h.down||h.gd){bh=h;h.bb=h.gd?'g':'t';se('draw');app.buzz(h,.4,30)}return true}
+  if(x.object===bPk)return hb();
   /* 光でさして: にぎる=だっこ・トリガー=なでる */const p=x.object.userData.pet;tip={p,h};if(p.st==='bring'&&(h.down||h.gd))receive(h,p);else if(h.gd)take(h,p,false,'g');else if(h.trig>.5)stroke(p,h,dt);return true};
  // ---- 名前
  const NM=new Panel('petn',.44,.3,900);NM.mesh.visible=false;NM.mesh.renderOrder=6;G.add(NM.mesh);let tip=null,nm='',fh='';const shp={},shOf=c=>shp[c.id]??=(()=>{const q=document.createElement('canvas');q.width=q.height=96;const x=q.getContext('2d');drawArt(x,c,0,0,96,96);x.globalCompositeOperation='source-in';x.fillStyle='#6a5d8c';x.fillRect(0,0,96,96);return q})();

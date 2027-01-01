@@ -5,7 +5,7 @@ import{Panel,text,rr}from'./ui.js';
 import{actions,getSave,refresh,pending,seen,PACK_SERIES,syncNow}from'./data.js';
 import{CM}from'../tv/list.js';
 const SW=1.72,SH=1.29,NM={complete:'コンプリート',cpu:'全員に勝利',unlock:'新しい弾'};
-const nameOf=c=>c.kind==='god'?BY[c.god].name:c.kind==='ending'?'3体の神':NM[c.kind];
+const nameOf=c=>c.kind==='god'?BY[c.god].name:c.kind==='ending'?c.set===25?'最後のエンディング':'3体の神':NM[c.kind];
 export function tv(app,W,{at,ry=0,EF,se}){const G=new THREE.Group();G.position.copy(at);G.rotation.y=ry;W.add(G);
  const b=builder(),k=C3(0x5a341e),g=C3(0x2a2434);b.box(0,0,-.07,SW+.16,SH+.16,.12,g);b.box(0,SH/2+.055,-.01,SW+.16,.05,.03,k);b.box(0,-SH/2-.055,-.01,SW+.16,.05,.03,k);for(const s of[-1,1]){b.box(s*(SW/2+.055),0,-.01,.05,SH+.16,.03,k);b.box(s*.3,SH/2+.22,-.08,.014,.34,.014,g,{rz:-s*.5})}b.box(0,-SH/2-.1,-.06,.5,.08,.2,g);G.add(b.mesh(new THREE.MeshLambertMaterial({vertexColors:true})));
  // うつらない時の画面: 番組の一覧(弾ごと)。さすと、見なおせる
