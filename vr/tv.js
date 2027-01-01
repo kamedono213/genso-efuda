@@ -27,7 +27,7 @@ export function tv(app,W,{at,ry=0,EF,se}){const G=new THREE.Group();G.position.c
   waiting:()=>pending(getSave()).filter(c=>CM[c.key]),
   auto(){if(on||menu)return false;q=pending(getSave()).filter(c=>CM[c.key]);if(!q.length)return false;start(q.shift());return true},
   // さして押した時
-  hit(uv,down,h){if(on){return}const b=P.at(uv);if(!menu){if(down&&sets().length){menu=true;se('tap');draw()}return null}if(b&&down){se('tap');app.buzz(h,.3,25);if(b.id==='x'){menu=false;draw()}else if(b.id==='pp'||b.id==='pn'){const n=Math.ceil(sets().length/4);pg=(pg+(b.id==='pn'?1:n-1))%n;draw()}else{const c=list().find(q=>'v'+q.key===b.id);if(c){q=[];start(c,true)}}}return b?.id||null},
+  hit(uv,down,h){if(on){return}const b=P.at(uv);if(!menu){if(down&&sets().length){menu=true;se('tap');draw()}return null}if(b&&down){se('tap');app.buzz(h,.3,25);if(b.id==='x'){menu=false;draw()}else if(b.id==='pp'||b.id==='pn'){const n=Math.ceil(sets().length/3);pg=(pg+(b.id==='pn'?1:n-1))%n;draw()}else{const c=list().find(q=>'v'+q.key===b.id);if(c){q=[];start(c,true)}}}return b?.id||null},
   next(){if(cur){se('tap');finish()}},
   update(dt,t){flash=Math.max(0,flash-dt*2.2);wh.material.opacity=flash;wh.visible=flash>.01;lamp.intensity+=((on?2.2+Math.sin(t*9)*.35+Math.sin(t*23)*.2:0)+flash*3-lamp.intensity)*Math.min(1,dt*10);if(!cur||sT<0)return;sT=vid.currentTime||sT;const m=CM[cur.key];while(si<m.se.length&&sT>=m.se[si][0]-.02)se(m.se[si++][1]);if(vid.ended||sT>=m.t-.02&&vid.paused)finish()},
   st:()=>({on,cur:cur?.key||null,t:sT,q:q.map(c=>c.key),menu,again,shown:S.visible,si}),
